@@ -1,6 +1,6 @@
-# Local AI Agent Capabilities (v0.5.0)
+# Local AI Agent Capabilities (v0.3.0)
 
-> **Applies to:** Orbis Engine v0.5.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)  
+> **Applies to:** Orbis Engine v0.3.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)  
 > **Target Audience:** Developers deploying autonomous AI agents on local workstations (macOS, Windows, Linux) without cloud browser SaaS dependencies.
 
 ---
@@ -14,7 +14,7 @@ Traditional web automation engines (Chromium, Firefox) were architected for huma
 4. **Data Privacy Risks:** Real user credit card numbers, passwords, and API keys are accidentally sent in LLM prompt contexts.
 5. **Session Friction:** Bot challenges and login forms block automation runs.
 
-Orbis v0.5.0 addresses these problems directly on your local workstation through **seven integrated superpowers**.
+Orbis v0.3.0 addresses these problems directly on your local workstation through **seven integrated superpowers**.
 
 ---
 

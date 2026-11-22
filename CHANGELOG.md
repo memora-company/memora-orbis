@@ -6,6 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [0.3.0]
+
+Release v0.3.0 is a milestone upgrade focused on **Local-First Autonomous AI Agent Execution**. It introduces autonomous self-healing locators, client-side PII masking, session flight recording with offline replay, cross-tab blackboard memory, authenticated session vaults, zero-login cookie importing, smart hydration waiting, vision-annotated screenshots, and 4-level RAM optimizations.
+
+### Added
+- **Autonomous 4-Tier Self-Healing Locators:** When a CSS selector or ID breaks due to DOM mutations, Orbis recovers within 2.5s using a 4-tier fallback: (1) Text & Content matching, (2) ARIA attributes (`aria-label`, `title`), (3) Form placeholders and names, and (4) Semantic element roles (`role="button"`, `input[type="submit"]`).
+- **Agent Flight Recorder & Offline Replay Scrubber:** Passing `--record` captures end-to-end multi-turn agent browsing sessions into `.orbis/traces/` and generates a standalone, zero-dependency interactive HTML replay player.
+- **`orbis replay [traceFile]` CLI Command:** Discovers and launches recorded agent session replays in the default local browser with step-by-step scrubber timelines, action badges, and DOM diff views.
+- **Client-Side Two-Way PII Masking Firewall:** Passing `--mask-pii` intercepts sensitive personal data before sending snapshots to LLM context windows. Credit cards (Luhn-algorithm validated), API keys (`sk-`, `ghp_`), passwords, emails, and SSNs are tokenized inbound (`{{CARD_1}}`) and transparently restored outbound directly into DOM input fields.
+- **Zero-Login Host Cookie Importer:** Added `orbis import-cookies <filePath> [--url <url>] [--profile <name>]` to import Netscape `cookies.txt` or JSON cookies from desktop browsers directly into Orbis sessions or encrypted vaults, bypassing login screens, 2FA, and CAPTCHAs.
+- **Cross-Tab Shared Blackboard:** In-memory working scratchpad for multi-tab agent workflows (`agent.blackboard`). Records categorized facts, key-value variables, and produces an ultra-compact ~100-token Markdown digest for LLM system prompts.
+- **AES-256-GCM Encrypted Session Vault:** Replaces plaintext session files with hardware-derived PBKDF2 (100,000 iterations) and authenticated AES-256-GCM encryption. Supports multi-profile management (`saveProfile`, `loadProfile`, `listProfiles`, `deleteProfile`) and automated cookie expiration checks.
+- **Smart-Wait Framework Hydration Settle:** Solves "dead clicks" in modern SPAs (Next.js, React, Vue, Nuxt, Angular, Svelte) by monitoring framework readiness flags, tracking active in-flight `fetch()` / XHR requests, and observing DOM mutations.
+- **Vision Annotator with Numbered Badges (`@v1`, `@v2`):** Captures high-contrast neon badge overlays on interactive DOM elements for multimodal vision models (GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro). Clicks can target visual tags directly via `agent.act('@v1')`.
+- **4-Level RAM & Local IPC Optimization:** Added `--eco` (preset for ~20MB RAM, stripping invisible CSS and blocking media), `--low-memory` (256MB V8 heap cap), `--block-media`, `--block-images`, `--strip-mode invisible`, and local socket binding (`--unix-socket <path>` / Windows Named Pipes `\\.\pipe\...`).
+- **REST Management Endpoints:** Added `GET /orbis/memory` (and `/memora/memory`) for live heap statistics and `POST /orbis/gc` (and `/memora/gc`) for manual garbage collection trigger.
+- **6 New MCP Tools (23 Total):** Exposed `memora_smart_wait`, `memora_screenshot`, `memora_vault`, `memora_blackboard`, `memora_extract_schema`, and `memora_smart_search` over stdio JSON-RPC for Claude Desktop, Cursor, Antigravity, and Windsurf.
+
+### Changed
+- `ChromeEngine.act()` default action timeout is capped at 2.5s for fast-failing selectors, allowing autonomous self-healing to kick in immediately without hanging workflows.
+- `memora_act` and `fillForm()` automatically resolve both DOM Action IDs (`@1`), Playwright selectors, and visual bounding box badges (`@v1`).
+- Default banner and protocol negotiation updated to v0.3.0.
+
 ## [0.2.0]
 
 Upgrading? The [upgrade guide](./docs/upgrading.md) lists what to check, especially if you come from 0.1.0 or 0.1.1.

@@ -2,7 +2,7 @@
 
 Orbis includes a Model Context Protocol (MCP) server that gives AI assistants (Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, VS Code, or any MCP client) a token-efficient web browser. The server speaks JSON-RPC 2.0 over stdio and exposes 17 tools. Each one loads a page, acts on it, or reads from it, and returns compact text: an action map plus Markdown instead of raw HTML. This page covers client setup, engine selection, every tool's inputs and outputs, and the security implications of handing these tools to a model.
 
-Applies to: Orbis 0.5.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.3.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -231,7 +231,7 @@ The server holds **one active page** for the lifetime of the process. Every tool
 | memora_smart_wait | Settle SPA framework hydration (Next.js/React/Vue), network requests & mutations (0.3.0+) | no |
 | memora_screenshot | Viewport screenshot with visual badge overlays (@v1, @v2) for vision models (0.3.0+) | no |
 | memora_vault | AES-256-GCM encrypted session vault (save/load/list/delete profiles) (0.3.0+) | yes (filesystem) |
-| memora_blackboard | Cross-tab shared working memory, fact tracking & ~100-token summary (0.5.0+) | yes |
+| memora_blackboard | Cross-tab shared working memory, fact tracking & ~100-token summary (0.3.0+) | yes |
 
 **Challenge pages (0.1.2+).** When a page is a CAPTCHA interstitial, block page or 429, `memora_browse`, `memora_act`, `memora_fill_form` and `memora_reload` return a `# CHALLENGE DETECTED` block instead of page content, and further requests to that host pause for 60 s. With `--on-challenge stop` the same text comes back as an error. See [challenges.md](./challenges.md).
 
@@ -506,7 +506,7 @@ Hot-swaps authentication state into the active page in ~5ms and validates cookie
 
 ### `memora_blackboard`
 
-> **Availability:** added in 0.5.0.
+> **Availability:** added in 0.3.0.
 
 Cross-tab shared working memory and context scratchpad. Allows multi-tab or multi-agent workflows to record discovered facts, share key-value variables across tabs, or generate a compact ~100-token Markdown summary of all open tabs and facts.
 
@@ -555,7 +555,7 @@ Autonomous web search engine that queries search engines (DuckDuckGo / Google) a
 | :--- | :--- |
 | Transport | stdio, newline-delimited JSON-RPC 2.0 (one message per line, no `Content-Length` framing) |
 | `protocolVersion` returned by `initialize` | The version the client asks for, from `2024-11-05` up to `2025-11-25`; for an unknown version, the newest one supported |
-| `serverInfo` | `{ "name": "orbis-browser", "version": "0.5.0", "title": "Orbis by Memora" }` |
+| `serverInfo` | `{ "name": "orbis-browser", "version": "0.3.0", "title": "Orbis by Memora" }` |
 | Capabilities | `tools` only (no resources, prompts, sampling or logging) |
 | Methods implemented | `initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call` |
 | Unknown method | JSON-RPC error `-32601 Method not found` |

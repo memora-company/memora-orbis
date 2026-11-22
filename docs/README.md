@@ -2,9 +2,9 @@
 
 This is the complete documentation for Orbis by Memora: a lightweight headless browser for AI agents and automation. It turns web pages into a compact, numbered action map plus clean Markdown, and it can be driven through a TypeScript SDK, a Python SDK, a REST API, the Chrome DevTools Protocol (Playwright and Puppeteer), W3C WebDriver (Selenium) and the Model Context Protocol (MCP).
 
-Applies to: Orbis 0.5.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.3.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
-Every behaviour described in these pages was checked against the Orbis 0.5.0 source code, and the important ones were also run against the published build. Where Orbis has a known bug or limitation, the docs say so in a callout that starts with **Known issue**. Read those before you deploy.
+Every behaviour described in these pages was checked against the Orbis 0.3.0 source code, and the important ones were also run against the published build. Where Orbis has a known bug or limitation, the docs say so in a callout that starts with **Known issue**. Read those before you deploy.
 
 ---
 
@@ -29,7 +29,7 @@ Every behaviour described in these pages was checked against the Orbis 0.5.0 sou
 | [Python SDK](./python-sdk.md) | `OrbisAgent` for Python, its HTTP model, timeouts and limits |
 | [Locators](./locators.md) | The 10 locator strategies (`@1`, `@email`, `text=`, `label:`, `placeholder:`, `testid:`, `role:`, XPath, CSS, bare names), resolution order and pitfalls |
 | [HTTP API](./http-api.md) | The REST agent endpoints (`/orbis/*`) and CDP discovery endpoints (`/json/*`) |
-| [Local Agent Capabilities](./local-agent-capabilities.md) | Self-healing locators, flight recorder replay, PII masking, encrypted vault, cross-tab blackboard, cookie import (0.5.0+) |
+| [Local Agent Capabilities](./local-agent-capabilities.md) | Self-healing locators, flight recorder replay, PII masking, encrypted vault, cross-tab blackboard, cookie import (0.3.0+) |
 
 ## Integrations
 

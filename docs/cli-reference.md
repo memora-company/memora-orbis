@@ -2,7 +2,7 @@
 
 This page documents every command, flag, environment variable and exit code of the `orbis` command-line tool. The behaviour described here comes from the source, not from marketing copy. Where a flag is accepted but does nothing useful, or has a known bug, that is called out explicitly.
 
-Applies to: Orbis 0.5.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.3.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -58,7 +58,7 @@ orbis [options]                 Start the CDP (default) or WebDriver server, or 
 orbis serve [options]           Start the CDP or WebDriver server (same as the root command, minus --eval/--mcp)
 orbis fetch [options] <url>     Load one URL and print it as Markdown, HTML, action map or structured data
 orbis replay [traceFile]        (0.4.0+) Open and replay an agent flight recording (.html) in your local browser
-orbis import-cookies <file>     (0.5.0+) Import Netscape or JSON cookies from host browser into Orbis
+orbis import-cookies <file>     (0.3.0+) Import Netscape or JSON cookies from host browser into Orbis
 orbis firewall scan <url>       (0.2.0+) Check a page for prompt-injection text
 orbis firewall verify <file>    (0.2.0+) Check that a firewall activity log was not edited
 orbis firewall policy [options] (0.2.0+) Print the firewall settings that your flags produce
@@ -217,7 +217,7 @@ Features of the interactive replay:
 
 ## `orbis import-cookies`
 
-Added in 0.5.0. Imports existing authenticated sessions from your desktop browser (via Netscape `cookies.txt` format or Chrome DevTools JSON) directly into Orbis.
+Added in 0.3.0. Imports existing authenticated sessions from your desktop browser (via Netscape `cookies.txt` format or Chrome DevTools JSON) directly into Orbis.
 
 ```text
 orbis import-cookies [options] <filePath>

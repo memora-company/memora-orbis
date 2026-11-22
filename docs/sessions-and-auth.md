@@ -2,7 +2,7 @@
 
 This page explains how Orbis stores and restores browser state (cookies, `localStorage`, `sessionStorage`), how to log in once and reuse the session, how to inject tokens, and how to handle expiring sessions safely. It covers the TypeScript SDK, the Python SDK, the REST API, CDP and MCP, and it documents the behaviour of the native engine that affects authentication.
 
-Applies to: Orbis 0.5.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.3.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -293,7 +293,7 @@ Available over MCP via the `memora_vault` tool (`action: "save" | "load" | "list
 
 ## 9. Zero-Login Host Cookie Importer (`orbis import-cookies`)
 
-Added in 0.5.0. Instead of forcing agents to solve login captchas and 2FA, import active sessions directly from your desktop browser:
+Added in 0.3.0. Instead of forcing agents to solve login captchas and 2FA, import active sessions directly from your desktop browser:
 
 ```bash
 # 1. Export cookies from desktop browser (Netscape or JSON format)
