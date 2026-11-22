@@ -2,9 +2,9 @@
 
 This is the complete documentation for Orbis by Memora: a lightweight headless browser for AI agents and automation. It turns web pages into a compact, numbered action map plus clean Markdown, and it can be driven through a TypeScript SDK, a Python SDK, a REST API, the Chrome DevTools Protocol (Playwright and Puppeteer), W3C WebDriver (Selenium) and the Model Context Protocol (MCP).
 
-Applies to: Orbis 0.2.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.5.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
-Every behaviour described in these pages was checked against the Orbis 0.2.0 source code, and the important ones were also run against the published build. Where Orbis has a known bug or limitation, the docs say so in a callout that starts with **Known issue**. Read those before you deploy.
+Every behaviour described in these pages was checked against the Orbis 0.5.0 source code, and the important ones were also run against the published build. Where Orbis has a known bug or limitation, the docs say so in a callout that starts with **Known issue**. Read those before you deploy.
 
 ---
 
@@ -29,12 +29,13 @@ Every behaviour described in these pages was checked against the Orbis 0.2.0 sou
 | [Python SDK](./python-sdk.md) | `OrbisAgent` for Python, its HTTP model, timeouts and limits |
 | [Locators](./locators.md) | The 10 locator strategies (`@1`, `@email`, `text=`, `label:`, `placeholder:`, `testid:`, `role:`, XPath, CSS, bare names), resolution order and pitfalls |
 | [HTTP API](./http-api.md) | The REST agent endpoints (`/orbis/*`) and CDP discovery endpoints (`/json/*`) |
+| [Local Agent Capabilities](./local-agent-capabilities.md) | Self-healing locators, flight recorder replay, PII masking, encrypted vault, cross-tab blackboard, cookie import (0.5.0+) |
 
 ## Integrations
 
 | Document | What it covers |
 | :--- | :--- |
-| [MCP server](./mcp.md) | Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, VS Code; all 15 tools (16 with `memora_handoff` from 0.1.2, 17 with `memora_firewall` from 0.2.0) |
+| [MCP server](./mcp.md) | Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, VS Code; all 23 tools (including `smart_wait`, `screenshot`, `vault`, `blackboard`, `extract_schema`) |
 | [Playwright and Puppeteer](./playwright-puppeteer.md) | Connecting over CDP, supported CDP methods, the custom `Orbis.*` CDP domain |
 | [Selenium / WebDriver](./selenium-webdriver.md) | W3C WebDriver server, supported and unsupported commands, pytest setup |
 | [Agent frameworks](./integrations.md) | LangChain, Browser-Use, Stagehand, CrewAI, OpenAI and Claude tool use |
@@ -80,6 +81,8 @@ Orbis is published under several names. Use these exact names:
 | WebDriver | `orbis serve --protocol webdriver --port 9515` | W3C WebDriver HTTP | Selenium, WebdriverIO |
 | MCP | `orbis --mcp` | JSON-RPC over stdio | Claude Desktop, Claude Code, Cursor, other AI assistants |
 | One-shot CLI | `orbis fetch <url>` | stdout | Shell scripts, cron jobs, RAG ingestion |
+| Replay Player | `orbis replay` | Local web browser | Visual step-by-step scrubber for agent session traces |
+| Cookie Importer | `orbis import-cookies <file>` | Encrypted vault / session | Zero-login host cookie migration |
 
 ## Getting help
 

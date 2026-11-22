@@ -2,7 +2,7 @@
 
 Orbis includes a Model Context Protocol (MCP) server that gives AI assistants (Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, VS Code, or any MCP client) a token-efficient web browser. The server speaks JSON-RPC 2.0 over stdio and exposes 17 tools. Each one loads a page, acts on it, or reads from it, and returns compact text: an action map plus Markdown instead of raw HTML. This page covers client setup, engine selection, every tool's inputs and outputs, and the security implications of handing these tools to a model.
 
-Applies to: Orbis 0.2.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.5.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -225,7 +225,13 @@ The server holds **one active page** for the lifetime of the process. Every tool
 | `memora_session` | Save or load a session file | yes (filesystem) |
 | `memora_fork` | Clone the page and switch to the clone | yes |
 | `memora_handoff` | Let a person complete a CAPTCHA or bot check in a visible window (0.1.2+) | yes (switches engine on success) |
-| `memora_firewall` | Show the prompt injection firewall's rules and recent activity; cannot change them (0.2.0+) | no |
+| memora_firewall | Show the prompt injection firewall's rules and recent activity; cannot change them (0.2.0+) | no |
+| memora_extract_schema | Dynamic structured entity extraction (Product, Article, Review) from JSON-LD/microdata/DOM | no |
+| memora_smart_search | Autonomous multi-query web search aggregator without LLM token bloat | yes |
+| memora_smart_wait | Settle SPA framework hydration (Next.js/React/Vue), network requests & mutations (0.3.0+) | no |
+| memora_screenshot | Viewport screenshot with visual badge overlays (@v1, @v2) for vision models (0.3.0+) | no |
+| memora_vault | AES-256-GCM encrypted session vault (save/load/list/delete profiles) (0.3.0+) | yes (filesystem) |
+| memora_blackboard | Cross-tab shared working memory, fact tracking & ~100-token summary (0.5.0+) | yes |
 
 **Challenge pages (0.1.2+).** When a page is a CAPTCHA interstitial, block page or 429, `memora_browse`, `memora_act`, `memora_fill_form` and `memora_reload` return a `# CHALLENGE DETECTED` block instead of page content, and further requests to that host pause for 60 s. With `--on-challenge stop` the same text comes back as an error. See [challenges.md](./challenges.md).
 
@@ -448,13 +454,108 @@ Full behaviour: [challenges.md](./challenges.md#5-human-handoff-mcp).
 
 ---
 
+
+### `memora_smart_wait`
+
+> **Availability:** added in 0.3.0.
+
+Waits for modern Single-Page Applications (Next.js, React, Vue, Nuxt, Angular, Svelte) to complete framework hydration, background `fetch()`/XHR requests, and DOM mutations before performing clicks or form submissions. Prevents "dead clicks" caused by clicking elements before JavaScript event listeners are attached.
+
+| Input | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `networkIdleMs` | number | no | Required quiet duration in ms with zero active network requests (default: 300). |
+| `mutationQuietMs` | number | no | Required quiet duration in ms with zero DOM mutations (default: 200). |
+| `checkHydration` | boolean | no | Verify React/Next.js/Vue framework readiness flags (default: true). |
+| `timeoutMs` | number | no | Maximum wait timeout before settling gracefully (default: 5000). |
+
+Returns a settle summary including framework detected, in-flight requests settled, and elapsed duration.
+
+---
+
+### `memora_screenshot`
+
+> **Availability:** added in 0.3.0.
+
+Captures a visual viewport screenshot. When `withBoundingBoxes` is `true`, overlays high-contrast neon badge pills (`@v1`, `@v2`, `@v3`) on top of all interactive DOM elements and returns visual bounding boxes.
+
+| Input | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `withBoundingBoxes` | boolean | no | Overlay visual action badges (`@v1`, `@v2`) on elements (default: false). |
+| `format` | `"png"` \| `"jpeg"` | no | Image format (default: png). |
+| `quality` | number | no | Image compression quality (0-100) for jpeg format. |
+
+When used with vision models (Claude 3.5 Sonnet, GPT-4o, Gemini 1.5 Pro), the model can output clicks targeting visual badges directly via `memora_act({ target: "@v1" })`.
+
+---
+
+### `memora_vault`
+
+> **Availability:** added in 0.3.0.
+
+Enterprise encrypted session vault backed by **AES-256-GCM** authenticated encryption with PBKDF2 key derivation. Allows agents to securely save, load, list, or delete authenticated browser profiles (cookies, localStorage, session tokens) without plaintext credential exposure.
+
+| Input | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `action` | `"save"` \| `"load"` \| `"list"` \| `"delete"` | yes | Vault action to perform. |
+| `profile` | string | no | Profile name (e.g. `"work-github"`, `"staging-admin"`). Required for save/load/delete. |
+| `passphrase` | string | no | Custom encryption passphrase. If omitted, uses default local machine vault key. |
+
+Hot-swaps authentication state into the active page in ~5ms and validates cookie expiration dates automatically.
+
+---
+
+### `memora_blackboard`
+
+> **Availability:** added in 0.5.0.
+
+Cross-tab shared working memory and context scratchpad. Allows multi-tab or multi-agent workflows to record discovered facts, share key-value variables across tabs, or generate a compact ~100-token Markdown summary of all open tabs and facts.
+
+| Input | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `action` | `"summary"` \| `"record_fact"` \| `"set_var"` \| `"get_var"` \| `"list_facts"` \| `"clear"` | yes | Blackboard action to execute. |
+| `key` | string | no | Variable key name (for `set_var` / `get_var`). |
+| `value` | string | no | Variable value or fact string to record. |
+| `category` | string | no | Optional category tag for facts (e.g. `"pricing"`, `"auth"`, `"specs"`). |
+
+Example summary output:
+```text
+### Active Browser Blackboard
+- Open Tabs: 2 (Current: Tab 1 "GitHub Dashboard")
+- Discovered Facts (2):
+  - [auth] User is logged in as "developer-42"
+  - [billing] Team is on Enterprise Tier ($99/mo)
+- Variables: checkout_id="chk_991823"
+```
+
+---
+
+### `memora_extract_schema`
+
+Dynamic AI-guided schema extraction. Automatically extracts structured entities (products, prices, reviews, ratings, specifications, addresses) by aggregating JSON-LD, microdata, OpenGraph, and semantic DOM elements into clean structured JSON.
+
+| Input | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `schema` | string | no | Entity type to extract (e.g. `"Product"`, `"Article"`, `"Recipe"`, `"Review"`). If omitted, extracts all detected schemas. |
+
+---
+
+### `memora_smart_search`
+
+Autonomous web search engine that queries search engines (DuckDuckGo / Google) and aggregates multi-query variations in parallel, returning deduplicated search results with clean titles, URLs, and snippets without LLM token bloat.
+
+| Input | Type | Required | Description |
+| :--- | :--- | :--- | :--- |
+| `query` | string | no | Single search query string. |
+| `queries` | string[] | no | Array of search query variations to run in parallel. |
+| `limit` | number | no | Max results to return per query (default: 5). |
+
 ## Protocol details
 
 | Item | Value |
 | :--- | :--- |
 | Transport | stdio, newline-delimited JSON-RPC 2.0 (one message per line, no `Content-Length` framing) |
 | `protocolVersion` returned by `initialize` | The version the client asks for, from `2024-11-05` up to `2025-11-25`; for an unknown version, the newest one supported |
-| `serverInfo` | `{ "name": "orbis-browser", "version": "0.2.0", "title": "Orbis by Memora" }` |
+| `serverInfo` | `{ "name": "orbis-browser", "version": "0.5.0", "title": "Orbis by Memora" }` |
 | Capabilities | `tools` only (no resources, prompts, sampling or logging) |
 | Methods implemented | `initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call` |
 | Unknown method | JSON-RPC error `-32601 Method not found` |
@@ -473,7 +574,7 @@ printf '%s\n' \
 | ORBIS_NO_TELEMETRY=1 npx -y @memoracompany/memora-orbis --mcp --engine native
 ```
 
-Expected: three JSON lines. The second lists 17 tools, and the third contains `# Page Loaded: Example Domain`. The process stays alive until stdin closes or you press Ctrl+C.
+Expected: three JSON lines. The second lists 23 tools, and the third contains `# Page Loaded: Example Domain`. The process stays alive until stdin closes or you press Ctrl+C.
 
 A scripted test client is in [`examples/06-mcp-server/test_mcp_client.ts`](../examples/06-mcp-server/). The [MCP Inspector](https://github.com/modelcontextprotocol/inspector) also works:
 

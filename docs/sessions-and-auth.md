@@ -2,7 +2,7 @@
 
 This page explains how Orbis stores and restores browser state (cookies, `localStorage`, `sessionStorage`), how to log in once and reuse the session, how to inject tokens, and how to handle expiring sessions safely. It covers the TypeScript SDK, the Python SDK, the REST API, CDP and MCP, and it documents the behaviour of the native engine that affects authentication.
 
-Applies to: Orbis 0.2.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.5.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -13,6 +13,8 @@ Applies to: Orbis 0.2.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on
 - [5. Injecting tokens and cookies directly](#5-injecting-tokens-and-cookies-directly)
 - [6. Detecting expiry and rotating sessions](#6-detecting-expiry-and-rotating-sessions)
 - [7. Storing session files securely](#7-storing-session-files-securely)
+- [8. Encrypted Session Vault (AES-256-GCM)](#8-encrypted-session-vault-aes-256-gcm)
+- [9. Zero-Login Host Cookie Importer (orbis import-cookies)](#9-zero-login-host-cookie-importer-orbis-import-cookies)
 - [8. Native engine behaviour you must know](#8-native-engine-behaviour-you-must-know)
 - [9. Chrome engine differences](#9-chrome-engine-differences)
 
@@ -257,7 +259,51 @@ Session files are equivalent to logged-in credentials.
 - Prefer the in-memory APIs (`dumpSession()` / `restoreSession()`, `GET`/`POST {"session": ...}`) so your application controls encryption and storage.
 - Typed values are hidden in snapshots and diffs (`[FILLED]`, `[filled]`), and a saved session does not contain them either. Reusing sessions still avoids handling the password at all.
 
-## 8. Native engine behaviour you must know
+
+---
+
+## 8. Encrypted Session Vault (AES-256-GCM)
+
+Added in 0.3.0. Storing raw session files on disk in plaintext JSON presents credential leakage risks. Orbis includes `SessionVault` for hardware-derived or passphrase-protected authenticated storage:
+
+- **Algorithm:** Authenticated AES-256-GCM encryption with 100,000 PBKDF2 SHA-256 rounds.
+- **Profile Management:** Organize sessions by profile name (e.g. `github-prod`, `staging-admin`).
+- **Expiry Checking:** Automatically inspects cookie `expires` timestamps upon loading and filters or warns on expired tokens.
+
+### Usage in TypeScript SDK:
+```typescript
+import { OrbisAgent } from '@memoracompany/memora-orbis';
+
+const agent = await OrbisAgent.launch();
+
+// 1. Save active session to encrypted profile
+await agent.saveVaultProfile('work-github');
+
+// 2. Hot-swap profile into browser in 5ms
+await agent.loadVaultProfile('work-github');
+
+// 3. List all stored profiles
+const profiles = agent.vault.listProfiles();
+console.log('Saved profiles:', profiles);
+```
+
+Available over MCP via the `memora_vault` tool (`action: "save" | "load" | "list" | "delete"`).
+
+---
+
+## 9. Zero-Login Host Cookie Importer (`orbis import-cookies`)
+
+Added in 0.5.0. Instead of forcing agents to solve login captchas and 2FA, import active sessions directly from your desktop browser:
+
+```bash
+# 1. Export cookies from desktop browser (Netscape or JSON format)
+# 2. Import into Orbis encrypted vault profile:
+orbis import-cookies ~/Downloads/github_cookies.txt --url https://github.com --profile work-github
+```
+
+Now any agent session configured with `await agent.loadVaultProfile('work-github')` begins already authenticated with 0 login prompts!
+
+## 10. Native engine behaviour you must know
 
 - **Cookies are scoped like a browser:** by domain (host-only, or the domain and its subdomains when `Domain=` is set), path, `Secure` and expiry. A cookie from one site is not sent to other sites, and expired cookies are not sent. Keeping one page or context per credential set is still good practice, so that browsing other sites cannot act on an authenticated session.
 - **`localStorage` and `sessionStorage` persist across navigations within the same origin**, per page (tab), and each origin has its own storage. A token kept in `localStorage` therefore survives `goto()`, reloads and link clicks on the same site.
@@ -271,7 +317,7 @@ Other native-engine details:
 - `dumpSession()` returns empty storage objects if the current page never created a JavaScript context (script-free pages).
 - `fork()` copies cookies and the current document's storage into the forked page.
 
-## 9. Chrome engine differences
+## 11. Chrome engine differences
 
 The Chrome engine is used only by the MCP server (`--engine chrome`, or `auto` when Chrome or Edge is installed).
 

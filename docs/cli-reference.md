@@ -2,7 +2,7 @@
 
 This page documents every command, flag, environment variable and exit code of the `orbis` command-line tool. The behaviour described here comes from the source, not from marketing copy. Where a flag is accepted but does nothing useful, or has a known bug, that is called out explicitly.
 
-Applies to: Orbis 0.2.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.5.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -57,6 +57,8 @@ Requirements: Node.js 20 or 22 (the versions the project's CI tests against).
 orbis [options]                 Start the CDP (default) or WebDriver server, or run --eval / --mcp
 orbis serve [options]           Start the CDP or WebDriver server (same as the root command, minus --eval/--mcp)
 orbis fetch [options] <url>     Load one URL and print it as Markdown, HTML, action map or structured data
+orbis replay [traceFile]        (0.4.0+) Open and replay an agent flight recording (.html) in your local browser
+orbis import-cookies <file>     (0.5.0+) Import Netscape or JSON cookies from host browser into Orbis
 orbis firewall scan <url>       (0.2.0+) Check a page for prompt-injection text
 orbis firewall verify <file>    (0.2.0+) Check that a firewall activity log was not edited
 orbis firewall policy [options] (0.2.0+) Print the firewall settings that your flags produce
@@ -183,7 +185,88 @@ From 0.1.2, Orbis also prints a `# CHALLENGE DETECTED` block to stderr when the 
 
 ---
 
+
+---
+
+## `orbis replay`
+
+Added in 0.4.0. Opens an interactive, zero-dependency offline HTML flight replay in your local default browser.
+
+```text
+orbis replay [traceFile]
+```
+
+When run without arguments, `orbis replay` inspects the `.orbis/traces/` directory in the current working folder and automatically opens the most recently generated trace.
+
+```bash
+# Automatically open the newest flight recording in local browser
+orbis replay
+
+# Replay a specific recorded session
+orbis replay .orbis/traces/trace_1710928374829_checkout.html
+```
+
+Features of the interactive replay:
+- **Timeline Scrubber:** Jump directly to any turn or step in the agent's browsing run.
+- **Action Type Badges:** Visual indication of `CLICK`, `FILL`, `NAVIGATE`, and `SMART_WAIT` actions.
+- **Side-by-Side DOM View:** Inspect distilled Markdown and the exact Action Map the agent observed at each turn.
+- **DOM Diff Highlights:** Visual green/red highlights showing additions and deletions between turns.
+- **Console & Error Stream:** Inspect all runtime warnings, framework hydration waits, or self-healing fallback logs.
+
+---
+
+## `orbis import-cookies`
+
+Added in 0.5.0. Imports existing authenticated sessions from your desktop browser (via Netscape `cookies.txt` format or Chrome DevTools JSON) directly into Orbis.
+
+```text
+orbis import-cookies [options] <filePath>
+```
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `--url <targetUrl>` | URL | `https://example.com` | Target domain URL for scoping imported cookies. |
+| `--profile <name>` | string | _(none)_ | Persist the imported session into an AES-256-GCM encrypted vault profile (`~/.orbis/vault/profiles/<name>.enc`). |
+
+### Examples
+
+```bash
+# 1. Import Netscape cookies.txt for GitHub
+orbis import-cookies ~/Downloads/cookies.txt --url https://github.com
+
+# 2. Import JSON cookies and save to encrypted vault profile
+orbis import-cookies ./exports/cookies.json --url https://aws.amazon.com --profile work-aws
+
+# 3. Load vault profile in agent code with zero login friction
+# await agent.loadVaultProfile('work-aws');
+```
+
 ## Flag reference
+
+
+### RAM & Resource Optimization Options
+
+Accepted by the root command, `serve`, and CDP server.
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `--eco` | flag | off | **Ultra-Low RAM Preset (~20MB):** Enables `--low-memory`, `--block-media`, `--block-images`, strips invisible CSS/SVG nodes, and auto-recycles every 30 actions. |
+| `--agent` | flag | off | **Smart Agent Preset:** Enables low-memory V8 optimizations with adaptive native/Chrome engine selection and auto-recycling. |
+| `--secure` | flag | off | **Military-Grade Security Preset:** Enables strict firewall, blocks sensitive domains, and restricts private IP address navigations. |
+| `--low-memory` | flag | off | Caps V8 heap size to 256MB (`--js-flags="--max-old-space-size=256"`), disables background video/audio codecs, throttles timers, and drops unused GPU surfaces. |
+| `--block-media` | flag | off | Aborts video streaming, audio playback, and web font downloads (`.woff2`, `.ttf`), cutting RAM by up to 60%. |
+| `--block-images` | flag | off | Aborts image downloads and texture decoding. |
+| `--strip-mode <mode>` | `none` \| `invisible` \| `all` | `none` | Strips non-semantic elements. `invisible` strips stylesheets, SVGs, and hidden display:none nodes. `all` strips all non-essential markup. |
+| `--recycle-after <N>` | integer | `0` | Auto-destroys browser context and triggers V8 engine garbage collection after every `N` actions (`0` disables). |
+| `--max-pages <N>` | integer | `100` | Caps concurrent browser tabs/pages in memory. |
+| `--unix-socket <path>` | path | | Serves CDP / WebDriver over a local Unix domain socket or Windows named pipe (`\\.\pipe\orbis-cdp`) bypassing TCP networking. |
+
+### Observability & Privacy Options
+
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `--record` | flag | off | Added in 0.4.0. Activates the **Agent Flight Recorder**. Automatically saves structured session traces and interactive replay HTML files to `.orbis/traces/`. |
+| `--mask-pii` | flag | off | Added in 0.4.0. Activates the **Two-Way Client-Side PII Masker**. Replaces credit cards, API keys, passwords, emails, and SSNs with tokens before passing to LLM prompts, and transparently unmasks on submission. |
 
 ### Server options
 
