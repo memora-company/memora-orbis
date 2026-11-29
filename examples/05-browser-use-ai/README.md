@@ -1,4 +1,4 @@
-﻿# Example 05: A Python AI Browsing Agent (and Browser-Use Notes)
+# Example 05: A Python AI Browsing Agent (and Browser-Use Notes)
 
 A complete Python agent that browses with Orbis and reasons with Claude. The model gets three tools (`browse`, `act`, `page_changes`) backed by an Orbis daemon through the [Python SDK](../../docs/python-sdk.md). The example uses a plain tool-use loop you can adapt to any framework.
 
@@ -45,7 +45,7 @@ python agent_demo.py --dry-run
 
 [Browser-Use](https://github.com/browser-use/browser-use) can be pointed at any CDP endpoint, including Orbis (`http://localhost:9222`). Treat this as **experimental and unverified** in 0.1.0:
 
-- Browser-Use relies on screenshots for vision, and Orbis returns a 1x1 placeholder image. Disable vision.
+- If Chrome/Edge is not installed (or `ORBIS_SCREENSHOTS=0`), screenshots fall back to a 1x1 placeholder image; even with Chrome/Edge installed, layout boxes are synthetic. Disable vision when targeting pure DOM.
 - It uses CDP domains and DOM layout information that Orbis does not implement (unknown CDP methods return an empty result), so element detection and clicking may fail.
 - Pages that need a full browser engine will not render in Orbis.
 

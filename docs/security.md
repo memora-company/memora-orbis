@@ -89,6 +89,8 @@ Mitigations:
 - Start the server in a dedicated folder, or set `ORBIS_SESSION_DIR` to one.
 - Run as an unprivileged user, with a read-only root filesystem except the sessions folder.
 - In MCP setups, review tool calls that touch session files.
+- **File uploads (0.3.0+):** `page.setInputFiles()`, CDP `DOM.setFileInputFiles`, and WebDriver `send_keys()` on `<input type="file">` read local file paths on the host machine and are exposed **only** to programmatic callers (SDK, CDP, WebDriver)—**never** to MCP AI agent tools (`memora_act`, `memora_fill_form`) so a prompt-injected page cannot exfiltrate local files.
+- **Screenshot rendering & failure snapshots (0.3.0+):** When rendering screenshots in headless Chrome/Edge, JavaScript is disabled (`javaScriptEnabled: false`) and subresource requests pass through the page's firewall domain rules. `buildDomSnapshot()` strips `<script>`, `<noscript>`, `<meta http-equiv="refresh">`, `on*=` handlers, and `javascript:` URLs; the Flight Recorder replay renders failure snapshots inside `<iframe sandbox="" referrerpolicy="no-referrer">` and masks password fields as `••••••••`.
 
 ### 2.5 Cookies are scoped to a site
 

@@ -1,4 +1,4 @@
-﻿# Example 03: Selenium over W3C WebDriver
+# Example 03: Selenium over W3C WebDriver
 
 Run standard Selenium code against Orbis. Orbis is the WebDriver server, so you do not install `chromedriver` or Chrome.
 
@@ -50,13 +50,13 @@ navigator.webdriver: False
 
 ## What works and what does not
 
-| Works | Does not work in 0.1.0 |
+| Works | Does not work |
 | :--- | :--- |
 | `get`, `title`, `current_url`, back, forward, refresh | Alerts (`switch_to.alert`) |
 | `find_element(s)` by CSS, XPath, id, name, tag, link text | Frames (`switch_to.frame` with an id), shadow DOM |
-| `send_keys`, `click`, `clear`, form submission | Real screenshots (blank image), `print_page` |
-| `execute_script`, `execute_async_script` | Window size and position (fixed 1280x800) |
-| Cookies, multiple windows | File upload |
+| `send_keys`, `click`, `clear`, form submission, `<input type="file">` upload (`send_keys(path)`) | `print_page` |
+| `execute_script`, `execute_async_script`, `document.cookie`, `WebSocket` | Window size and position (fixed 1280x800) |
+| Cookies, multiple windows, real page & element screenshots (when Chrome/Edge is installed) | Drag-and-drop file upload (`DragEvent`) |
 
 Navigation through WebDriver does not wait for the page's asynchronous work to settle. Use explicit waits (`WebDriverWait`) for content loaded by scripts. Full endpoint list and pytest fixtures: [Selenium / WebDriver](../../docs/selenium-webdriver.md).
 

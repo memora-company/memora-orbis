@@ -39,7 +39,9 @@ Useful extra arguments (add them to `args`):
 | `--obey-robots` | Respect robots.txt |
 | `--use-env-proxy` | Route through `HTTP_PROXY` / `HTTPS_PROXY` |
 
-## The 15 tools
+## The 23 tools
+
+The core tools are listed below (plus `memora_handoff`, `memora_firewall`, `memora_extract_schema`, `memora_smart_search`, `memora_smart_wait`, `memora_screenshot`, `memora_vault`, and `memora_blackboard` — 23 tools total). See [MCP server](../../docs/mcp.md) for all 23 tools and `--record` / `--chrome-retry` flags.
 
 | Tool | Purpose |
 | :--- | :--- |

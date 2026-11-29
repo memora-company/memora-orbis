@@ -1,8 +1,8 @@
 # MCP Server Guide
 
-Orbis includes a Model Context Protocol (MCP) server that gives AI assistants (Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, VS Code, or any MCP client) a token-efficient web browser. The server speaks JSON-RPC 2.0 over stdio and exposes 17 tools. Each one loads a page, acts on it, or reads from it, and returns compact text: an action map plus Markdown instead of raw HTML. This page covers client setup, engine selection, every tool's inputs and outputs, and the security implications of handing these tools to a model.
+Orbis includes a Model Context Protocol (MCP) server that gives AI assistants (Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, VS Code, or any MCP client) a token-efficient web browser. The server speaks JSON-RPC 2.0 over stdio and exposes 23 tools. Each one loads a page, acts on it, or reads from it, and returns compact text: an action map plus Markdown instead of raw HTML. This page covers client setup, engine selection, flight recording & diagnostics (`--record`, `--chrome-retry`), every tool's inputs and outputs, and the security implications of handing these tools to a model.
 
-Applies to: Orbis 0.3.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.3.0+ (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -64,7 +64,7 @@ Config file location:
 }
 ```
 
-Restart Claude Desktop fully (quit from the tray or menu bar, not just close the window). The 15 `memora_*` tools appear in the tools menu.
+Restart Claude Desktop fully (quit from the tray or menu bar, not just close the window). The 23 `memora_*` tools appear in the tools menu.
 
 On Windows, if `npx` is not found, use `"command": "cmd", "args": ["/c", "npx", "-y", "@memoracompany/memora-orbis", "--mcp"]`, or the absolute path to `npx.cmd`.
 
@@ -159,8 +159,8 @@ Paths checked by `auto` and `chrome`, in order:
 
 Which engine to use:
 
-- **Client-rendered apps** (React, Vue, Angular or Svelte SPAs, including your local dev server at `http://localhost:3000`): use `--engine chrome`. The native engine's page runtime covers the common DOM APIs, but not all the browser APIs these apps need: `WebSocket`, `Worker`, `crypto`, `indexedDB`, `customElements` and `document.cookie` are undefined, there is no real layout, and `MutationObserver` is a no-op stub. Such apps often render an empty shell. See [limitations.md](./limitations.md) for the full table.
-- **Server-rendered pages** (documentation, articles, marketing sites, classic multi-page apps, most search results): `--engine native` is lighter and faster, and supports every Orbis locator.
+- **Client-rendered apps** (heavy React, Vue, Angular or Svelte SPAs, including your local dev server at `http://localhost:3000`): use `--engine chrome`. While the native engine now supports `document.cookie`, `WebSocket`, `FormData`, `File`, and `DataTransfer`, it still lacks `Worker`, `crypto`, `indexedDB`, `customElements`, live `MutationObserver` callbacks, and true CSS layout—so heavy SPAs can still render an empty shell. See [limitations.md](./limitations.md) for the full table.
+- **Server-rendered & moderate-JS pages** (documentation, articles, marketing sites, classic multi-page apps, most search results): `--engine native` is lighter and faster, and supports every Orbis locator. You can also pass `--chrome-retry` with `--engine native` so failed actions are automatically cross-checked in headless Chrome for diagnosis.
 
 For predictable behaviour, set the engine explicitly:
 
@@ -196,6 +196,10 @@ All network flags from [cli-reference.md](./cli-reference.md) work in MCP mode. 
 ```
 
 **Prompt injection firewall (0.2.0+).** Add `"--firewall", "standard"` to make risky tools (JavaScript, cookies, storage, session files, form submits) ask you before they run, keep the agent on sites you allow, and label page text as untrusted for the model. See [prompt-injection-firewall.md](./prompt-injection-firewall.md).
+
+**Flight recording & Chrome retry diagnostics (0.3.0+).**
+- Add `"--record"` (or `"--record", "session-name"`) to capture navigations and every `memora_act` call into `.orbis/traces/<id>.html` and `.json`. When an action fails, Orbis captures a script-free HTML+CSS snapshot of the page and writes the trace immediately so evidence survives crashes. Traces are finalized on shutdown (`SIGINT`, `SIGTERM`, or stdin pipe close) and can be opened with `orbis replay`.
+- Add `"--chrome-retry"` (with `--engine native`) to automatically retry any failed `memora_act` once in headless Chrome/Edge (with the same URL, cookies, and selector). If Chrome succeeds, the native tool call still reports an error (because the native page did not advance) with a diagnostic hint telling the model to switch to `--engine chrome` for that page, and records the retry verdict in the Flight Recorder trace.
 
 `--port`, `--host`, `--protocol` and `--max-sessions` have no effect in MCP mode, because no network port is opened. See [network-and-proxies.md](./network-and-proxies.md) for proxy behaviour.
 
@@ -476,15 +480,17 @@ Returns a settle summary including framework detected, in-flight requests settle
 
 > **Availability:** added in 0.3.0.
 
-Captures a visual viewport screenshot. When `withBoundingBoxes` is `true`, overlays high-contrast neon badge pills (`@v1`, `@v2`, `@v3`) on top of all interactive DOM elements and returns visual bounding boxes.
+Captures a visual viewport screenshot (`data:image/png;base64,...` or `jpeg`).
+- **Native engine:** Renders the page's script-free HTML+CSS snapshot in installed Chrome/Edge (`1280×720`, JS disabled, closed after 30 s idle). Throws a clear error if Chrome/Edge is not installed or `ORBIS_SCREENSHOTS=0`.
+- **Chrome engine:** Takes a live browser screenshot. When `withBoundingBoxes` is `true`, overlays high-contrast neon badge pills (`@v1`, `@v2`, `@v3`) on top of all interactive DOM elements and returns visual bounding boxes.
 
 | Input | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
-| `withBoundingBoxes` | boolean | no | Overlay visual action badges (`@v1`, `@v2`) on elements (default: false). |
+| `withBoundingBoxes` | boolean | no | Overlay visual action badges (`@v1`, `@v2`) on elements — Chrome engine only (default: false). |
 | `format` | `"png"` \| `"jpeg"` | no | Image format (default: png). |
 | `quality` | number | no | Image compression quality (0-100) for jpeg format. |
 
-When used with vision models (Claude 3.5 Sonnet, GPT-4o, Gemini 1.5 Pro), the model can output clicks targeting visual badges directly via `memora_act({ target: "@v1" })`.
+When used with vision models (Claude 3.5 Sonnet, GPT-4o, Gemini 1.5 Pro) on the Chrome engine, the model can output clicks targeting visual badges directly via `memora_act({ actionId: "@v1", type: "click" })`.
 
 ---
 

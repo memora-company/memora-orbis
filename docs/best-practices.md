@@ -145,7 +145,7 @@ Things to keep in mind (full rules in [locators.md](locators.md)):
 - `role:` matches native elements by their implicit role (`role:link` matches `<a href>`, `role:button` matches `<button>`), with names taken from `aria-label`, labels or text.
 - `text=` can match hidden elements and prefers substring matches on interactive elements over an exact match elsewhere. Make the text specific.
 - Parenthesised XPath such as `(//a)[2]` needs the `xpath=` prefix. Only expressions starting with `//` are detected automatically.
-- The resolver tries strategies in a fixed order and falls back to plain CSS, so a typo can silently match something else. Assert on what you got (`page.resolveElement(sel)?.tagName`) in critical flows.
+- The resolver tries strategies in a fixed order and falls back to plain CSS, so a typo can silently match something else. Assert on what you got (`page.resolveElement(sel)?.localName`) in critical flows.
 
 ## 5. Error handling and retries
 
@@ -167,7 +167,7 @@ Guidelines:
 
 - **Retry only transient failures** (network errors, timeouts, 5xx) with exponential backoff and jitter. Never retry robots blocks, 4xx responses, or failures caused by your own selectors. `gotoWithRetry()` above implements this.
 - **Treat `false` and `skipped` as errors in scripts.** Throw with context (`fields not found: …`) so a redesign fails loudly.
-- **Read script errors when content is missing.** `scriptErrors(page)` usually explains a missing dropdown or empty list, for example a page using a browser API the engine doesn't provide, such as `WebSocket` or `alert` (see [limitations.md](limitations.md)).
+- **Read script errors when content is missing.** `scriptErrors(page)` usually explains a missing dropdown or empty list, for example a page using a browser API the engine doesn't provide, such as `Worker`, `indexedDB`, or `alert` (see [limitations.md](limitations.md)).
 - **Return errors to the model as tool errors** (`is_error: true`) with the message, so it can choose another path instead of the loop crashing.
 
 ## 6. Waiting for the page

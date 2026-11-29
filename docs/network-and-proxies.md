@@ -294,7 +294,8 @@ Native engine behaviour:
 - Each page has its own cookie jar. Pages created by the same `OrbisBrowser` do **not** share cookies. A forked page starts with a copy.
 - `Set-Cookie` is processed on navigations, on every redirect hop, and on the final response of page `fetch()`.
 - Cookies are scoped like in a browser: by domain (host-only, or the host and its subdomains when `Domain=` is set), path, `Secure` and expiry. A cookie from one site is not sent to other sites.
-- `document.cookie` is not available to page scripts in the native SDK engine.
+- `document.cookie` is available to page scripts on `http(s):` URLs (`HttpOnly` cookies are hidden from scripts and cannot be overwritten or deleted by scripts; `Secure` cookies are accepted only from secure origins). Non-HTTP pages (`about:blank`, `setContent`) read `""` and ignore writes.
+- Page scripts can open `WebSocket` connections (`ws:`/`wss:`), which inherit the page's proxy, cookies (including `HttpOnly`), `Origin`, `User-Agent`, firewall domain rules, and challenge cooldowns, and close automatically on navigation.
 - Manage cookies with `page.fetcher.setCookie(name, value, url?)`, `deleteCookie(name, url?)`, `clearCookies()` and `dumpCookies(url?)`, with WebDriver `add_cookie`/`get_cookies`/`delete_cookie`, CDP `Network.getCookies`, or MCP `memora_cookies`. When you leave out `url`, the current page's site is used.
 
 See [sessions-and-auth.md](./sessions-and-auth.md) for saving and restoring cookies.

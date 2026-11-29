@@ -208,7 +208,9 @@ orbis replay .orbis/traces/trace_1710928374829_checkout.html
 
 Features of the interactive replay:
 - **Timeline Scrubber:** Jump directly to any turn or step in the agent's browsing run.
-- **Action Type Badges:** Visual indication of `CLICK`, `FILL`, `NAVIGATE`, and `SMART_WAIT` actions.
+- **Action Type Badges:** Visual indication of `CLICK`, `FILL`, `NAVIGATE`, and `SMART_WAIT` actions (plus `✓ SUCCESS` / `✗ FAILED`).
+- **Failure Snapshots:** On any failed action, renders the self-contained HTML+CSS DOM snapshot captured at the exact moment of failure inside a sandboxed `<iframe sandbox="" referrerpolicy="no-referrer">` (scripts, inline handlers, and `javascript:` URLs stripped; linked stylesheets inlined), alongside the error message and snapshot metadata.
+- **Chrome Retry Badge:** When `--chrome-retry` is enabled, displays whether the failed action passed in headless Chrome (`Chrome retry: PASSED → Memora engine gap`) or failed there too (`Chrome retry: FAILED → page/test issue`).
 - **Side-by-Side DOM View:** Inspect distilled Markdown and the exact Action Map the agent observed at each turn.
 - **DOM Diff Highlights:** Visual green/red highlights showing additions and deletions between turns.
 - **Console & Error Stream:** Inspect all runtime warnings, framework hydration waits, or self-healing fallback logs.
@@ -265,8 +267,9 @@ Accepted by the root command, `serve`, and CDP server.
 
 | Option | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `--record` | flag | off | Added in 0.4.0. Activates the **Agent Flight Recorder**. Automatically saves structured session traces and interactive replay HTML files to `.orbis/traces/`. |
-| `--mask-pii` | flag | off | Added in 0.4.0. Activates the **Two-Way Client-Side PII Masker**. Replaces credit cards, API keys, passwords, emails, and SSNs with tokens before passing to LLM prompts, and transparently unmasks on submission. |
+| `--record [name]` | boolean \| string | off | **MCP mode (`--mcp`):** Activates the **Agent Flight Recorder**. Traces navigations and every `memora_act` to `.orbis/traces/` (saved on shutdown; failed actions capture a script-free HTML+CSS page snapshot and save immediately so evidence survives crashes). Password inputs are masked as `••••••••`. *(Not wired for CDP server mode yet.)* |
+| `--chrome-retry` | flag | off | **MCP mode (native engine only):** When `memora_act` fails and Chrome/Edge is installed, retries the same URL, cookies, and selector once in headless Chrome and records the outcome in the trace. If Chrome succeeds, the native call still fails with a hint telling the agent to switch to `--engine chrome` for that page. |
+| `--mask-pii` | flag | off | Activates the **Two-Way Client-Side PII Masker**. Replaces credit cards, API keys, passwords, emails, and SSNs with tokens before passing to LLM prompts, and transparently unmasks on submission. |
 
 ### Server options
 
@@ -411,6 +414,7 @@ Prints nothing on stdout except JSON-RPC responses (stdout is the protocol chann
 | `NODE_ENV=test` | root / `serve` | Also disables the version check. |
 | `ORBIS_API_KEY`, `MEMORA_API_KEY` | CDP server, WebDriver server, TypeScript SDK, Python SDK | API key for the CDP/REST and WebDriver servers. When set, every HTTP request and CDP WebSocket connection must send it (`x-api-key: <key>`, `Authorization: Bearer <key>` or `?apiKey=<key>`), otherwise the server answers 401. The WebDriver server also accepts `Authorization: Basic` with the key as the password, so Selenium can use `http://orbis:<key>@127.0.0.1:9515`. See [security.md](./security.md) and [selenium-webdriver.md](./selenium-webdriver.md#api-key). |
 | `ORBIS_SESSION_DIR` | CDP server, MCP server | Folder for session files read and written by the session endpoints and the `memora_session` tool. Default: the folder the server was started in. |
+| `ORBIS_SCREENSHOTS` | CDP server, WebDriver server, MCP native engine, SDK | Set `ORBIS_SCREENSHOTS=0` to disable headless Chrome/Edge screenshot rendering. CDP and WebDriver return the 1×1 transparent PNG placeholder instead; `page.screenshot()` and MCP `memora_screenshot` (native) throw a clear error. |
 | `DEBUG_CDP` | CDP server | Logs each incoming CDP request, outgoing response and event (id, method, session) to **stdout**. |
 | `DEBUG_WEBDRIVER` | WebDriver server | Logs each request (method, path, first 200 characters of the body) to **stderr**. |
 | `HTTP_PROXY`, `HTTPS_PROXY`, `ALL_PROXY`, `NO_PROXY` (and lower-case) | all modes | Used only with `--use-env-proxy`. |

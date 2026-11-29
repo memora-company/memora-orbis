@@ -1,6 +1,6 @@
 # Upgrading Orbis
 
-Applies to: Orbis 0.2.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.3.0+ (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 This page explains how to move to a newer Orbis version and what changes between versions. The full list of changes is in the [changelog](../CHANGELOG.md).
 
@@ -8,6 +8,7 @@ This page explains how to move to a newer Orbis version and what changes between
 
 - [Which version do I have?](#which-version-do-i-have)
 - [How to upgrade](#how-to-upgrade)
+- [0.2.x → 0.3.0+](#02x--030)
 - [0.1.2 → 0.2.0](#012--020)
 - [From 0.1.0 or 0.1.1](#from-010-or-011)
 - [From the old package name (`@memoracompany/orbis`)](#from-the-old-package-name-memoracompanyorbis)
@@ -56,6 +57,18 @@ pip install --upgrade memora-orbis==0.2.0
 **Python and the server go together.** The Python package talks to a running Orbis server. Upgrade both to the same version. An older Python package still works with a newer server, but it won't recognise the firewall's error (it raises a plain `HTTPError` instead of `FirewallBlockedError`).
 
 After upgrading, run `npx @memoracompany/memora-orbis@0.2.0 --eval https://example.com` once. If you see the page title and the action map, you're done.
+
+---
+
+## 0.2.x → 0.3.0+
+
+| Change | Who notices | What to do |
+| :--- | :--- | :--- |
+| **`element.tagName` is now uppercase for HTML elements** (`"INPUT"`, `"DIV"`) and lowercase inside SVG/MathML (matching browsers and fixing Playwright `setInputFiles`) | Library users checking `el.tagName === 'button'` | Use `el.localName === 'button'` (or compare uppercase `'BUTTON'`). |
+| **`element.attributes` is now a `NamedNodeMap`** (`length`, `[i]`, `item()`, `getNamedItem()`, iterable `Attr` objects) instead of a raw `Map` | Library code iterating `el.attributes.entries()` | Use `el.attributeMap` for the internal `Map<string, string>`, or standard `NamedNodeMap` APIs on `el.attributes`. |
+| **Real screenshots enabled by default** when Chrome/Edge is installed (`page.screenshot()`, CDP `Page.captureScreenshot`, WebDriver `/screenshot`, MCP `memora_screenshot`) | Tests expecting a 68-byte 1×1 placeholder | Set `ORBIS_SCREENSHOTS=0` if you want the 1×1 placeholder over CDP/WebDriver without launching Chrome. |
+| **File uploads, `document.cookie`, and `WebSocket` supported** | Playwright, Selenium, SDK, and page scripts | Remove workarounds that bypassed `<input type="file">`, `document.cookie`, or `WebSocket`. |
+| **MCP `--record [name]` and `--chrome-retry`** | MCP users debugging failed actions | Pass `--record` for failure DOM snapshots in `.orbis/traces/` and `--chrome-retry` to verify failed native actions in headless Chrome. |
 
 ---
 

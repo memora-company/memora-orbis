@@ -2,7 +2,7 @@
 
 This guide takes you from nothing to a working Orbis setup in about five minutes. You will install Orbis, check the installation, load a page from the command line, drive a page from TypeScript and from Python, and connect an existing Playwright or Selenium script. Each section ends with a link to the full reference.
 
-Applies to: Orbis 0.2.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.3.0+ (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -26,7 +26,7 @@ Applies to: Orbis 0.2.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on
 | Node.js | 20 or newer (22 LTS recommended; CI runs on 20.x and 22.x) | Everything. The engine, CLI and servers run on Node.js |
 | npm | Comes with Node.js | Installing the package |
 | Python | 3.9 or newer | Only if you use the Python SDK |
-| Google Chrome or Microsoft Edge | Any recent version | Optional. Only used by the MCP server when `--engine chrome` or `--engine auto` finds it |
+| Google Chrome or Microsoft Edge | Any recent version | Optional. Used by MCP `--engine chrome`/`auto`, `--chrome-retry`, and lazy rendering of screenshots when requested |
 
 Orbis does not download a browser binary. The default engine is written in TypeScript and runs inside the Node.js process.
 
@@ -295,7 +295,7 @@ console.log(await page.title());
 await browser.close();
 ```
 
-Orbis does not render pixels. Screenshots return a 1x1 transparent image, and there is no PDF output, file upload, iframe or shadow DOM support. Read [Playwright and Puppeteer](./playwright-puppeteer.md) before you migrate a test suite.
+Orbis skips live rendering during normal automation for speed and low memory, while supporting file uploads (`setInputFiles`), Playwright trace DOM snapshots, and lazy real screenshots (rendered from a script-free HTML+CSS snapshot when Chrome or Edge is installed, or a 1×1 placeholder otherwise). There is still no PDF output, iframe, or shadow DOM support. Read [Playwright and Puppeteer](./playwright-puppeteer.md) before you migrate a test suite.
 
 **Selenium (WebDriver).** Start the WebDriver server:
 
@@ -337,7 +337,7 @@ For Claude Code:
 claude mcp add orbis -- npx -y @memoracompany/memora-orbis --mcp
 ```
 
-Restart the client. It gets 15 tools, including `memora_browse`, `memora_act`, `memora_diff` and `memora_fill_form`. By default (`--engine auto`) the MCP server uses Chrome or Edge if one is installed in a standard location, and the built-in engine otherwise.
+Restart the client. It gets 23 tools, including `memora_browse`, `memora_act`, `memora_diff`, `memora_fill_form`, `memora_smart_wait`, and `memora_screenshot`. By default (`--engine auto`) the MCP server uses Chrome or Edge if one is installed in a standard location, and the built-in engine otherwise.
 
 Per-client steps and every tool: [MCP server](./mcp.md).
 

@@ -2,7 +2,7 @@
 
 Orbis can serve the W3C WebDriver protocol, so Selenium (Python, Java, JavaScript, C#, Ruby), WebdriverIO and other WebDriver clients can drive it through `webdriver.Remote(...)`. You do not need to install a browser or a `chromedriver` binary. Each WebDriver session gets its own isolated Orbis browser running on the native engine. This page covers starting the server, connecting from each language, the complete list of implemented endpoints, what is not supported, and how to run test suites in parallel.
 
-Applies to: Orbis 0.2.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.3.0+ (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -247,20 +247,25 @@ All paths below are relative to `/session/{sessionId}` unless marked as global. 
 | GET | `/element/{id}/computedrole` | The `role` attribute only (implicit ARIA roles are not computed). |
 | GET | `/element/{id}/computedlabel` | `aria-label`, else the visible text. |
 | POST | `/element/{id}/click` | Focuses, then performs the default action (follows links, submits forms, toggles checkboxes, selects options). Raises `element not interactable` if not displayed. |
-| POST | `/element/{id}/clear` | |
-| POST | `/element/{id}/value` | Send keys. On `<select>`, picks the first option whose text starts with the keys. `ENTER` / `RETURN` submit. |
-| GET | `/element/{id}/screenshot` | Blank PNG. |
+| POST | `/element/{id}/clear` | Clears editable fields, or clears selected files on `<input type="file">`. |
+| POST | `/element/{id}/value` | Send keys. On `<select>`, picks the first option whose text starts with the keys. On `<input type="file">`, when the newline-separated local file paths exist on disk, attaches the real files (`setInputFiles`) for binary-safe `multipart/form-data` upload; otherwise falls back to setting the filename string. `ENTER` / `RETURN` submit. |
+| GET | `/element/{id}/screenshot` | Renders the page's script-free HTML+CSS snapshot in headless Chrome/Edge and crops the element's real rendered box (PNG). Falls back to a 1×1 blank PNG if Chrome/Edge is not installed or `ORBIS_SCREENSHOTS=0`. |
 | POST | `/execute/sync`, `/execute/async` | Runs in the page's V8 sandbox. Element references in arguments and results are supported. A script that assigns `window.location` triggers navigation. |
 | GET | `/cookie`, `/cookie/{name}` | Returns the cookies that apply to the current page's site. They are reported with the current host as `domain`, `path: "/"` and `secure`/`httpOnly` false, whatever their real attributes. |
 | POST | `/cookie` | Requires an `http(s)` page to be loaded first. |
 | DELETE | `/cookie/{name}`, `/cookie` | |
 | POST / DELETE | `/actions` | Key sources (`keyDown` types into the active element) and pointer sources (`pointerMove` to an element, `pointerDown`/`pointerUp` → click, button 2 → `contextmenu`). `pause` is honoured. Wheel actions are ignored. |
-| GET | `/screenshot` | Blank PNG. |
+| GET | `/screenshot` | Renders the page's script-free HTML+CSS snapshot in headless Chrome/Edge (`1280×720` PNG). Chrome launches lazily on the first screenshot and closes after 30 s idle. Falls back to a 1×1 blank PNG if Chrome/Edge is not installed or `ORBIS_SCREENSHOTS=0`. |
 | POST | `/alert/*`, GET `/alert/text` | Always `no such alert`. |
 | POST | `/print` | `unsupported operation`. |
 | GET | `/element/{id}/shadow` | `no such shadow root`. |
 
 Error responses follow the W3C format: `{"value": {"error": "<code>", "message": "...", "stacktrace": ""}}` with the matching HTTP status (400, 404 or 500). Requests rejected by the [API key check](#api-key) get `401` (missing or wrong key) or `403` (cross-site request) before they reach a session.
+
+### File uploads and screenshots in Selenium
+
+- **File uploads:** `driver.find_element(By.CSS_SELECTOR, "input[type=file]").send_keys("/abs/path/report.pdf")` reads the local file from disk (newline-separated paths for `<input type=file multiple>`) and attaches it as a real `File` object, firing `input` and `change` events. Submitting a `method="post" enctype="multipart/form-data"` form sends a binary-safe multipart request. Calling `.clear()` removes the selected files. (If a path does not exist on disk, WebDriver falls back to setting only the filename attribute.)
+- **Screenshots:** `driver.save_screenshot("page.png")` and `element.screenshot("card.png")` render real PNGs using installed Chrome/Edge with JavaScript disabled (so passing runs never launch Chrome). Because element screenshots are cropped directly inside Chrome's layout of the snapshot, `element.screenshot()` captures the element's real rendered box.
 
 ## Not supported
 
@@ -269,13 +274,13 @@ Error responses follow the W3C format: `{"value": {"error": "<code>", "message":
 | Alerts, confirms, prompts | `no such alert`. `window.alert` is not even defined in page scripts, so calling it throws a script error. | Test dialog logic on real Chrome. |
 | iframes | `switch_to.frame(...)` raises `no such frame`. Frame content is not loaded. | Navigate to the frame's `src` URL directly. |
 | Shadow DOM | `no such shadow root`. | None. |
-| Screenshots | Blank 1×1 PNG. Calls succeed. | Use real Chrome for visual checks. |
+| Screenshots without Chrome/Edge (or with `ORBIS_SCREENSHOTS=0`) | Blank 1×1 PNG. Calls succeed without crashing. | Ensure Chrome/Edge is installed if you want real failure PNGs. Canvas/WebGL/JS animations are not rendered. |
 | Print to PDF | `unsupported operation`. | |
 | Window size and position | Fixed at 1280×800 and cannot be changed. | |
-| File upload | `send_keys("/path/file.pdf")` on `<input type=file>` stores only the file **name** in the input's value. No file content is sent on submit. | Upload through your application's API in test setup. |
+| Drag-and-drop file upload (`DragEvent`) | Not supported (`send_keys` on `<input type="file">` is supported). | Target the `<input type="file">` element directly with `send_keys()`. |
 | CSS computed styles | Only inline `style` values. | Assert on classes or attributes instead. |
 | Visibility from stylesheets | An element hidden by a CSS class (not inline style, not `hidden`) is reported as displayed and is clickable. | Assert visibility through classes or ARIA attributes. |
-| Client-rendered SPAs | Pages that depend on `WebSocket`, `Worker`, `indexedDB`, `customElements`, working observers and similar APIs usually do not render, because the native runtime does not provide them. | Use Orbis for server-rendered pages. See [limitations.md](./limitations.md). |
+| Client-rendered SPAs | `document.cookie` and `WebSocket` are supported, but pages that depend on `Worker`, `indexedDB`, `customElements`, live `MutationObserver` callbacks, and similar APIs usually do not render. | Use Orbis for server-rendered and moderate-JS pages. See [limitations.md](./limitations.md). |
 | BiDi (`webSocketUrl: true`), CDP-over-Selenium (`execute_cdp_cmd`) | Not available. | |
 
 ## Behavioural differences from Chrome

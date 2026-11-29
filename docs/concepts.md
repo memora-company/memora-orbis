@@ -2,7 +2,7 @@
 
 This page explains how Orbis works: what kind of browser it is, what happens when it loads a page, how it turns a page into an action map and Markdown, how action IDs, diffs, forks and sessions behave, and which engine runs in which mode. Read it once before you build anything serious. Most surprises in production come from one of the rules described here.
 
-Applies to: Orbis 0.2.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.3.0+ (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -33,14 +33,14 @@ Because it skips layout and painting, it starts quickly and uses little memory. 
 
 | Orbis does | Orbis does not |
 | :--- | :--- |
-| Parse HTML into a standards-style DOM | Compute layout, positions or sizes (bounding boxes are synthetic) |
-| Run classic and module `<script>`s, including external ones | Apply CSS stylesheets (only inline `style` and the `hidden` attribute affect visibility) |
-| Support `fetch()` from page scripts, timers, `localStorage`, `sessionStorage`, cookies | Provide the full browser API to page scripts (see [JavaScript compatibility](#javascript-compatibility)) |
-| Work very well on server-rendered HTML | Reliably run large client-rendered single-page apps |
-| | Render pixels: screenshots are a 1x1 transparent PNG; no PDF |
-| Follow redirects, submit forms, follow links, keep history | Load iframes or shadow DOM |
+| Parse HTML into a standards-style DOM | Compute live CSS layout, positions or sizes during navigation (bounding boxes are synthetic) |
+| Run classic and module `<script>`s, including external ones | Apply CSS stylesheets during `goto()` (only inline `style` and the `hidden` attribute affect visibility) |
+| Support `fetch()`, `WebSocket`, `document.cookie`, `FormData`/`File`/`DataTransfer`, timers, `localStorage`, `sessionStorage` | Provide `Worker`, `crypto`, `indexedDB`, `customElements`, `EventSource`, or live `MutationObserver` callbacks (see [JavaScript compatibility](#javascript-compatibility)) |
+| Work very well on server-rendered and moderate-JS pages | Reliably run heavy client-rendered single-page apps that depend on missing browser APIs |
+| Render real PNG/JPEG screenshots lazily via Chrome/Edge (with JS off) when requested, and capture script-free HTML+CSS failure snapshots | Run a 60 FPS compositor, print PDFs, or draw Canvas/WebGL |
+| Follow redirects, upload files (`<input type="file">`, `multipart/form-data`), submit forms, follow links, keep history | Load iframes or shadow DOM, or download binary files |
 | Produce an action map, Markdown, metadata and diffs | Show dialogs (`alert`, `confirm`, `prompt` do not exist) |
-| Speak CDP, WebDriver, MCP and its own REST API | Upload or download files, use Canvas or WebGL |
+| Speak CDP, WebDriver, MCP and its own REST API | Use Canvas or WebGL |
 
 If a site only works with real rendering (canvas apps, heavy WebGL, layout-dependent interactions), use a full browser for that site. For MCP use, Orbis can drive a locally installed Chrome; see [Engines](#engines-native-and-chrome). The full list is in [Limitations](./limitations.md).
 
@@ -91,17 +91,18 @@ Page scripts run in a Node.js `vm` context with a DOM that implements the most c
 
 | Available to page scripts | Not available |
 | :--- | :--- |
-| `document`, `window` (`self`, `top`, `parent`), `location`, `navigator`, `screen`, `console` | `WebSocket`, `Worker` |
-| `fetch`, `Headers`, `Request`, `Response`, `FormData`, `Blob`, `AbortController` | `alert`, `confirm`, `prompt` |
-| `XMLHttpRequest` (built on `fetch`, async only), `history` (`pushState`, `replaceState`, `back`, `forward`) | `crypto`, `indexedDB`, `customElements` |
-| `Event`, `CustomEvent`, `MouseEvent`, `KeyboardEvent` and other event constructors, `EventTarget` | `document.cookie` |
+| `document` (`cookie`, `baseURI`, `URL`, `doctype`), `window` (`self`, `top`, `parent`), `location`, `navigator`, `screen`, `console` | `Worker`, `EventSource` |
+| `WebSocket` (text & binary, subprotocols, proxy/cookie/firewall-aware) | `alert`, `confirm`, `prompt` |
+| `fetch`, `Headers`, `Request`, `Response`, `FormData`, `File`, `DataTransfer`, `Blob`, `AbortController` | `crypto`, `indexedDB`, `customElements` |
+| `XMLHttpRequest` (built on `fetch`, async only), `history` (`pushState`, `replaceState`, `back`, `forward`) | |
+| `Event`, `CustomEvent`, `MouseEvent`, `KeyboardEvent` and other event constructors, `EventTarget`, `XMLSerializer` | |
 | `setTimeout`, `setInterval`, `clearTimeout`, `clearInterval`, `queueMicrotask`, `requestAnimationFrame`, `requestIdleCallback` | |
-| `getComputedStyle` (inline style plus defaults), `matchMedia`, `performance`, `IntersectionObserver` and `ResizeObserver` (stubs) | |
+| `getComputedStyle` (inline style plus defaults), `matchMedia`, `performance`, `StyleSheet`, `CSSStyleSheet`, `CSSRule`, `CSSGroupingRule`, `IntersectionObserver` and `ResizeObserver` (stubs) | |
 | `atob`, `btoa`, `structuredClone`, `TextEncoder`, `TextDecoder` | |
 | `localStorage`, `sessionStorage`, `URL`, `URLSearchParams`, `Promise`, `JSON`, `Intl` | |
 | `MutationObserver` (a stub: callbacks never fire) | |
 
-On elements, `classList`, `style` (inline style), `dataset`, `appendChild`, `insertBefore`, `removeChild`, `remove()`, `cloneNode()`, `append`, `prepend`, `innerHTML`, `outerHTML`, `innerText`, `textContent`, `value`, `getAttribute`/`setAttribute`, `addEventListener`, `focus`, `blur`, `closest`, `matches` and `getBoundingClientRect` are available. `<select>` elements support `value`, `selectedIndex` and `options`, and `<option>` elements support `text`, `label` and `index`, as in a browser. **`insertAdjacentHTML`, `replaceChild` and iframe `contentDocument` are not available.**
+On elements, `classList`, `style` (inline style), `dataset`, `attributes` (`NamedNodeMap`), `tagName` (uppercase for HTML, lowercase for SVG/MathML), `localName`, `files` (on `<input type="file">`), `appendChild`, `insertBefore`, `removeChild`, `remove()`, `cloneNode()`, `append`, `prepend`, `innerHTML`, `outerHTML`, `innerText`, `textContent`, `value`, `getAttribute`/`setAttribute`, `addEventListener`, `focus`, `blur`, `closest`, `matches` and `getBoundingClientRect` are available. `<select>` elements support `value`, `selectedIndex` and `options`, and `<option>` elements support `text`, `label` and `index`, as in a browser. **`insertAdjacentHTML`, `replaceChild` and iframe `contentDocument` are not available.**
 
 What this means in practice:
 

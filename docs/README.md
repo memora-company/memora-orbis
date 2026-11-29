@@ -36,8 +36,8 @@ Every behaviour described in these pages was checked against the Orbis 0.3.0 sou
 | Document | What it covers |
 | :--- | :--- |
 | [MCP server](./mcp.md) | Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, VS Code; all 23 tools (including `smart_wait`, `screenshot`, `vault`, `blackboard`, `extract_schema`) |
-| [Playwright and Puppeteer](./playwright-puppeteer.md) | Connecting over CDP, supported CDP methods, the custom `Orbis.*` CDP domain |
-| [Selenium / WebDriver](./selenium-webdriver.md) | W3C WebDriver server, supported and unsupported commands, pytest setup |
+| [Playwright and Puppeteer](./playwright-puppeteer.md) | Connecting over CDP, real screenshots, `setInputFiles`, trace snapshots, `Orbis.captureDomSnapshot`, Chrome-retry diagnostics |
+| [Selenium / WebDriver](./selenium-webdriver.md) | W3C WebDriver server, file upload (`send_keys`), real page/element screenshots, supported and unsupported commands, pytest setup |
 | [Agent frameworks](./integrations.md) | LangChain, Browser-Use, Stagehand, CrewAI, OpenAI and Claude tool use |
 
 ## Operating Orbis

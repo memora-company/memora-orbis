@@ -14,7 +14,7 @@ Traditional web automation engines (Chromium, Firefox) were architected for huma
 4. **Data Privacy Risks:** Real user credit card numbers, passwords, and API keys are accidentally sent in LLM prompt contexts.
 5. **Session Friction:** Bot challenges and login forms block automation runs.
 
-Orbis v0.3.0 addresses these problems directly on your local workstation through **seven integrated superpowers**.
+Orbis v0.3.0+ addresses these problems directly on your local workstation through the integrated capabilities below.
 
 ---
 
@@ -67,18 +67,11 @@ Also available via the MCP tool `memora_smart_wait`.
 
 ---
 
-## 4. Vision Annotator with Numbered Badges (`@v1`, `@v2`)
+## 4. Real Screenshots & Vision Annotator (`@v1`, `@v2`)
 
-When using multimodal vision models (GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro), passing visual snapshots with exact click coordinates enables reliable interaction with canvas, SVG charts, and custom WebGL widgets.
-
-- Calling `agent.screenshot({ withBoundingBoxes: true })` injects high-contrast neon badge pills (`@v1`, `@v2`, `@v3`) over all interactive elements.
-- Coordinates are mapped into an internal bounding box catalog.
-- The `act()` method transparently translates visual IDs into click coordinates:
-  ```typescript
-  await agent.act('@v2'); // Clicks the exact coordinate of visual badge @v2
-  ```
-
-Also available via the MCP tool `memora_screenshot`.
+Orbis supports real visual screenshots across every client (SDK `page.screenshot()`, CDP `Page.captureScreenshot`, WebDriver `/screenshot`, and MCP `memora_screenshot`), without slowing down normal text-only agent loops:
+- **On the Native Engine (Lazy Chrome/Edge Snapshot Rendering):** Orbis captures a script-free HTML+CSS snapshot (`captureDomSnapshot()`) and renders it in an installed Chrome/Edge with JavaScript disabled—launched only on the first screenshot and closed after 30 s idle. Subresource requests pass through Orbis's firewall domain rules. Set `ORBIS_SCREENSHOTS=0` to disable rendering.
+- **On the Chrome Engine (Vision Annotator):** Calling `memora_screenshot({ withBoundingBoxes: true })` (or `getVisionSnapshot()`) injects high-contrast neon badge pills (`@v1`, `@v2`, `@v3`) over interactive elements and maps their coordinates so multimodal models (GPT-4o, Claude, Gemini) can click directly via `memora_act({ actionId: "@v2", type: "click" })`.
 
 ---
 
@@ -128,12 +121,19 @@ Activate via `--mask-pii` CLI flag or `OrbisAgent.launch({ maskPII: true })`.
 
 ---
 
-## 7. Agent Flight Recorder & Offline Replay Scrubber
+## 7. Agent Flight Recorder, Failure Snapshots & Chrome Retry
 
-Debugging multi-step autonomous agent runs using raw text logs is tedious and inefficient.
+Debugging multi-step autonomous agent runs using raw text logs is tedious—especially when a click fails mid-workflow and you do not know whether the page broke or the engine missed a selector.
 
-When `--record` is active (or `record: true` in code):
-- Orbis captures every turn: timestamp, action type (`NAVIGATE`, `CLICK`, `FILL`, `SMART_WAIT`), target selector, input value, DOM diff, and snapshot.
+When `--record [name]` is active in MCP mode (or `enableRecording()` in SDK/adapter code):
+- Orbis captures every navigation and `memora_act` step: timestamp, action type (`click`, `type`), target selector, masked input value (passwords are always masked as `••••••••`; PII is masked when `--mask-pii` is on), action map, DOM diff, and errors.
+- **Self-Contained Failure DOM Snapshots:** Whenever an action fails, Orbis immediately captures a script-free HTML+CSS snapshot of the page (`buildDomSnapshot()`):
+  - Strips `<script>`, `<noscript>`, `<meta http-equiv="refresh">`, `on*=` inline event handlers, and `javascript:` URLs so opening the trace never executes untrusted code.
+  - Injects `<base href="...">` and inlines linked stylesheets (up to 8 stylesheets with 3 s timeout on native engine; `document.styleSheets[*].cssRules` on Chrome engine), rewriting relative CSS `url(...)` paths to absolute URLs (capped at 2 MB).
+  - Saves the trace to disk **immediately on failure** (so evidence survives crashes) as well as on clean shutdown.
+- **Diagnostic Chrome Retry (`--chrome-retry`):** On the native engine in MCP mode, when an action fails, Orbis can automatically retry the exact URL, cookies, and selector once in a fresh headless Chrome/Edge instance (`createChromeRetryHook`).
+  - If Chrome succeeds, the trace records `Chrome retry: PASSED → Memora engine gap`, and the native `act()` throws a clear hint recommending `--engine chrome` for that page (never silently switching engines on a stale DOM).
+  - If Chrome also fails, the trace records `Chrome retry: FAILED → page/test issue`, proving the bug is in the target page or selector rather than Orbis.
 - Automatically generates a standalone, zero-dependency interactive HTML replay file in `.orbis/traces/trace_<timestamp>.html`.
 - Run the CLI command anytime to review the session:
   ```bash
@@ -141,10 +141,13 @@ When `--record` is active (or `record: true` in code):
   ```
 - The replay player includes:
   - **Interactive Scrubber Slider:** Step backwards and forwards through each turn.
-  - **Action Badges:** Color-coded badges indicating operation type.
+  - **Action Badges:** Color-coded badges indicating operation type and `✓ SUCCESS` / `✗ FAILED` status.
+  - **Failure Snapshot Viewer:** Renders the captured failure HTML+CSS snapshot inside a locked-down `<iframe sandbox="" referrerpolicy="no-referrer">` alongside the error, Chrome retry verdict badge, and snapshot byte/stylesheet stats.
   - **Snapshot Inspector:** View the exact Markdown and Action Map the agent viewed at that moment.
   - **DOM Diff Highlights:** Visual green/red highlights showing elements added or removed by the action.
   - **Error & Log Stream:** Real-time visibility into self-healing corrections or console errors.
+
+> **Note:** When recording is off, zero extra snapshot or CSS-fetching work happens on the hot path. Over CDP (Playwright/Puppeteer), the same snapshot builder is exposed directly via `Orbis.captureDomSnapshot`.
 
 ---
 

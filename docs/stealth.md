@@ -108,7 +108,7 @@ When the MCP server runs with `--engine chrome`, or `--engine auto` on a machine
 
 - **TLS and HTTP fingerprints.** Requests use Node.js's TLS stack through undici, so JA3/JA4 and HTTP/2 settings are Node's, not Chrome's. Header order and casing also differ from Chrome. Earlier marketing text claimed JA3/JA4 spoofing; the 0.1.0 source does not do this.
 - **Canvas, WebGL and audio fingerprinting.** There is no canvas: `HTMLCanvasElement` and `WebGLRenderingContext` are `undefined` in page JS. Scripts that probe these APIs get errors or `undefined`, which is itself a strong signal.
-- **Layout, fonts and rendering.** Element sizes are synthetic, there is no font enumeration, and screenshots are a 1×1 placeholder image (see [limitations.md](limitations.md)).
+- **Layout, fonts and rendering.** Element sizes are synthetic and there is no font enumeration. Real screenshots render the page's script-free HTML+CSS snapshot lazily via Chrome/Edge when installed (otherwise falling back to a 1×1 placeholder over CDP/WebDriver; see [limitations.md](limitations.md)).
 - **CAPTCHAs and challenges.** Orbis doesn't solve CAPTCHAs, Turnstile, hCaptcha or JavaScript proof-of-work challenges. Many challenge pages need APIs the sandbox lacks (`crypto`, workers, real layout), so they simply don't complete. Since 0.1.2, Orbis **detects** them, backs off, and can hand them to a person in a visible window; see [challenges.md](challenges.md).
 - **Guaranteed access.** There is no recorded measurement of Orbis passing Cloudflare, DataDome or similar bot-management checks; earlier "100% passed" claims are not backed by data. Assume that sites with active bot management may block Orbis, and design for that: handle 403/429/503 responses, back off, and stop.
 - **Proxy rotation and IP reputation.** Stealth doesn't change your IP address. To use your own proxy, pass `--http-proxy <url>` or `--use-env-proxy`; Orbis does not rotate proxies for you (see [network-and-proxies.md](network-and-proxies.md)).
@@ -117,7 +117,7 @@ When the MCP server runs with `--engine chrome`, or `--engine auto` on a machine
 
 > **Known issue (0.1.0):** The navigation request declares `Sec-Fetch-Dest: document` but goes out with `sec-fetch-mode: cors` because the HTTP client overrides that header. A real Chrome navigation sends `navigate`.
 
-> **Known issue:** Some standard browser globals are missing in page JS, including `WebSocket`, `Worker`, `crypto`, `indexedDB`, `customElements` and `alert`/`confirm`/`prompt`, and some others (such as the observers) are stubs. A script that checks for them can tell it isn't running in a real browser, whatever stealth reports.
+> **Known issue:** Some standard browser globals are missing in page JS, including `Worker`, `crypto`, `indexedDB`, `customElements`, `EventSource`, and `alert`/`confirm`/`prompt`, and some others (such as the observers) are stubs. A script that checks for them can tell it isn't running in a real browser, whatever stealth reports.
 
 ## Responsible use
 

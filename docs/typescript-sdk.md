@@ -2,7 +2,7 @@
 
 This is the complete reference for the Node.js API exported by `@memoracompany/memora-orbis`: the high-level `OrbisAgent` controller, the lower-level `OrbisBrowser`, `OrbisContext`, and `OrbisPage` classes, every exported type, and the building blocks (parser, distiller, locator engine, adapters) you can use on their own.
 
-Applies to: Orbis 0.2.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.3.0+ (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -45,7 +45,7 @@ Node.js 20 or 22 is required. No Chrome download is needed: the default engine i
 ## Mental model in 60 seconds
 
 - **OrbisBrowser** holds pages, one shared connection pool and the network settings (proxy, headers, robots.txt).
-- **OrbisPage** is one tab: it downloads HTML, parses it into an in-memory DOM, runs the page's scripts in a V8 sandbox, and turns the result into an **action map** (numbered interactive elements `@1`, `@2`, ...) plus **Markdown**. There is no rendering engine, no layout and no screenshots. See [concepts.md](./concepts.md) and [limitations.md](./limitations.md).
+- **OrbisPage** is one tab: it downloads HTML, parses it into an in-memory DOM, runs the page's scripts in a V8 sandbox (with `document.cookie`, `WebSocket`, `FormData`, `File`, `DataTransfer`), and turns the result into an **action map** (numbered interactive elements `@1`, `@2`, ...) plus **Markdown**. There is no live CSS layout during browsing, while `page.screenshot()` and `page.captureDomSnapshot()` capture real visual or script-free HTML+CSS snapshots when needed. See [concepts.md](./concepts.md) and [limitations.md](./limitations.md).
 - **OrbisAgent** is a convenience wrapper: one browser, one page, and (with `launch()`) a CDP server so Playwright/Puppeteer can attach to the same process.
 
 Navigation, `act()`, `page.click()` and `fillForm()` are **async** (a click can follow a link or submit a form); snapshots, diffs and `selectOption()` are synchronous. Everything runs in your process. A typical agent turn is: `await goto()` → read `actionMapText` → `await act()` / `await fillForm()` → `diff()`.
@@ -265,7 +265,7 @@ console.log(res.submitted, res.url, res.title);
 
 Multi-step wizards are supported at the page level via `steps`; see [`page.fillForm`](#fillformoptions).
 
-File inputs cannot be filled (there is no file upload support).
+File inputs can be populated with `await page.setInputFiles('#upload', './doc.pdf')` (see [`setInputFiles`](#setinputfilestarget-files)), and `fillForm` submits `multipart/form-data` forms with real file parts.
 
 ### Multi-Tab Fleet and Context Concurrency
 
@@ -454,7 +454,7 @@ goto(url: string, timeoutOrOpts?: number | NavigateOptions): Promise<{ status: n
 interface NavigateOptions {
   timeoutMs?: number;            // default 20000, per navigation hop
   method?: string;               // default 'GET'
-  body?: string;
+  body?: string | Uint8Array;    // binary bodies supported (e.g. multipart/form-data)
   headers?: Record<string, string>;
   history?: 'push' | 'replace' | 'none'; // default 'push'
   settleTimeoutMs?: number;      // default page.settleTimeoutMs (5000); 0 disables
@@ -504,7 +504,28 @@ Fires `submit` and, unless prevented, navigates with the form data. Returns `tru
 | `selectDropdownOption(target, valueOrText)` | `boolean` | What `agent.selectOption` uses. |
 | `selectOption(optionElement)` | `void` | Select a specific `<option>` element. |
 | `fillForm(options)` | `Promise<FormFillResult>` | See below. |
+| `setInputFiles(target, files)` | `Promise<void>` | Attach local files or in-memory `{ name, mimeType?, buffer }` payloads to `<input type="file">`. See below. |
 | `resolveElement(target)` | `MemoraElement \| null` | Resolve any [locator](./locators.md). |
+
+#### `setInputFiles(target, files)`
+
+Attaches one or more files to an `<input type="file">` element and dispatches bubbling `input` and `change` events. `files` can be a local file path (`string`), a `{ name, mimeType?, buffer, lastModified? }` payload (`buffer` may be `Uint8Array`, `ArrayBuffer`, or base64 `string`), or an array of either.
+
+- Automatically infers MIME types from file extensions when `mimeType` is omitted.
+- Throws if the target is missing, disabled, not `<input type="file">`, or if multiple files are passed without the `multiple` attribute.
+- `input.files` returns a `FileList`-like array of WHATWG `File` objects, `input.value` returns `C:\fakepath\<firstName>`, and setting `input.value = ''` clears the selection.
+- Submitting a `method="post" enctype="multipart/form-data"` form (or `formenctype="multipart/form-data"`) sends a binary-safe multipart request; `GET` and `application/x-www-form-urlencoded` forms send the filename.
+
+```ts
+await page.setInputFiles('#avatar', './avatar.png');
+await page.setInputFiles('#docs', [
+  './report.pdf',
+  { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('hello') },
+]);
+await page.activate('button[type="submit"]');
+```
+
+> **Security:** `setInputFiles` reads local file paths on the host machine and is exposed only to programmatic callers (SDK, CDP, WebDriver) — never to MCP AI agent tools.
 
 #### `fillForm(options)`
 
@@ -545,7 +566,27 @@ Note: a step's `submit: 'text=Next'` uses `activate()`, so a "Next" button that 
 | `extract(selector, attribute?, limit = 50)` | `any[]` | See below. |
 | `evaluate(code)` | `{ success, result \| error }` | See below. |
 | `getLogs()` / `clearLogs()` | console entries | `{ type, text, timestamp }[]` captured from page scripts (errors from failed scripts and blocked loads included). |
+| `screenshot(options?)` | `Promise<Buffer>` | Renders a real PNG/JPEG of the page (`1280×720`) or a specific `element` via installed Chrome/Edge (headless, JS off). See below. |
+| `captureDomSnapshot(options?)` | `Promise<FlightDomSnapshot>` | Returns a self-contained, script-free HTML+CSS snapshot with linked stylesheets inlined. See below. |
 | `dumpSession()` | `SessionData` | |
+
+#### `screenshot(options?)` and `captureDomSnapshot(options?)`
+
+```ts
+screenshot(options?: {
+  format?: 'png' | 'jpeg';
+  quality?: number;               // 0–100 for jpeg
+  fullPage?: boolean;
+  element?: string | MemoraElement;
+}): Promise<Buffer>
+
+captureDomSnapshot(options?: {
+  maxBytes?: number;              // default 2 MB (2 * 1024 * 1024)
+}): Promise<FlightDomSnapshot>
+```
+
+- **`captureDomSnapshot()`** serializes the current DOM, strips `<script>`, `<noscript>`, `<meta http-equiv="refresh">`, `on*=` inline handlers, and `javascript:` URLs, injects `<base href="...">`, and fetches up to 8 `<link rel="stylesheet">` files through the page's fetcher (3 s timeout each, respecting proxy, cookies, and firewall rules) with relative CSS `url(...)` values rewritten to absolute URLs.
+- **`screenshot()`** renders that HTML+CSS snapshot in a lazily launched headless Chrome/Edge with JavaScript disabled (closed automatically after 30 s idle). Subresource requests pass through the page's firewall domain rules. Passing `element` crops the exact element rendered by Chrome. Throws a clear error if Chrome/Edge is not installed or `ORBIS_SCREENSHOTS=0` is set.
 
 #### `extract(selector, attribute?, limit = 50)`
 
@@ -577,7 +618,11 @@ const r = page.evaluate('JSON.parse(localStorage.getItem("user") || "null")');
 const user = r.success ? r.result.value : null;
 ```
 
-The page DOM is Orbis's own lightweight implementation, not a full browser DOM. Elements have `style`, `dataset`, `remove()`, `cloneNode()` and `innerText`, and page scripts get event constructors, `XMLHttpRequest` (async only), `history` and `getComputedStyle`, but among other things there is no `insertAdjacentHTML()`, `alert()`, `confirm()` or `document.cookie`. Code you pass to `evaluate()` (and HTML you pass to `setContent()`) is safest with `getAttribute`/`setAttribute`/`removeAttribute`, `textContent` and `querySelector(All)`. Errors thrown by page scripts and event handlers do not reject your calls; they are recorded in `page.getLogs()` (and event-handler errors are also printed as `[MemoraDOM] Error in <event> handler`). See [limitations.md](./limitations.md) for the compatibility table.
+The page DOM is Orbis's own lightweight implementation, not a full browser DOM. Elements have `style`, `dataset`, `remove()`, `cloneNode()`, `innerText`, `files` (on `<input type="file">`), and `NamedNodeMap` `attributes`, and page scripts get event constructors, `document.cookie`, `WebSocket`, `File`, `DataTransfer`, `new FormData(form)`, `XMLHttpRequest` (async only), `history`, and `getComputedStyle`, though `insertAdjacentHTML()`, `alert()`, `confirm()`, `Worker`, `crypto`, and `indexedDB` are not provided.
+
+> **Breaking DOM change (0.3.0+):** `element.tagName` now returns **uppercase** for HTML elements (`"INPUT"`, `"DIV"`) and lowercase inside SVG/MathML, matching real browsers (previously it was always lowercase). Use `element.localName` when comparing lowercase tag names (`el.localName === 'button'`).
+
+Code you pass to `evaluate()` (and HTML you pass to `setContent()`) is safest with `getAttribute`/`setAttribute`/`removeAttribute`, `textContent` and `querySelector(All)`. Errors thrown by page scripts and event handlers do not reject your calls; they are recorded in `page.getLogs()` (and event-handler errors are also printed as `[MemoraDOM] Error in <event> handler`). See [limitations.md](./limitations.md) for the compatibility table.
 
 ### Waiting
 
@@ -904,8 +949,9 @@ These are stable enough to use directly when you do not need a browser object.
 | `LocatorEngine`, `defaultLocatorEngine`, strategy classes, `LocatorStrategy`, `LocatorContext` | | See [locators.md](./locators.md#custom-strategies). |
 | `CDPServer` | `new CDPServer(browser)`; `start()`, `stop()`, `close()` | Serve CDP + REST for an existing browser. |
 | `CDPDispatcher` | | CDP method dispatcher (internal building block). |
-| `MCPServer` | `new MCPServer(network?, engine?)`; `start()` | Embed the MCP stdio server. See [mcp.md](./mcp.md). |
-| `NativeEngineAdapter`, `ChromeEngine` | | The two MCP engine backends. |
+| `MCPServer` | `new MCPServer(network?, engine?, options?)`; `start()` | Embed the MCP stdio server (supports `record` and `chromeRetry` options). See [mcp.md](./mcp.md). |
+| `NativeEngineAdapter`, `ChromeEngine` | | The two MCP engine backends (`enableRecording(name?, { traceDir? })`, `stopRecording()`, `captureDomSnapshot()`, `setFailureHook(hook)` on native). |
+| `FlightRecorder`, `buildDomSnapshot`, `generateReplayHtml` | | Flight recorder session management, script-free HTML+CSS snapshot builder, and standalone HTML replay generator. |
 | `NetworkFetcher` | | HTTP client with cookie jar. |
 | `V8Sandbox` | | Page JS runtime. |
 | `MemoraDocument`, `MemoraElement`, `MemoraNode`, `MemoraTextNode`, `MemoraCommentNode` | | DOM node classes. |

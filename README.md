@@ -10,11 +10,11 @@
 
 [![npm version](https://img.shields.io/npm/v/@memoracompany/memora-orbis.svg?style=flat-square&color=blue)](https://www.npmjs.com/package/@memoracompany/memora-orbis)
 [![PyPI](https://img.shields.io/pypi/v/memora-orbis.svg?style=flat-square&color=brightgreen)](https://pypi.org/project/memora-orbis/)
-[![Changelog](https://img.shields.io/badge/Changelog-v0.2.0-blue.svg?style=flat-square)](./CHANGELOG.md)
+[![Changelog](https://img.shields.io/badge/Changelog-v0.3.0-blue.svg?style=flat-square)](./CHANGELOG.md)
 [![License: Evaluation & Commercial](https://img.shields.io/badge/License-Community%20Evaluation-orange.svg?style=flat-square)](./LICENSE.md)
 [![CDP](https://img.shields.io/badge/CDP-Supported-blueviolet.svg?style=flat-square)](./docs/playwright-puppeteer.md)
 [![WebDriver](https://img.shields.io/badge/WebDriver-Supported-orange.svg?style=flat-square)](./docs/selenium-webdriver.md)
-[![MCP](https://img.shields.io/badge/MCP-15%20tools-teal.svg?style=flat-square)](./docs/mcp.md)
+[![MCP](https://img.shields.io/badge/MCP-23%20tools-teal.svg?style=flat-square)](./docs/mcp.md)
 
 <br/>
 
@@ -55,9 +55,11 @@ Your agent reads the map and acts with `@1`, `@2`, `label:Email`, `text=Sign in`
 - **Sessions.** Save and restore cookies, `localStorage` and `sessionStorage` as JSON.
 - **Many interfaces.** In-process TypeScript SDK, Python SDK, REST API, Chrome DevTools Protocol, W3C WebDriver, MCP over stdio and a one-shot CLI.
 - **Network control.** Proxies (HTTP, HTTPS, SOCKS5) through the SDK or environment variables, custom headers and user agent, TLS options, and opt-in robots.txt compliance (RFC 9309).
+- **File uploads, `document.cookie`, and `WebSocket`.** Upload files via `<input type="file">` (`page.setInputFiles`, Playwright `locator.setInputFiles`, CDP `DOM.setFileInputFiles`, Selenium `send_keys`, and page `FormData`/`DataTransfer`). Page scripts get browser-compatible `document.cookie` (`HttpOnly`/`Secure`/`Path` enforced) and proxy/cookie/firewall-aware `WebSocket` connections.
+- **Real screenshots & failure diagnostics.** When Chrome or Edge is installed, `page.screenshot()`, Playwright `screenshot: 'only-on-failure'`, Selenium `takeScreenshot()`, and MCP `memora_screenshot` render a script-free HTML+CSS snapshot on demand (zero cost when tests pass; closed after 30 s idle). Playwright `trace: 'retain-on-failure'` records step-by-step DOM snapshots, `Orbis.captureDomSnapshot` exports script-free HTML+CSS failure artifacts, and MCP `--record` + `--chrome-retry` capture failure snapshots in `orbis replay` and cross-check failures in Chrome.
 - **Stealth profile.** A consistent Chrome-on-Windows header profile and common automation-signal patches, on by default. See [Stealth](./docs/stealth.md) for exactly what it does and does not do.
 
-**Know the trade-offs.** Orbis does not render. There are no real screenshots, no PDF, no iframes, no shadow DOM, no file uploads, and page scripts get a subset of the browser API. It is excellent on server-rendered HTML and may not work on heavy client-rendered apps. Read [Limitations and known issues](./docs/limitations.md) before you commit.
+**Know the trade-offs.** Orbis skips live layout and painting during navigation—there is no live compositor, no PDF printing, no iframes, no shadow DOM, and page scripts run in a Node.js `vm` subset (without `Worker`, `crypto`, `indexedDB`, `customElements`, or `EventSource`). Visual screenshots render lazily via installed Chrome/Edge with JS off (falling back to a 1×1 placeholder over CDP/WebDriver if Chrome/Edge is absent or `ORBIS_SCREENSHOTS=0`). It is excellent on server-rendered and moderate-JS pages and may not work on heavy client-rendered apps. Read [Limitations and known issues](./docs/limitations.md) before you commit.
 
 ---
 
@@ -213,7 +215,7 @@ driver.quit()
 }
 ```
 
-Claude Code: `claude mcp add orbis -- npx -y @memoracompany/memora-orbis --mcp`. See [MCP server](./docs/mcp.md) for all 15 tools.
+Claude Code: `claude mcp add orbis -- npx -y @memoracompany/memora-orbis --mcp`. See [MCP server](./docs/mcp.md) for all 23 tools.
 
 ---
 

@@ -1,8 +1,8 @@
 # Playwright and Puppeteer over CDP
 
-Orbis serves a subset of the Chrome DevTools Protocol (CDP). Playwright's `chromium.connectOverCDP()` and Puppeteer's `puppeteer.connect()` can attach to it and drive pages through their normal APIs: navigation, selectors, `fill`, `click`, `evaluate`, extra headers. The engine underneath is not Chrome. It is the native Orbis engine, an HTML parser and DOM with a V8 script sandbox and no rendering. Code that depends on pixels, layout, frames or uploads behaves differently. This page shows how to connect, lists exactly which CDP methods are implemented, and records what was verified to work and fail against the 0.1.0 build.
+Orbis serves a subset of the Chrome DevTools Protocol (CDP). Playwright's `chromium.connectOverCDP()` and Puppeteer's `puppeteer.connect()` can attach to it and drive pages through their normal APIs: navigation, selectors, `fill`, `click`, `evaluate`, file uploads, `page.route()`, traces, screenshots, and extra headers. The engine underneath is not Chrome—it is the native Orbis engine, an HTML parser and DOM with a V8 script sandbox, which skips live layout and painting for speed and low memory (~10x less RAM), and lazily spins up an installed Chrome/Edge (with JavaScript off) only when a visual screenshot is requested. This page shows how to connect, why each capability exists, which CDP methods are implemented, and how to run and debug Playwright suites on Orbis.
 
-Applies to: Orbis 0.2.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.3.0+ (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -108,41 +108,44 @@ browser.disconnect();     // disconnect rather than close() to leave the daemon'
 
 ## Compatibility matrix
 
-Verified against the 0.1.0 build with Playwright 1.5x over CDP unless marked "by source", which means taken from `src/cdp/dispatcher.ts`.
+Verified against the Orbis source code and Playwright 1.5x/1.6x CDP test suites (`tests/test-screenshots-all.ts`, `tests/test-file-upload.ts`, `tests/test-failure-snapshot.ts`, `tests/test-cookie-websocket.ts`):
 
 | Feature | Status | Notes |
 | :--- | :--- | :--- |
 | `page.goto`, `reload`, `goBack`, `goForward` | Works | Redirects followed, cookies from redirects kept. |
-| `page.title()`, `content()`, `url()` | Works | |
+| `page.title()`, `content()`, `url()` | Works | `XMLSerializer` and `document.doctype` supported. |
 | CSS, text and XPath selectors, `locator()` | Works | Selectors run through Playwright's injected script inside the Orbis sandbox. |
 | `page.fill`, `type`, `press` | Works | Via `Input.insertText` / `Input.dispatchKeyEvent`. |
 | `page.click` on links and submit buttons | Works | Default actions (navigate, submit) are performed. |
 | `page.evaluate`, `evaluateHandle`, `$eval` | Works | Runs in the page's V8 sandbox. |
+| `document.cookie`, `WebSocket` in page JS | Works | `document.cookie` enforces `HttpOnly`/`Secure`/`Path` rules. `WebSocket` inherits proxy, cookies, `Origin`, `User-Agent`, and firewall rules. |
 | `page.setExtraHTTPHeaders` / `context.setExtraHTTPHeaders` | Works | Applied to subsequent requests from that page. |
 | `navigator.webdriver` | `false` | With stealth on (default). |
-| `context.newPage()`, `browser.newContext()` | Works | Contexts are logical. They do not isolate storage (see below). |
+| `context.newPage()`, `browser.newContext()` | Works | Browser contexts (`OrbisContext`) isolate cookie jars. |
 | `context.cookies()`, `context.addCookies()`, `context.clearCookies()` | Works | Read, add and clear the context's cookies. Added cookies are sent on the next requests to their site. |
-| `page.screenshot()`, `locator.screenshot()` | Returns a 1×1 transparent PNG | No rendering engine. The call succeeds so tools do not crash, but the image is blank. |
+| `page.screenshot()`, `screenshot: 'only-on-failure'` | Works (real PNG/JPEG) | Renders the page's script-free HTML+CSS snapshot in headless Chrome/Edge (started lazily on first screenshot, closed after 30 s idle). Falls back to a 1×1 transparent PNG if Chrome/Edge is not installed or `ORBIS_SCREENSHOTS=0`. |
+| `locator.screenshot()` | Partial | Renders the real image, but CDP `clip` coordinates come from Memora's synthetic layout boxes, so element crops can be offset. |
 | `page.pdf()` | Fails | Throws a type error inside Playwright (no PDF data returned). |
-| `setInputFiles` (file upload) | Fails | `DOM.setFileInputFiles` throws "File uploads are not supported". |
-| `setViewportSize`, device emulation, geolocation, timezone, media | No effect | `Emulation.*` returns `{}`. Viewport metrics are fixed. |
+| `locator.setInputFiles()` / `DOM.setFileInputFiles` | Works | Accepts local file paths and `{ name, mimeType, buffer }` payloads. Supports `multiple`, `multipart/form-data` binary uploads, `FormData`, `DataTransfer`, and `input.files`. |
+| Playwright `trace: 'on'` / `'retain-on-failure'` | Works (DOM snapshots) | Records before/during/after DOM snapshots for every step in Trace Viewer. Filmstrip thumbnails (`Page.startScreencast`) are not emitted. |
+| `Orbis.captureDomSnapshot` | Works | Custom CDP method returning a script-free, CSS-inlined HTML+CSS failure snapshot (`{ html, url, capturedAt, bytes, truncated, inlinedStylesheets }`). |
+| `setViewportSize`, device emulation, geolocation, timezone, media | No effect | `Emulation.*` returns `{}`. Viewport metrics are fixed at `1280×720` for CDP layout. |
 | `boundingBox()`, hover/click coordinates | Synthetic | Boxes come from a simplified internal layout, not CSS layout. `boundingBox()` may return `null`. Do not use for visual assertions. |
 | iframes | Not loaded | Only the top-level frame exists (`page.frames().length === 1`). |
 | Shadow DOM | Not supported | |
-| `page.route()` / request interception | Works | `fulfill`, `continue` and `abort` work for navigations, scripts and page `fetch()` requests (CDP `Fetch` domain). |
+| `page.route()` / request interception | Works | `fulfill`, `continue` and `abort` work for navigations, scripts and page `fetch()` requests (CDP `Fetch` domain), including binary multipart `postData`. Does not intercept `WebSocket` handshakes. |
 | `page.selectOption()` | Works | `<select>` value, `selectedIndex` and `options` behave like a browser. |
 | `page.on('console')` | Works | Console messages from page scripts are delivered as console events. |
-| `page.on('request' / 'response')` | Partial | Events fire for the main document only, not for subresources. |
-| `context.newCDPSession(page)` | Works | Use it to call `Orbis.*` methods (see below). |
+| `page.on('request' / 'response')` | Partial | Events fire for the main document, scripts, and `fetch()`, not WebSocket frames (`Network.webSocket*` not emitted). |
+| `context.newCDPSession(page)` | Works | Use it to call `Orbis.*` methods such as `Orbis.captureDomSnapshot` (see below). |
 | `browser.close()` | Closes only your pages | Calls `Browser.close`, which closes the pages this client created (`Target.createTarget`). Other clients' pages stay open, and the daemon keeps serving. |
-| Tracing, video, HAR recording | Not supported | Need rendering or the `Tracing` domain. |
 
 General rules:
 
-- **Orbis fits server-rendered pages.** Test suites against client-rendered single-page apps (React, Vue, Angular) will likely fail. The native engine's page runtime covers the common DOM APIs (including `XMLHttpRequest` (async only), `history`, event constructors, `element.style`, `getComputedStyle` and `requestAnimationFrame`), but has no `WebSocket`, `Worker`, `crypto`, `indexedDB`, `customElements` or `document.cookie`, and the observers (`MutationObserver`, `IntersectionObserver`, `ResizeObserver`) are stubs. When a CDP client attaches, Orbis installs a compatibility layer that adds some DOM properties and classes Playwright needs. That layer is not a full browser runtime. See [limitations.md](./limitations.md) for the complete table.
-- Anything visual (screenshots, PDFs, layout, pixel coordinates, CSS computed styles) is out of scope. Run those tests on real Chrome.
-- DOM-level automation (navigate, find, fill, click, read text, evaluate) is the supported surface.
-- See [limitations.md](./limitations.md) for engine-wide limits such as JavaScript support.
+- **Orbis is built for fast DOM automation and server-rendered / moderate-JS apps.** The native engine's page runtime supports `fetch()`, async `XMLHttpRequest`, `history`, event constructors, `document.cookie`, `WebSocket`, `FormData`, `File`, `DataTransfer`, `element.style`, `getComputedStyle`, and `requestAnimationFrame`. However, heavy client-rendered single-page apps that rely on `Worker`, `crypto`, `indexedDB`, `customElements`, live `MutationObserver` callbacks, or true CSS layout can still fail. See [limitations.md](./limitations.md) for the complete compatibility table.
+- **How screenshots work without slowing down passing tests.** Orbis does not run a live compositor during normal navigation. Instead, when `page.screenshot()` or Playwright's `screenshot: 'only-on-failure'` is called, Orbis builds a script-free HTML+CSS snapshot and renders it in an installed Chrome/Edge with JavaScript disabled. Requests made by that renderer pass through Orbis's firewall domain rules. Chrome launches only on the first screenshot and closes after 30 seconds idle, so runs with zero screenshots never pay the Chrome startup cost. Canvas, WebGL, and JS-driven animations are not drawn.
+- **DOM compatibility for Playwright tools.** Element `tagName` is uppercase for HTML elements (`"INPUT"`, `"DIV"`) and lowercase inside SVG/MathML, `element.attributes` implements `NamedNodeMap`, `Node.prototype` exposes standard getters, `document.baseURI` / `URL` / `doctype` are present, and `StyleSheet` / `CSSStyleSheet` / `CSSGroupingRule` stubs allow Playwright's trace snapshotter to capture full step-by-step snapshots.
+- **DOM-level automation + failure artifacts** (navigate, find, fill, upload, click, read text, evaluate, trace snapshots, failure screenshots) is the supported surface. True pixel-diff visual regression (`toHaveScreenshot`) and `page.pdf()` should still run on real Chromium.
 
 ## Using Orbis features from a CDP client
 
@@ -195,6 +198,7 @@ ws.close();
 
 | Method | Params | Result |
 | :--- | :--- | :--- |
+| `Orbis.captureDomSnapshot` | `maxBytes?` (default 2 MB) | `{ snapshot: { html, url, capturedAt, bytes, truncated, inlinedStylesheets } }` — a self-contained, script-free HTML+CSS copy of the page (scripts and `on*=` handlers stripped, linked stylesheets inlined, `<base href>` injected) for attaching to test failure reports. |
 | `Orbis.getSemanticSnapshot` (also `getSemanticTree`, `snapshot`) | `focusSelector?`, `excludeSelectors?` | `SemanticPageSnapshot` (`url`, `title`, `tokenEstimate`, `interactiveCount`, `actions`, `actionMapText`, `markdown`) |
 | `Orbis.getMarkdown` | `focusSelector?`, `excludeSelectors?` | `{ markdown }` |
 | `Orbis.getStructuredData` | none | `{ structuredData }` (meta, OpenGraph, Twitter, JSON-LD) |
@@ -204,7 +208,7 @@ ws.close();
 | `Orbis.loadSession` | `filePath` or `session` | `{ success, url }` |
 | `Orbis.act` | `actionId`, `type` (`"click"` / `"type"`), `text?` | `{ success }`. A click follows links and submits forms, like a real click. |
 
-The same features are also available over plain HTTP. See [http-api.md](./http-api.md).
+The same agent features (except `captureDomSnapshot`) are also available over plain HTTP. See [http-api.md](./http-api.md).
 
 A raw WebSocket opened alongside Playwright on the same page is fine.
 
@@ -215,9 +219,9 @@ From `src/cdp/dispatcher.ts`. Any method in an unlisted domain returns `{}` with
 | Domain | Methods with behaviour |
 | :--- | :--- |
 | `Target` | `getTargets`, `createTarget`, `closeTarget`, `attachToTarget`, `detachFromTarget`, `setAutoAttach`, `setDiscoverTargets`, `getTargetInfo`, `createBrowserContext`, `getBrowserContexts`, `disposeBrowserContext` |
-| `Page` | `enable`, `getFrameTree`, `getResourceTree`, `addScriptToEvaluateOnNewDocument`, `removeScriptToEvaluateOnNewDocument`, `setLifecycleEventsEnabled`, `createIsolatedWorld`, `navigate`, `reload`, `stopLoading`, `getNavigationHistory`, `navigateToHistoryEntry`, `getLayoutMetrics` (fixed viewport), `captureScreenshot` (1×1 PNG) |
+| `Page` | `enable`, `getFrameTree`, `getResourceTree`, `addScriptToEvaluateOnNewDocument`, `removeScriptToEvaluateOnNewDocument`, `setLifecycleEventsEnabled`, `createIsolatedWorld`, `navigate`, `reload`, `stopLoading`, `getNavigationHistory`, `navigateToHistoryEntry`, `getLayoutMetrics` (fixed viewport), `captureScreenshot` (renders HTML+CSS snapshot via Chrome/Edge when installed, else 1×1 PNG) |
 | `Runtime` | `enable`, `evaluate` (`returnByValue`, `awaitPromise`), `callFunctionOn`, `getProperties`, `releaseObject`, `releaseObjectGroup`, `runIfWaitingForDebugger` |
-| `DOM` | `enable`, `disable`, `getDocument`, `querySelector`, `querySelectorAll`, `getOuterHTML`, `describeNode`, `resolveNode`, `requestNode`, `scrollIntoViewIfNeeded`, `getContentQuads`, `getBoxModel` (synthetic layout), `focus`, `setFileInputFiles` (throws) |
+| `DOM` | `enable`, `disable`, `getDocument`, `querySelector`, `querySelectorAll`, `getOuterHTML`, `describeNode`, `resolveNode`, `requestNode`, `scrollIntoViewIfNeeded`, `getContentQuads`, `getBoxModel` (synthetic layout), `focus`, `setFileInputFiles` (uploads local paths into `<input type="file">`) |
 | `Network` | `enable`, `setExtraHTTPHeaders`, `getCookies`, `getAllCookies`, `setCookie`, `setCookies`, `deleteCookies`, `clearBrowserCookies`, `getResponseBody` (main document only) |
 | `Storage` | `getCookies`, `setCookies`, `clearCookies` (per browser context) |
 | `Fetch` | `enable`, `disable`, `continueRequest`, `fulfillRequest`, `failRequest` (navigations, scripts and page `fetch()`) |
@@ -308,17 +312,40 @@ test('login form submits', async ({ page }) => {
 });
 ```
 
-Keep visual tests (`toHaveScreenshot`) and upload tests in a separate project that runs on real Chromium.
+### File uploads, traces, failure snapshots, and Chrome retry
+
+- **File uploads:** `await page.locator('#upload').setInputFiles('./doc.pdf')` and in-memory buffers (`{ name, mimeType, buffer }`) work natively over CDP without Chrome, including `multipart/form-data` form submissions and `FormData` uploads from page JavaScript.
+- **Playwright Trace Viewer (`trace: 'retain-on-failure'` or `'on'`):** Because Orbis implements `NamedNodeMap` attributes, `baseURI`, `doctype`, `XMLSerializer`, and `CSSStyleSheet` compat classes, Playwright captures full DOM snapshots before, during, and after every action. (Only the filmstrip bar is absent because `Page.startScreencast` is not implemented.)
+- **Failure screenshots (`screenshot: 'only-on-failure'`):** Produces a real PNG rendered from the page's HTML+CSS snapshot when Chrome or Edge is installed on the host. Set `ORBIS_SCREENSHOTS=0` to disable rendering and return the 1×1 placeholder instead.
+- **Self-contained failure DOM snapshots (`Orbis.captureDomSnapshot`):** If you want a static, script-free HTML+CSS snapshot attached to your Playwright report on failure (useful even when Chrome is not installed, or to inspect exact computed DOM markup), call `Orbis.captureDomSnapshot` in your fixture teardown:
+
+```typescript
+// Inside a Playwright fixture `page` teardown:
+const failed = testInfo.status !== testInfo.expectedStatus;
+if (failed) {
+  const cdp = await page.context().newCDPSession(page);
+  const { snapshot } = await cdp.send('Orbis.captureDomSnapshot' as any) as any;
+  await cdp.detach().catch(() => {});
+  const file = testInfo.outputPath('orbis-failure-snapshot.html');
+  fs.writeFileSync(file, snapshot.html, 'utf8');
+  await testInfo.attach('orbis-failure-snapshot', { path: file, contentType: 'text/html' });
+}
+```
+
+- **Diagnosing engine gaps vs. real bugs (Chrome retry pattern):** In CI, you can combine Playwright's `retries: 1` with an environment flag (such as `ORBIS_CHROME_RETRY=1`) in your fixture so that when `testInfo.retry > 0`, the fixture launches real headless Chrome for that retry. If the retry **passes** in Chrome, the failure was an Orbis engine gap; if it **fails** in Chrome too, it is a real application or test bug. Keep visual pixel-diff tests (`toHaveScreenshot`) and `page.pdf()` in a dedicated real-Chromium project.
 
 ## Debugging
 
 - Set `DEBUG_CDP=1` in the daemon's environment to log every CDP request, response and event to stdout.
 - Run Playwright with `DEBUG=pw:protocol` to see the client side.
+- Set `ORBIS_SCREENSHOTS=0` to disable headless Chrome/Edge screenshot rendering and force the 1×1 placeholder PNG.
 - When a method you need returns an empty result, check [Implemented CDP methods](#implemented-cdp-methods). Unknown methods do not raise errors.
 - Page console output and script errors are visible through `page.on('console')`, or through `memora_console` in MCP mode.
 
 ## Known issues
 
-> **Known issue (0.1.0):** `page.pdf()` fails with a Playwright type error instead of a clear "unsupported" message.
+> **Known issue:** `page.pdf()` fails with a Playwright type error instead of a clear "unsupported" message.
+> **Known issue:** `locator.screenshot()` uses Memora's synthetic layout boxes for the CDP `clip` rectangle, so element-level crops in Playwright can be misplaced (use `page.screenshot()` for full-viewport or full-page images, or Selenium's `element.takeScreenshot()` which crops inside the renderer).
+> **Known issue:** Playwright's `page.on('websocket')` does not receive `Network.webSocket*` events even though page scripts can open `WebSocket` connections.
 
 See also: [selenium-webdriver.md](./selenium-webdriver.md), [http-api.md](./http-api.md), [limitations.md](./limitations.md), [troubleshooting.md](./troubleshooting.md).

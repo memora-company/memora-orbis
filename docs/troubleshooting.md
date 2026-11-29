@@ -2,7 +2,7 @@
 
 This page lists the problems people commonly run into with Orbis. Each entry gives the symptom, the verified cause, and the fix. Search this page for the exact error message you see. If your problem is not listed, check [limitations.md](./limitations.md) to see whether the feature is supported at all.
 
-Applies to: Orbis 0.2.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.3.0+ (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -77,9 +77,9 @@ The robots token cannot contain digits, spaces, `/` or dots. Use something like 
 
 Work through these causes in order:
 
-1. **The content is rendered by client-side JavaScript that Orbis cannot run.** Orbis executes page scripts in a lightweight DOM, not a full browser. Many modern bundles (React, Vue and Angular apps, analytics, anything using `WebSocket`, `Worker`, `indexedDB`, `customElements` or real `MutationObserver` callbacks) throw or never render. DOM coverage is not complete, even though `XMLHttpRequest`, `history`, event constructors, `getComputedStyle`, `requestAnimationFrame` and `element.style` are available. See the [compatibility table](./limitations.md#2-javascript-and-dom-compatibility).
+1. **The content is rendered by client-side JavaScript that Orbis cannot run.** Orbis executes page scripts in a lightweight DOM, not a full browser. While `document.cookie`, `WebSocket`, `FormData`, `File`, `DataTransfer`, `XMLHttpRequest` (async only), `history`, event constructors, `getComputedStyle`, `requestAnimationFrame`, and `element.style` are available, heavy modern bundles (React, Vue and Angular apps using `Worker`, `crypto`, `indexedDB`, `customElements`, or live `MutationObserver` callbacks) can throw or never render. See the [compatibility table](./limitations.md#2-javascript-and-dom-compatibility).
    - Check the page console: `page.getLogs()` (SDK) or `memora_console` (MCP). Look for `TypeError`, `ReferenceError` and `[MemoraDOM] Error in ... handler`.
-   - **Fix:** prefer server-rendered pages. Use the site's JSON API, or a server-rendered variant of the page if the site offers one. For JavaScript-heavy pages in MCP, use the Chrome engine (`--engine chrome`).
+   - **Fix:** prefer server-rendered pages or the site's JSON API. For JavaScript-heavy pages in MCP, use the Chrome engine (`--engine chrome`) or enable `--chrome-retry` with `--engine native` to automatically diagnose whether an action works in real Chrome.
 2. **The data arrives after load.** `goto()` waits up to 5 seconds (the *settle* phase) for `fetch()` calls, their promise chains, and timers of 1 second or less. It ignores `setInterval` and longer timers.
    - **Fix:** wait explicitly:
 
@@ -117,7 +117,7 @@ Over CDP, register the stub with `Page.addScriptToEvaluateOnNewDocument` (Playwr
 
 ### `TypeError` or `ReferenceError` in a page event handler
 
-**Cause:** the page uses a browser API the native engine does not provide, such as `WebSocket`, `crypto`, `insertAdjacentHTML` or `document.cookie` (see [limitations.md](./limitations.md#2-javascript-and-dom-compatibility)). The error is logged as `[MemoraDOM] Error in <event> handler`, and the rest of that handler does not run. For example, a dependent dropdown might not be populated. **Fix:** often the reliable route is to set the final field values directly with `fillForm`, or to call the site's API. For JavaScript-heavy pages in MCP, use the Chrome engine.
+**Cause:** the page uses a browser API the native engine does not provide, such as `Worker`, `crypto`, `indexedDB`, `customElements`, `EventSource`, or `insertAdjacentHTML` (see [limitations.md](./limitations.md#2-javascript-and-dom-compatibility)). The error is logged as `[MemoraDOM] Error in <event> handler`, and the rest of that handler does not run. For example, a dependent dropdown might not be populated. **Fix:** often the reliable route is to set the final field values directly with `fillForm`, or to call the site's API. For JavaScript-heavy pages in MCP, use the Chrome engine (`--engine chrome`).
 
 ### Prompts are huge, or the model context overflows
 
@@ -225,7 +225,7 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' '{"js
 ```
 
 6. **Stray stdout output.** Orbis writes its own notices (including the update notice) to stderr, so stdout carries only the MCP protocol. If something else in your launch command prints to stdout (for example a wrapper script), remove that output.
-7. **Tool names.** Tools are listed as `memora_*` (15 tools). `orbis_*` names are accepted as aliases when called, but they are not listed. See [mcp.md](./mcp.md).
+7. **Tool names.** Tools are listed as `memora_*` (23 tools). `orbis_*` names are accepted as aliases when called, but they are not listed. See [mcp.md](./mcp.md).
 
 ### MCP pages behave differently on my laptop and in CI
 
@@ -261,9 +261,33 @@ Do not attempt to bypass access controls you are not authorised to bypass.
 
 ## Playwright, Puppeteer and Selenium
 
-### Screenshots are blank
+### Screenshots are blank (1×1 transparent PNG)
 
-There is no rendering engine. CDP `Page.captureScreenshot` returns a 1×1 transparent PNG, and WebDriver screenshots return a blank PNG. Use `snapshot.markdown`, `page.content()` or the action map instead. If you need pixels, use the MCP Chrome engine or a real browser.
+**Cause:** Orbis renders real PNG/JPEG screenshots by passing the page's script-free HTML+CSS snapshot to an installed Chrome or Edge (headless, JS disabled). You get the 1×1 transparent placeholder over CDP/WebDriver when:
+- Google Chrome or Microsoft Edge is not installed on the machine, or
+- `ORBIS_SCREENSHOTS=0` is set in the environment.
+
+*(In the TypeScript SDK `page.screenshot()` and MCP native `memora_screenshot`, missing Chrome/Edge or `ORBIS_SCREENSHOTS=0` throws an explicit error instead.)*
+
+**Other screenshot notes:**
+- Canvas, WebGL, and JS-driven animations are not drawn because JavaScript is turned off in the screenshot renderer.
+- If Playwright `locator.screenshot()` appears cropped at the wrong coordinates, use full `page.screenshot()` (or `Orbis.captureDomSnapshot` for an HTML+CSS snapshot) because CDP `clip` uses Memora's synthetic layout boxes.
+
+### Playwright trace has actions but 0 DOM snapshots
+
+Upgrade to Orbis 0.3.0+. Earlier builds lacked `NamedNodeMap` `element.attributes`, `document.baseURI`, `document.doctype`, `XMLSerializer`, `Node.prototype` getters, and `CSSStyleSheet` compat classes that Playwright's trace snapshotter requires. Note that Playwright's trace filmstrip (`Page.startScreencast`) is still not emitted.
+
+### File uploads fail (`Non-multiple file input can only accept single file` or filename-only in Selenium)
+
+File uploads are supported via `page.setInputFiles()`, Playwright `locator.setInputFiles()`, CDP `DOM.setFileInputFiles`, and Selenium `send_keys()`. Common pitfalls:
+- Passing multiple files to an `<input type="file">` without the `multiple` attribute throws `Non-multiple file input can only accept single file`.
+- Passing a non-file element throws `Node is not an HTMLInputElement of type "file"`.
+- In Selenium, `send_keys(path)` uploads real file bytes only when every newline-separated path exists on disk on the server host; otherwise it falls back to setting only the filename string.
+- In MCP mode, file uploads from disk are intentionally blocked for agent security (`memora_act` / `memora_fill_form` cannot read arbitrary host files).
+
+### `el.tagName === 'button'` returns `false` in library code
+
+From 0.3.0+, `element.tagName` returns uppercase for HTML elements (`"BUTTON"`, `"INPUT"`), matching browsers and Playwright's `setInputFiles` checks. Use `element.localName === 'button'` in TypeScript/JavaScript code.
 
 ### Content inside an `<iframe>` or a web component's shadow DOM is missing
 
@@ -280,10 +304,6 @@ Dialogs are not supported (see above). Stub `window.alert` with `driver.execute_
 ### After one Playwright script finished, other clients lost their pages
 
 From 0.2.0, `browser.close()` in a CDP client (`Browser.close`) closes only the pages that client created, so this should not happen. In earlier versions it closed every page in the daemon; upgrade, or give each client its own daemon.
-
-### `File uploads are not supported by Memora`
-
-`setInputFiles` (CDP `DOM.setFileInputFiles`) is not implemented. Upload through the site's API instead.
 
 ## Sessions
 

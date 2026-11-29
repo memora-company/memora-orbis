@@ -545,4 +545,4 @@ Compliance and operations
 - [ ] The target sites' terms of service permit automated access.
 - [ ] `ORBIS_NO_TELEMETRY=1` is set where outbound calls are not allowed, and in MCP configs.
 - [ ] The package version is pinned (`@memoracompany/memora-orbis@0.2.0`).
-- [ ] You have reviewed [limitations.md](./limitations.md) for features your workflow depends on (iframes, shadow DOM, screenshots, file upload).
+- [ ] You have reviewed [limitations.md](./limitations.md) for features your workflow depends on (iframes, shadow DOM, PDF output, file downloads, or `ORBIS_SCREENSHOTS=0`).

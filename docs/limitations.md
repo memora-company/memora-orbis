@@ -2,7 +2,7 @@
 
 This page lists what Orbis does **not** do, with the recommended workaround for each limit, and the issues known in 0.1.x that 0.2.0 fixes. Orbis is not a full browser. It is a lightweight HTML engine with a partial DOM and JavaScript environment, designed to turn pages into compact, actionable text for agents. Check this page before you commit to Orbis for a workflow. Everything here was confirmed in the source code or at runtime.
 
-Applies to: Orbis 0.2.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.3.0+ (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -31,23 +31,24 @@ Use Orbis for:
 
 Prefer a real browser, or the MCP Chrome engine, for:
 
-- single-page applications built with heavy frameworks,
-- pixel output,
-- iframes, shadow DOM, canvas, media, file transfer and dialogs.
+- single-page applications built with heavy frameworks that need `Worker`, `crypto`, `indexedDB`, `customElements`, or live `MutationObserver` callbacks,
+- pixel-accurate visual regression testing (`toHaveScreenshot`) or PDF printing,
+- iframes, shadow DOM, canvas/WebGL rendering, media playback, file downloads, and `alert`/`confirm`/`prompt` dialogs.
 
 ## 2. JavaScript and DOM compatibility
 
-Page scripts run in a Node.js `node:vm` context with a custom DOM. The tables below show what exists in a page in every mode (SDKs, REST, WebDriver, MCP native engine and CDP), probed with `typeof` inside the page context in 0.2.0.
+Page scripts run in a Node.js `node:vm` context with a custom DOM. The tables below show what exists in a page in every mode (SDKs, REST, WebDriver, MCP native engine and CDP):
 
 **Globals**
 
 | Available | Not available (`undefined`) |
 | :--- | :--- |
-| `document`, `window`/`self`/`top`/`parent`, `location`, `navigator`, `screen`, `localStorage`, `sessionStorage`, `console`, `history` (`pushState`, `replaceState`, `back`, `forward`) | `WebSocket`, `Worker` |
-| `setTimeout`/`setInterval` and the `clear*` functions, `queueMicrotask`, `requestAnimationFrame`, `requestIdleCallback` | `alert`, `confirm`, `prompt` |
-| `fetch`, `XMLHttpRequest` (asynchronous only, built on `fetch`), `Headers`, `Request`, `Response`, `FormData`, `AbortController`, `Blob`, `URL`, `URLSearchParams` | `crypto`, `indexedDB`, `customElements` |
-| `Event`, `CustomEvent`, `MouseEvent`, `KeyboardEvent` and the other event constructors, `EventTarget` | |
-| `getComputedStyle` (inline style plus defaults), `matchMedia`, `IntersectionObserver`, `ResizeObserver`, `CSS`, `performance` | |
+| `document`, `window`/`self`/`top`/`parent`, `location`, `navigator`, `screen`, `localStorage`, `sessionStorage`, `console`, `history` (`pushState`, `replaceState`, `back`, `forward`) | `Worker`, `EventSource` |
+| `WebSocket` (text & binary frames, subprotocols, proxy/cookie/firewall-aware, closes on navigation) | `alert`, `confirm`, `prompt` |
+| `setTimeout`/`setInterval` and the `clear*` functions, `queueMicrotask`, `requestAnimationFrame`, `requestIdleCallback` | `crypto`, `indexedDB`, `customElements` |
+| `fetch`, `XMLHttpRequest` (asynchronous only, built on `fetch`), `Headers`, `Request`, `Response`, `FormData` (reads `<form>` elements including files), `File`, `DataTransfer`, `AbortController`, `Blob`, `URL`, `URLSearchParams` | |
+| `Event`, `CustomEvent`, `MouseEvent`, `KeyboardEvent` and the other event constructors, `EventTarget`, `XMLSerializer` | |
+| `getComputedStyle` (inline style plus defaults), `matchMedia`, `IntersectionObserver`, `ResizeObserver`, `CSS`, `StyleSheet`, `CSSStyleSheet`, `CSSRule`, `CSSGroupingRule` (compat stubs), `performance` | |
 | `atob`/`btoa`, `structuredClone`, `TextEncoder`/`TextDecoder`, ECMAScript built-ins (`Promise`, `JSON`, `Intl`, `Map`, ...) | |
 | `MutationObserver` (**no-op stub**: `observe()` does nothing and callbacks never fire) | |
 
@@ -55,13 +56,14 @@ Page scripts run in a Node.js `node:vm` context with a custom DOM. The tables be
 
 | Available | Not available |
 | :--- | :--- |
-| `classList`, `innerHTML`, `innerText`, `textContent`, `appendChild`, `remove()`, `cloneNode()`, `addEventListener`, `getBoundingClientRect`, `closest`, `matches`, `setAttribute`/`getAttribute`, `focus`, `blur`, `querySelector(All)` | `insertAdjacentHTML`, `replaceChild`, `contentDocument` |
-| `style` (inline style), `dataset`, `hidden`, `checked`, `value`, and on `<select>`/`<option>`: `value`, `selectedIndex`, `options`, `selected`, `text`, `label`, `index` | |
-| `document.createElement`, `document.createDocumentFragment`, `document.querySelector(All)` | `document.cookie` |
+| `classList`, `innerHTML`, `innerText`, `textContent`, `appendChild`, `remove()`, `cloneNode()`, `addEventListener`, `getBoundingClientRect`, `closest`, `matches`, `setAttribute`/`getAttribute`, `focus`, `blur`, `querySelector(All)`, `ownerDocument` (kept on detached created nodes) | `insertAdjacentHTML`, `replaceChild`, `contentDocument` |
+| `tagName` (uppercase for HTML elements, lowercase inside SVG/MathML), `localName` (lowercase), `attributes` (`NamedNodeMap` view) | |
+| `style` (inline style), `dataset`, `hidden`, `checked`, `value`, `files` (`FileList` on `<input type="file">`), `httpEquiv`, `currentSrc`, and on `<select>`/`<option>`: `value`, `selectedIndex`, `options`, `selected`, `text`, `label`, `index` | |
+| `document.cookie` (bound to context `CookieJar`, enforces `HttpOnly`/`Secure`/`Path`), `document.baseURI`, `document.URL`, `document.doctype`, `document.createElement`, `document.createDocumentFragment`, `document.querySelector(All)` | |
 
 **Consequences**
 
-- Server-rendered pages and simple scripts work. Large framework bundles (React, Vue, Angular) may still fail on APIs that are missing or only stubbed (`MutationObserver`, `WebSocket`, real layout). Use the MCP Chrome engine for those.
+- Server-rendered pages, forms (including file uploads), `document.cookie`, and `WebSocket` connections work. Large framework bundles (React, Vue, Angular) may still fail on APIs that are missing or only stubbed (`MutationObserver`, `Worker`, `crypto`, `indexedDB`, `customElements`, real layout). Use the MCP Chrome engine (`--engine chrome`) for those.
 - Synchronous `XMLHttpRequest` (`open(..., false)`) is not supported; requests always complete asynchronously.
 - Errors appear in the page console: `page.getLogs()` or MCP `memora_console`.
 
@@ -78,7 +80,7 @@ Page scripts run in a Node.js `node:vm` context with a custom DOM. The tables be
 
 ## 3. Rendering, layout and visibility
 
-- **There is no rendering engine.** CSS stylesheets are not downloaded or applied, and there is no layout, painting, fonts, images, video, canvas or WebGL.
+- **There is no live rendering loop during navigation.** Stylesheets are not applied during `goto()`, and there is no live layout, canvas, or WebGL.
 - **Visibility is approximate.** Snapshots treat an element as hidden only if it or an ancestor has:
   - the `hidden` attribute,
   - `aria-hidden="true"`,
@@ -86,8 +88,12 @@ Page scripts run in a Node.js `node:vm` context with a custom DOM. The tables be
   - or an inline `style` containing `display:none` / `visibility:hidden`.
 
   Elements hidden by CSS classes are treated as visible. Use `excludeSelectors` / `focusSelector` to trim them.
-- **Geometry is synthetic.** `getBoundingClientRect` and CDP layout data are approximations produced for protocol compatibility. Do not use them for visual decisions.
-- **Screenshots and PDF.** CDP `Page.captureScreenshot` returns a 1×1 transparent PNG. WebDriver screenshots return a blank PNG. WebDriver print returns `unsupported operation`.
+- **Geometry is synthetic.** `getBoundingClientRect` and CDP layout data are approximations produced for protocol compatibility. Do not use them for visual assertions.
+- **Screenshots and PDF.**
+  - **Real PNG/JPEG screenshots:** `page.screenshot()`, CDP `Page.captureScreenshot`, WebDriver `/screenshot` + `/element/{id}/screenshot`, and MCP `memora_screenshot` capture the page's script-free HTML+CSS snapshot and render it in an installed headless Chrome/Edge (with JavaScript disabled, started lazily on first screenshot and closed after 30 s idle).
+  - **Limits:** Canvas, WebGL, and JS-driven animations are not drawn. Playwright `locator.screenshot()` uses Memora's synthetic layout boxes for the CDP `clip`, so element crops in Playwright may be offset (whereas SDK `page.screenshot({ element })` and Selenium `element.takeScreenshot()` crop inside Chrome's real layout).
+  - **Fallback when Chrome/Edge is absent or `ORBIS_SCREENSHOTS=0`:** CDP and WebDriver return a 1×1 transparent placeholder PNG; SDK `page.screenshot()` and MCP `memora_screenshot` (native) throw a clear error.
+  - **PDF:** `page.pdf()` fails in Playwright and WebDriver `/print` returns `unsupported operation`.
 - **Fixed viewport.** WebDriver window size is fixed at 1280×800, and window size/maximize commands are no-ops. CDP `Emulation.*` commands are accepted and ignored.
 
 ## 4. Browser features not implemented
@@ -97,30 +103,30 @@ Page scripts run in a Node.js `node:vm` context with a custom DOM. The tables be
 | Iframes | Not loaded (`contentDocument` is undefined; WebDriver `no such frame`) | Navigate to the iframe `src` directly |
 | Shadow DOM | Not supported (`shadowRoot` is `null`; WebDriver `no such shadow root`) | None |
 | `alert` / `confirm` / `prompt` | Not defined. Calls throw `ReferenceError`. WebDriver reports `no such alert`. | Stub with `page.evaluate('window.alert=()=>{}; window.confirm=()=>true')` |
-| File upload | `DOM.setFileInputFiles` throws `File uploads are not supported by Memora`. File inputs are skipped in form submissions. | Upload through the site's API |
+| File upload via `<input type="file">` & `multipart/form-data` | **Supported** via `page.setInputFiles()`, Playwright `locator.setInputFiles()`, CDP `DOM.setFileInputFiles`, Selenium `send_keys()`, and page JS `FormData`/`DataTransfer`/`fetch()`. *(Not exposed to MCP AI agent tools for security.)* | Drag-and-drop onto non-input drop zones (`DragEvent`) and `showOpenFilePicker` are not supported; target the `<input type="file">` directly. |
 | File download | Responses are read as text. Binary files (PDF, ZIP, images) are not saved. | Download with a normal HTTP client |
 | Non-UTF-8 pages | Response bodies are decoded as UTF-8 | Fetch and decode yourself, then use `page.setContent(html, url)` |
-| Multipart / file form posts | Forms submit as `application/x-www-form-urlencoded` (or GET) | Use the API |
+| `EventSource` (SSE) | Not implemented in page JS | Poll with `fetch()` or use `--engine chrome` |
 | Media, WebRTC, notifications, geolocation, clipboard, service workers | Not available | — |
 
 ## 5. Networking and storage
 
-- **Cookies are scoped per site** (0.2.0): domain (host-only or `Domain=`), path, `Secure` and expiry are honoured. `SameSite` is not enforced, and there is no `document.cookie` in page scripts.
+- **Cookies and `document.cookie`:** Cookies are scoped per site (domain, path, `Secure` and expiry). `SameSite` is not enforced. Page JS can read and write `document.cookie` on `http(s):` URLs: `HttpOnly` cookies are hidden from scripts and cannot be overwritten or deleted by scripts, and `Secure` cookies are accepted only from secure origins (`https:`, `wss:`, `localhost`, `127.0.0.1`, `::1`). Non-HTTP pages (`about:blank`, `setContent`) read `""` and ignore writes.
 - **Storage** (`localStorage`, `sessionStorage`) is kept per origin and survives navigation within a page (tab). It is not shared between pages.
-- **Only documents, scripts, page `fetch()` and `XMLHttpRequest` are requested.** No CSS, images, fonts or media. There is no `WebSocket`.
-- **Request interception** works over CDP (Playwright `page.route()`, `Fetch.*`) for navigations, scripts and `fetch()`/XHR. Redirect hops after the first request are not paused separately.
+- **Network requests:** Normal navigations fetch documents, scripts, page `fetch()`, `XMLHttpRequest`, and `WebSocket` connections (`ws:`/`wss:`, inheriting proxy, cookies, `Origin`, `User-Agent`, firewall rules, and challenge cooldowns; closed on navigation). Stylesheets are fetched (up to 8 per page, 3 s timeout) only when capturing a DOM snapshot or screenshot.
+- **Request interception** works over CDP (Playwright `page.route()`, `Fetch.*`) for navigations, scripts and `fetch()`/XHR (including binary multipart `postData`). Redirect hops after the first request are not paused separately, and `page.route()` / `Network.webSocket*` events do not apply to `WebSocket` connections.
 - **Headers are always Chrome-like.** The Chrome 130 header set is sent even with `--no-stealth`; with a custom non-Chrome `--user-agent` the Chrome client-hint headers are dropped (see [network-and-proxies.md](./network-and-proxies.md#3-headers-and-user-agent)).
 
 ## 6. Protocol coverage (CDP, WebDriver, MCP)
 
 - **CDP.** Implemented domains:
-  - `Target`, `Page`, `Runtime`, `DOM`, `Network` (enable, extra headers, cookies, response body), `Storage` (including cookies), `Input` (mouse, key, insertText), `Browser`, `Emulation` (no-op),
-  - the custom `Orbis`/`Memora`/`LP` domains,
+  - `Target`, `Page` (including real `captureScreenshot` via Chrome/Edge when installed), `Runtime`, `DOM` (including `setFileInputFiles`), `Network` (enable, extra headers, cookies, response body), `Storage` (including cookies), `Input` (mouse, key, insertText), `Browser`, `Emulation` (no-op),
+  - the custom `Orbis`/`Memora`/`LP` domains (including `Orbis.captureDomSnapshot`),
   - `Fetch` (request interception) and `Runtime.consoleAPICalled` console events.
 
-  Cookie methods work per browser context, so Playwright `context.addCookies()`, `cookies()` and `clearCookies()` work. `/json/new?<url>` opens the new tab at that URL. Other domains return empty results. `Browser.close` closes only the pages that client created. See [playwright-puppeteer.md](./playwright-puppeteer.md).
-- **WebDriver.** W3C Classic commands for sessions, navigation, elements, scripts, cookies and actions are implemented. Not supported: alerts, frames, shadow roots, real screenshots, print, window resizing. Navigation does not wait for async page work. When `ORBIS_API_KEY` is set, the WebDriver server requires the key (`x-api-key`, `Authorization: Bearer`, or Basic auth with the key as password, for example `http://orbis:KEY@host:port` in Selenium); without it requests get HTTP 401. See [selenium-webdriver.md](./selenium-webdriver.md).
-- **MCP.** Protocol versions `2024-11-05` to `2025-11-25` (handshake-based; the stateless `2026-07-28` revision is not implemented), tools only (no resources or prompts), 17 `memora_*` tools. Tool calls run one at a time.
+  Cookie methods work per browser context, so Playwright `context.addCookies()`, `cookies()` and `clearCookies()` work. Playwright `trace: 'on'` / `'retain-on-failure'` captures step-by-step DOM snapshots (without `Page.startScreencast` filmstrips). `/json/new?<url>` opens the new tab at that URL. Other domains return empty results. `Browser.close` closes only the pages that client created. See [playwright-puppeteer.md](./playwright-puppeteer.md).
+- **WebDriver.** W3C Classic commands for sessions, navigation, elements, file upload via `send_keys`, page & element screenshots (via Chrome/Edge when installed), scripts, cookies and actions are implemented. Not supported: alerts, frames, shadow roots, print, window resizing. Navigation does not wait for async page work. When `ORBIS_API_KEY` is set, the WebDriver server requires the key (`x-api-key`, `Authorization: Bearer`, or Basic auth with the key as password, for example `http://orbis:KEY@host:port` in Selenium); without it requests get HTTP 401. See [selenium-webdriver.md](./selenium-webdriver.md).
+- **MCP.** Protocol versions `2024-11-05` to `2025-11-25` (handshake-based; the stateless `2026-07-28` revision is not implemented), tools only (no resources or prompts), 23 `memora_*` tools. Tool calls run one at a time. Supports `--record [name]` (with failure DOM snapshots) and `--chrome-retry`.
   - `memora_browse` truncates Markdown to 4,000 characters.
   - `memora_eval` waits up to 10 seconds for a promise, then fails with a timeout error.
   - `memora_fork` switches the active page with no tool to switch back.

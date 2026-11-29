@@ -2,7 +2,7 @@
 
 These are production-style recipes for Orbis. Each one covers the problem, when Orbis fits it (and when it doesn't), complete code, the output you should expect, and notes for running it in production. Unless a recipe says otherwise, every TypeScript sample was type-checked and run end to end against local fixture pages that mimic the target sites. The **Verified** line on each recipe says exactly what was run. Those runs were made on 0.1.0; where 0.2.0 changed behaviour (awaited `act()`, `fillForm()` no longer submitting by default, link following, cookie and storage handling), the samples were updated to match.
 
-Applies to: Orbis 0.2.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.3.0+ (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -41,9 +41,9 @@ await page.goto(url);
 console.log(page.getLogs().filter(l => l.type === 'error'));
 ```
 
-Errors such as `WebSocket is not defined` or `Worker is not defined` mean the page needs browser APIs Orbis doesn't implement. For those pages, use the MCP server's Chrome engine (`--engine chrome`, [mcp.md](mcp.md)) or a real browser.
+Errors such as `Worker is not defined` or `indexedDB is not defined` mean the page needs browser APIs Orbis doesn't implement. For those pages, use the MCP server's Chrome engine (`--engine chrome`, [mcp.md](mcp.md)) or a real browser.
 
-The engine also doesn't support `<iframe>` content, canvas or WebGL, screenshots (a 1×1 placeholder is returned), file uploads, `alert()`/`confirm()`, WebSockets or Workers.
+The engine also doesn't support `<iframe>` content, canvas or WebGL, `alert()`/`confirm()`, `EventSource`, or Workers (though `WebSocket`, `document.cookie`, `<input type="file">` uploads, and lazy Chrome/Edge HTML+CSS screenshots are supported).
 
 ## Running the samples
 
@@ -521,7 +521,7 @@ npx -y @memoracompany/memora-orbis fetch https://shop.example.com/product/1 --du
 
 **Why Orbis fits.** Product pages are usually server-rendered and carry JSON-LD `Offer` data. `extract()` reads CSS-selected text in one call. The runs are short-lived processes that suit cron.
 
-**When it doesn't fit.** Prices pushed over WebSockets or loaded by synchronous `XMLHttpRequest` (only `fetch()` and async XHR are available in the sandbox), prices shown as images, and sites whose terms forbid automated collection.
+**When it doesn't fit.** Prices loaded by synchronous `XMLHttpRequest` (only `fetch()`, async XHR, and `WebSocket` are available in the sandbox), prices shown as images, and sites whose terms forbid automated collection.
 
 **Verified.** Two runs against a fixture product page. Run 1 printed `no changes` (and stored the baseline). After the fixture price changed, run 2 printed `129 -> 99.5 USD; stock "In stock" -> "Only 2 left"`.
 
@@ -750,7 +750,7 @@ In page JavaScript, `select.value`, `selectedIndex`, `options` and each option's
 
 **Why Orbis fits.** `orbis serve --protocol webdriver` speaks W3C WebDriver, so the standard Selenium client works unchanged. Clicks on links and submit buttons navigate, as they would in a browser.
 
-**When it doesn't fit.** Visual or layout assertions, screenshots (you get a placeholder image), alerts, iframes, shadow DOM, real file uploads, and front ends that need browser APIs Orbis lacks. Keep a real-browser suite for those, and use Orbis for the fast server-rendered smoke layer.
+**When it doesn't fit.** Visual pixel-diff assertions, alerts, iframes, shadow DOM, drag-and-drop uploads (`DragEvent`), and front ends that need browser APIs Orbis lacks. Keep a real-browser suite for those, and use Orbis for the fast server-rendered smoke layer (including `<input type="file">` uploads and failure screenshots when Chrome/Edge is installed).
 
 **Verified.** The same WebDriver command sequence was run against `orbis serve --protocol webdriver` with the Node Selenium client (`selenium-webdriver`): log in, submit, read the `<h1>`, follow a link by link text, and handle a missing element (`NoSuchElementError`). The pytest files below weren't executed in our environment.
 
@@ -837,7 +837,7 @@ jobs:
 
 - `GET /status` returns `{"value":{"ready":true,…}}` while there's session capacity left. Use it as the readiness check.
 - Idle sessions are reaped after 5 minutes. A test that crashes before `quit()` holds a slot until then.
-- `driver.get_screenshot_as_png()` succeeds but returns a placeholder image. Don't attach it to failure reports. Attach `driver.page_source` instead.
+- `driver.get_screenshot_as_png()` renders a real PNG when Chrome or Edge is installed on the server host (otherwise a 1×1 placeholder image). You can also attach `driver.page_source` to failure reports.
 - `acceptInsecureCerts: true` in the capabilities skips TLS verification for self-signed staging certificates. Never use it against production.
 - See [selenium-webdriver.md](selenium-webdriver.md) for the supported command list.
 
@@ -849,7 +849,7 @@ jobs:
 
 **Why Orbis fits.** `chromium.connectOverCDP()` against the Orbis daemon keeps the script nearly unchanged. `goto`, `getByLabel().fill()`, `getByRole().click()`, `waitForURL` and `locator().allTextContents()` all worked in our test.
 
-**When it doesn't fit.** Scripts that rely on screenshots, PDFs, downloads, iframes, or the visual state of the page.
+**When it doesn't fit.** Scripts that rely on `page.pdf()`, binary file downloads, iframes, shadow DOM, or live CSS layout/canvas checks (note: `page.screenshot()` renders HTML+CSS via installed Chrome/Edge, and `locator.setInputFiles()` is supported).
 
 **Verified.** The script below was run against a daemon (`orbis --port … --host 127.0.0.1`) and a fixture app. It printed `{ heading: 'Ops dashboard', values: [ '42', '99.2%' ] }`.
 
@@ -895,7 +895,9 @@ ORBIS_NO_TELEMETRY=1 npx -y @memoracompany/memora-orbis --port 9222 --host 127.0
 | `page.selectOption()` | Works |
 | `context.newCDPSession(page)` | Works |
 | `context.cookies()`, `addCookies()`, `clearCookies()` | Work |
-| `page.screenshot()` | Returns a 1×1 placeholder PNG (68 bytes) |
+| `page.screenshot()` | Renders a real HTML+CSS PNG via installed Chrome/Edge (1×1 placeholder if unavailable or `ORBIS_SCREENSHOTS=0`) |
+| `locator.setInputFiles()` | Works (local paths and `{ name, mimeType, buffer }` payloads) |
+| `Orbis.captureDomSnapshot` | Returns a self-contained, script-free HTML+CSS failure snapshot |
 
 **Production notes.**
 
@@ -909,11 +911,11 @@ ORBIS_NO_TELEMETRY=1 npx -y @memoracompany/memora-orbis --port 9222 --host 127.0
 
 **Problem.** You want Claude Code, Claude Desktop or Cursor to read your local dev server, documentation and issue pages while you code, and to click through flows in your app.
 
-**Why Orbis fits.** `orbis --mcp` is a stdio MCP server with 17 tools (`memora_browse`, `memora_act`, `memora_fill_form`, `memora_diff`, `memora_extract`, `memora_firewall`, …). Pages come back as action maps plus Markdown instead of raw HTML.
+**Why Orbis fits.** `orbis --mcp` is a stdio MCP server with 23 tools (`memora_browse`, `memora_act`, `memora_fill_form`, `memora_diff`, `memora_extract`, `memora_firewall`, `memora_smart_wait`, `memora_screenshot`, …). Pages come back as action maps plus Markdown instead of raw HTML.
 
 **When it doesn't fit.** Inspecting visual layout and CSS issues, or a client-rendered dev server on the native engine. Use `--engine chrome` for SPAs.
 
-**Verified.** The tool list was confirmed with `initialize` + `tools/list` (15 tools on the 0.1.0 build; `memora_handoff` was added in 0.1.2 and `memora_firewall` in 0.2.0). The client configurations below weren't tested in each client.
+**Verified.** The tool list was confirmed with `initialize` + `tools/list` (23 tools in 0.3.0+). The client configurations below weren't tested in each client.
 
 Claude Code:
 

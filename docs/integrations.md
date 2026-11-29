@@ -389,7 +389,7 @@ OrbisAgent("http://localhost:9222").to_browser_use()
 
 Pass `cdp_url` to whichever Browser-Use class accepts a CDP URL in your Browser-Use version (the constructor names have changed across releases). `extraChromiumArgs` and `disableSecurity` are for launching Chrome and have no effect on Orbis.
 
-> **Warning: Browser-Use on Orbis is not verified for 0.1.0, and is unlikely to work for most tasks.** Browser-Use builds its view of the page from screenshots (vision mode), element bounding boxes, computed styles and visibility, all of which need a rendering engine. On Orbis, screenshots are a blank 1×1 PNG, layout boxes are synthetic, `getComputedStyle` only reports inline styles plus defaults, `IntersectionObserver` is a stub, and iframes are not loaded ([playwright-puppeteer.md](./playwright-puppeteer.md#compatibility-matrix)). Vision mode will not work at all.
+> **Warning: Browser-Use on Orbis is not verified, and may fail on layout-dependent tasks.** Browser-Use relies heavily on visual bounding boxes, computed styles, and `IntersectionObserver` callbacks. While Orbis now renders real HTML+CSS screenshots when Chrome/Edge is installed (and supports `document.cookie`, `WebSocket`, and `setInputFiles`), layout boxes are still synthetic, `getComputedStyle` only reports inline styles plus defaults, `IntersectionObserver` is a stub, and iframes are not loaded ([playwright-puppeteer.md](./playwright-puppeteer.md#compatibility-matrix)).
 >
 > Recommended alternative: keep your Browser-Use-style agent loop but replace the browser layer with Orbis's own tools, either the Python SDK functions above or the MCP server. The action map gives the model the same kind of numbered element list Browser-Use builds from Chrome, without needing rendering.
 
@@ -415,7 +415,7 @@ Many frameworks can load MCP servers directly (LangChain MCP adapters, the OpenA
 npx -y @memoracompany/memora-orbis --mcp --engine native
 ```
 
-You get 15 tools with descriptions and schemas, link-following clicks (`memora_act` performs default actions), extraction, metadata and sessions. Read the security section of [mcp.md](./mcp.md#security) first, especially for `memora_eval` and `memora_session`.
+You get 23 tools with descriptions and schemas, link-following clicks (`memora_act` performs default actions), extraction, metadata, smart waits, screenshots, encrypted vault, blackboard, and sessions. Read the security section of [mcp.md](./mcp.md#security) first, especially for `memora_eval` and `memora_session`.
 
 ---
 

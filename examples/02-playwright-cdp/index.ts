@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Example 02: Playwright over CDP, backed by Orbis
  *
  * Start the Orbis daemon first (separate terminal):
@@ -70,9 +70,9 @@ async function main() {
     console.log(`navigator.webdriver: ${info.webdriver}`);
     console.log(`navigator.userAgent: ${info.userAgent}`);
 
-    // Orbis does not render pixels: this is a 1x1 transparent PNG, not a real screenshot
+    // Renders a real HTML+CSS PNG if Chrome/Edge is installed; otherwise 1x1 transparent PNG
     const shot = await page.screenshot();
-    console.log(`Screenshot bytes: ${shot.length} (placeholder image; Orbis has no renderer)`);
+    console.log(`Screenshot bytes: ${shot.length}`);
 
     await page.close();
   } finally {
