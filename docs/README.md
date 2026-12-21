@@ -2,9 +2,9 @@
 
 This is the complete documentation for Orbis by Memora: a lightweight headless browser for AI agents and automation. It turns web pages into a compact, numbered action map plus clean Markdown, and it can be driven through a TypeScript SDK, a Python SDK, a REST API, the Chrome DevTools Protocol (Playwright and Puppeteer), W3C WebDriver (Selenium) and the Model Context Protocol (MCP).
 
-Applies to: Orbis 0.3.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.5.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
-Every behaviour described in these pages was checked against the Orbis 0.3.0 source code, and the important ones were also run against the published build. Where Orbis has a known bug or limitation, the docs say so in a callout that starts with **Known issue**. Read those before you deploy.
+Every behaviour described in these pages was checked against the Orbis source code of the version a page names in its "Applies to" line. The 0.5.0 pages (changelog, upgrading, MCP, CLI reference, firewall) were checked against the 0.5.0 source and its test suites. Where Orbis has a known bug or limitation, the docs say so in a callout that starts with **Known issue**. Read those before you deploy.
 
 ---
 
@@ -14,7 +14,7 @@ Every behaviour described in these pages was checked against the Orbis 0.3.0 sou
 | :--- | :--- |
 | Install Orbis and run your first page in five minutes | [Getting started](./getting-started.md) |
 | Review version history and latest features | [Changelog](../CHANGELOG.md) |
-| Move to a newer version | [Upgrading](./upgrading.md) |
+| Move to a newer version | [Upgrading](./upgrading.md) (0.4.0 → 0.5.0: [what changes](./upgrading.md#upgrading-from-040-to-050)) |
 | Understand how Orbis works and what the action map, diff, multi-tab contexts and fork are | [Concepts](./concepts.md) |
 | See complete, real-world examples you can adapt | [Use cases (cookbook)](./use-cases.md) |
 | Put Orbis into production safely | [Production deployment](./production-deployment.md) and [Security](./security.md) |
@@ -24,7 +24,7 @@ Every behaviour described in these pages was checked against the Orbis 0.3.0 sou
 
 | Document | What it covers |
 | :--- | :--- |
-| [CLI reference](./cli-reference.md) | Every command (`orbis`, `orbis serve`, `orbis fetch`), every flag, defaults, environment variables and exit codes |
+| [CLI reference](./cli-reference.md) | Every command (`orbis`, `orbis serve`, `orbis fetch`, the session daemon, `orbis a2a`, `orbis credentials`), every flag, defaults, environment variables and exit codes |
 | [TypeScript SDK](./typescript-sdk.md) | `OrbisAgent`, `OrbisBrowser`, `OrbisPage`, every method and every exported type |
 | [Python SDK](./python-sdk.md) | `OrbisAgent` for Python, its HTTP model, timeouts and limits |
 | [Locators](./locators.md) | The 10 locator strategies (`@1`, `@email`, `text=`, `label:`, `placeholder:`, `testid:`, `role:`, XPath, CSS, bare names), resolution order and pitfalls |
@@ -35,7 +35,7 @@ Every behaviour described in these pages was checked against the Orbis 0.3.0 sou
 
 | Document | What it covers |
 | :--- | :--- |
-| [MCP server](./mcp.md) | Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, VS Code; all 23 tools (including `smart_wait`, `screenshot`, `vault`, `blackboard`, `extract_schema`) |
+| [MCP server](./mcp.md) | Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, VS Code; all 47 tools, including the 24 added in 0.5.0 (tabs, waits, dialogs, emulation, downloads, PDF, network, login helpers, QA, declutter) |
 | [Playwright and Puppeteer](./playwright-puppeteer.md) | Connecting over CDP, real screenshots, `setInputFiles`, trace snapshots, `Orbis.captureDomSnapshot`, Chrome-retry diagnostics |
 | [Selenium / WebDriver](./selenium-webdriver.md) | W3C WebDriver server, file upload (`send_keys`), real page/element screenshots, supported and unsupported commands, pytest setup |
 | [Agent frameworks](./integrations.md) | LangChain, Browser-Use, Stagehand, CrewAI, OpenAI and Claude tool use |
@@ -46,7 +46,7 @@ Every behaviour described in these pages was checked against the Orbis 0.3.0 sou
 | :--- | :--- |
 | [Production deployment](./production-deployment.md) | Architecture choices, capacity, Docker, Kubernetes, systemd, timeouts, observability, launch checklist |
 | [Security](./security.md) | Threat model, network exposure, authentication, file access, cookie handling, hardening checklist |
-| [Prompt injection firewall](./prompt-injection-firewall.md) | Stop web pages from steering your agent: approvals for risky actions, allowed and blocked sites, activity log (0.2.0+) |
+| [Prompt injection firewall](./prompt-injection-firewall.md) | Stop web pages from steering your agent: approvals for risky actions, allowed and blocked sites, cross-site data-flow guard (0.5.0+), activity log (0.2.0+) |
 | [Network and proxies](./network-and-proxies.md) | Proxies, headers, TLS, redirects, cookies, robots.txt |
 | [Stealth](./stealth.md) | Exactly what the stealth profile changes, and what it does not |
 | [CAPTCHAs, bot checks and rate limits](./challenges.md) | Detection, per-host cooldown, stop mode, human handoff (0.1.2+) |

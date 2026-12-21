@@ -2,7 +2,7 @@
 
 This guide takes you from nothing to a working Orbis setup in about five minutes. You will install Orbis, check the installation, load a page from the command line, drive a page from TypeScript and from Python, and connect an existing Playwright or Selenium script. Each section ends with a link to the full reference.
 
-Applies to: Orbis 0.3.0+ (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.5.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -71,7 +71,7 @@ orbis --version
 Expected output:
 
 ```text
-0.2.0
+0.5.0
 ```
 
 If you installed locally instead of globally, use `npx orbis --version`. If you did not install at all, use `npx -y @memoracompany/memora-orbis --version`.
@@ -337,7 +337,7 @@ For Claude Code:
 claude mcp add orbis -- npx -y @memoracompany/memora-orbis --mcp
 ```
 
-Restart the client. It gets 23 tools, including `memora_browse`, `memora_act`, `memora_diff`, `memora_fill_form`, `memora_smart_wait`, and `memora_screenshot`. By default (`--engine auto`) the MCP server uses Chrome or Edge if one is installed in a standard location, and the built-in engine otherwise.
+Restart the client. It gets 47 tools, including `memora_browse`, `memora_act`, `memora_diff`, `memora_fill_form`, `memora_smart_wait`, and `memora_screenshot`. By default (`--engine auto`) the MCP server uses Chrome or Edge if one is installed in a standard location, and the built-in engine otherwise.
 
 Per-client steps and every tool: [MCP server](./mcp.md).
 

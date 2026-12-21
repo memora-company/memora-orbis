@@ -415,7 +415,7 @@ Many frameworks can load MCP servers directly (LangChain MCP adapters, the OpenA
 npx -y @memoracompany/memora-orbis --mcp --engine native
 ```
 
-You get 23 tools with descriptions and schemas, link-following clicks (`memora_act` performs default actions), extraction, metadata, smart waits, screenshots, encrypted vault, blackboard, and sessions. Read the security section of [mcp.md](./mcp.md#security) first, especially for `memora_eval` and `memora_session`.
+You get 47 tools with descriptions and schemas, link-following clicks (`memora_act` performs default actions), extraction, metadata, smart waits, screenshots, encrypted vault, blackboard, and sessions. Read the security section of [mcp.md](./mcp.md#security) first, especially for `memora_eval` and `memora_session`.
 
 ---
 

@@ -225,7 +225,7 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' '{"js
 ```
 
 6. **Stray stdout output.** Orbis writes its own notices (including the update notice) to stderr, so stdout carries only the MCP protocol. If something else in your launch command prints to stdout (for example a wrapper script), remove that output.
-7. **Tool names.** Tools are listed as `memora_*` (23 tools). `orbis_*` names are accepted as aliases when called, but they are not listed. See [mcp.md](./mcp.md).
+7. **Tool names.** Tools are listed as `memora_*` (47 tools in 0.5.0). `orbis_*` names are accepted as aliases when called, but they are not listed. See [mcp.md](./mcp.md).
 
 ### MCP pages behave differently on my laptop and in CI
 

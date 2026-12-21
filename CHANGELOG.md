@@ -6,7 +6,121 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
-## [0.3.0]
+## [0.5.0] - 2026-12-22
+
+The MCP server now has 47 tools (up from 23). This release also adds a session daemon, an A2A server, a cross-site data-flow check in the firewall, and text extraction for PDF, Office, CSV and JSON files.
+
+If you are on 0.4.0, read [Upgrading from 0.4.0 to 0.5.0](./docs/upgrading.md#upgrading-from-040-to-050) first. Seven changes can affect a setup that works today.
+
+### Added
+
+#### MCP actions and navigation
+- `memora_act` accepts `click`, `dblclick`, `rightclick`, `type`, `fill`, `press`, `hover`, `focus`, `select`, `check`, `uncheck`, `scroll`, `upload` and `drag`, plus `modifiers`, `button` and `clickCount`. 0.4.0 accepted only `click` and `type`.
+- `memora_navigate` (back, forward, reload) and `memora_tabs` (list, new, switch, close).
+- `memora_wait` waits for a selector, text, URL, load state, JavaScript condition or a fixed time.
+- `memora_dialog` lists the `alert`, `confirm` and `prompt` dialogs that were answered, and sets whether later ones are accepted or dismissed.
+- `memora_snapshot` returns the current page without navigating. Options: `interactiveOnly`, `maxDepth`, `selector`, `compact`.
+- `memora_frames` lists the page's iframes, including cross-origin ones. The native engine now loads iframe documents and includes them in snapshots; in 0.4.0 they were empty.
+- `memora_emulate`, and the flags `--device`, `--viewport`, `--locale`, `--timezone`, `--geolocation` and `--color-scheme`. Call `memora_emulate` with `{ "listDevices": true }` for the device names.
+- `memora_download` saves a file by URL or by clicking an element. The firewall gates it with the `download` capability.
+- `memora_pdf` saves the page as a PDF.
+- `memora_network` shows the request log, mocks requests and exports HAR 1.2. Credential headers and filled secrets are redacted.
+- `memora_engine` shows which engine is in use and the per-domain choices made by `--engine auto`. It can also switch engines.
+- `memora_cache` records the tool calls of a task and replays them without the model, or compiles them to a script in `.orbis/skills/`. Typed text becomes a parameter. Passwords are not stored.
+- Delta views: `memora_browse` with `"mode": "delta"` and `orbis snap --delta` return only what changed since the last view of the same document.
+- Action IDs are stable within a document. An element keeps its `@id` even when other elements are inserted before it. After a navigation, numbering starts again at `@1`.
+- `--engine auto` falls back per domain. Each page loads in the native engine first. If the result is an empty app shell, a JavaScript challenge, or a 403/429 behind a challenge, Orbis loads it again in Chrome and records the choice for that domain in `.orbis/engine-cache.json`.
+
+#### Chrome connection
+- `--cdp-url <url>` attaches to a Chrome you started yourself (`chrome --remote-debugging-port=9222`), so its logins are available.
+- `--chrome-profile <dir>` uses a Chrome user-data directory that persists between runs.
+- `--headed` shows the Chrome window.
+
+#### Documents
+- PDF, DOCX, PPTX, XLSX, CSV/TSV, JSON, XML/RSS, Markdown, plain text and ZIP responses are converted to Markdown on both engines. Images and other binaries are identified but not converted. The type is detected from the first bytes, then `Content-Type`, then the file extension. No new dependencies.
+- `memora_browse` returns the whole document instead of a 4,000-character preview.
+- TypeScript exports: `extractDocument()`, `detectDocumentKind()`, `page.getDocumentExtraction()`.
+
+#### Session daemon
+- New commands: `orbis daemon start|stop|status|list|tools`, and `orbis open <url>`, `snap [--delta]`, `click <target>`, `type <target> <text>`, `press <key> [target]`, `do <tool> [json]`.
+- The daemon runs the MCP server in the background with the same tools, firewall and flags. The page, cookies and `@refs` are kept between commands.
+- It listens on a local socket (a named pipe on Windows). Each call must send the token stored in `~/.orbis/daemon/<session>.json`.
+- `--session <name>` or `ORBIS_SESSION` selects a session; each session has its own browser.
+- The daemon exits after `--idle-timeout` seconds without a command (default 1800, `0` disables it).
+- Firewall confirmations are asked in the terminal that ran the command. If that is not an interactive terminal, for example an agent's shell or a pipe, the action is refused.
+
+#### A2A 1.0 server
+- `orbis a2a --port 8787` serves an Agent Card at `/.well-known/agent-card.json` with one skill per tool, and handles `SendMessage` at `/a2a`.
+- A message with the data part `{"tool": "browse", "args": {...}}` runs that tool. Each `contextId` gets its own browser. There are at most `--max-sessions` of them (default 8), and each closes after 15 minutes without use.
+- Requests need a bearer token from `ORBIS_A2A_TOKEN`. If it is not set, one is generated and printed.
+- Actions the firewall marks `confirm` are refused, since there is nobody to approve them.
+
+#### Prompt injection firewall
+- New setting `dataFlow.crossSite` (`confirm`, `deny` or `allow`). Orbis keeps the page text shown to the agent, per site. If the agent then types, fills, runs, stores or puts into a URL or search query a run of at least `dataFlow.minLength` characters (default 10) that came from a different site, Orbis asks first. Matching is done on characters, so it does not depend on the page language.
+- The check runs in the MCP server, the daemon, the A2A server, and in `OrbisAgent` for text passed through `observe()` (answer with `onConfirm`). `DataFlowGuard` is exported for other agent loops. CDP and WebDriver clients are not checked.
+- A form that a page submits from its own script (for example `onchange="this.form.submit()"`) is stopped before the request is sent and goes through the `submit` gate.
+
+#### Logins
+- `memora_vault_fill` types a secret into a field by reference: `env:`, `file:`, `op://` (1Password CLI) or `bw:` (Bitwarden CLI). The value is removed from tool output, traces, HAR files and cache recordings.
+- Each secret can only be filled on the origins it is bound to: `--origin` for entries in the credentials file, `--secret-bindings` for the other reference types. A reference with no binding is refused.
+- `orbis credentials set <entry> --field password --origin https://site` adds an entry to the encrypted credentials file (scrypt, AES-256-GCM). Values are read from a hidden prompt, not from the command line. Pass the file with `--credentials` and the passphrase in `ORBIS_CREDENTIALS_PASSPHRASE`.
+- `memora_totp` fills the current TOTP code. `memora_otp` waits for an emailed or texted code from `--otp-url` or `--otp-file`.
+- `memora_passkey` adds a virtual passkey authenticator to the tab (Chrome engine only).
+
+#### Request signing, WebMCP and payments
+- `--wba-key`, `--wba-agent` and `--wba-serve` sign requests with an Ed25519 key following draft-ietf-webbotauth-httpsig-protocol (RFC 9421). Both engines sign redirect hops, subresources, page `fetch()` calls and iframes.
+- `memora_webmcp` lists and calls tools that a page registers through WebMCP.
+- `memora_pay` handles HTTP 402 (x402) responses: it quotes the price and pays only after a person approves in the MCP client. It is disabled unless `--payment-policy <file>` is given. Only a test signer is included, so no real money is moved.
+
+#### Live view and recording
+- `memora_live` serves a live view of the page on 127.0.0.1, protected by a token. On the Chrome engine a person can take control (`--live-port`, `--live-takeover`).
+- `memora_record_video` records the tab to MP4 when ffmpeg is available (`--ffmpeg <path>`), otherwise to an HTML replay.
+
+#### QA
+- `memora_a11y` checks alt text, form labels, button and link names, page language and title, heading order, ARIA roles and references, focusable elements inside `aria-hidden`, positive `tabindex`, viewports that block zoom, and duplicate ids. On Chrome it also measures text contrast. Each issue lists the WCAG criterion, impact and element.
+- `memora_vitals` (Chrome engine) reports LCP, CLS, INP, FCP and TTFB with good / needs improvement / poor ratings. These are lab measurements.
+- `memora_visual` saves a screenshot baseline and later compares against it, returning the changed pixels, the changed area and `<name>.diff.png`.
+
+#### Cookie banners and overlays
+- `memora_declutter` and `--declutter [hide|reject]` hide consent banners and overlays that cover the page, and restore scrolling if they locked it. Banners are detected from the markup of 18 consent platforms, other overlays from their position and size.
+- Cookies are never accepted. `hide` makes no choice; `reject` calls the platform's own reject-all. Page headers, navigation, login dialogs and the focused field are left alone, and elements are hidden rather than removed.
+
+### Changed
+
+These can need action; see the [upgrade guide](./docs/upgrading.md#upgrading-from-040-to-050).
+
+- `--engine auto` (the default) now starts with the native engine. In 0.4.0 it used Chrome or Edge whenever one was installed. Pass `--engine chrome` for the old behaviour.
+- `memora_browse` no longer truncates. 0.4.0 cut the Markdown at 4,000 characters and the action map at 80 entries. Use `maxActions`, `interactiveOnly`, `maxDepth`, `selector`, `focus`/`exclude` or `"mode": "delta"` to get smaller replies.
+- `memora_act` and `memora_fill_form` now reply with what changed instead of the full action map (0.4.0 returned up to 50 actions). Earlier `@ids` stay valid. Pass `"snapshot": "full"` for the whole page.
+- `file:` URLs and browser-internal schemes (`chrome://`, `view-source:`, `devtools:`, `edge:` and others) are refused as top-level navigations on both engines, because they let an agent read local files. Use `--allow-file-urls` to allow them.
+- With `--firewall standard` or `strict`, cross-site data flows now ask for approval. Set `"dataFlow": { "crossSite": "allow" }` in a policy file to turn this off.
+- `OrbisAgent.newTab(url)` now goes through the firewall's `navigate` gate like `goto()`. If the URL is refused, no tab is left open.
+- `--mask-pii` works now. It was listed in the 0.3.0 notes, but nothing enabled it in 0.3.0 or 0.4.0. With the flag (MCP, daemon, A2A), card numbers, API keys, bearer tokens, private keys, emails, phone numbers and government IDs in tool output are replaced with `[PII:TYPE:N]` placeholders, and the real values are put back when the agent sends a placeholder in `memora_act`, `memora_fill_form`, `memora_storage` or `memora_cookies`. The 0.3.0 notes showed `{{CARD_1}}`; that format was never used.
+- `memora_act` with `"type": "upload"` reads files from the machine running Orbis. The 0.3.0 notes said uploads were not available over MCP. With the firewall on, uploads go through the `submit` gate (`confirm` in `standard`); without it they are not gated.
+- The MCP server, CDP `Browser.getVersion`, WebDriver `/status` and `orbis --version` report `0.5.0`.
+
+### Python SDK
+- No API changes in `memora-orbis` 0.5.0. It works with a 0.5.0 server without code changes. The new tools are not Python methods; call them through the A2A server or `orbis do` (example in the [upgrade guide](./docs/upgrading.md#upgrading-from-040-to-050)).
+- The `orbis/python` folder in this repository had not been updated since 0.1.2 and was missing `FirewallBlockedError`. It now matches the published package.
+
+---
+
+## [0.4.0] - 2026-11-30
+
+0.4.0 was published without a changelog entry, and some of its changes were listed under 0.3.0. They are listed here instead.
+
+### Added
+- Screenshots from `page.screenshot()`, Playwright, Puppeteer (`Page.captureScreenshot`), Selenium (`takeScreenshot()`, `element.takeScreenshot()`) and MCP `memora_screenshot` are rendered by headless Chrome or Edge from a copy of the page with scripts removed and JavaScript off. Firewall domain rules apply. Chrome starts on the first screenshot and closes after 30 seconds idle. Without Chrome or Edge, or with `ORBIS_SCREENSHOTS=0`, CDP and WebDriver return a 1×1 PNG.
+- DOM changes so Playwright traces (`trace: 'on'` / `'retain-on-failure'`) record DOM snapshots: `element.tagName` is uppercase for HTML elements and lowercase in SVG/MathML, `element.attributes` is a `NamedNodeMap` (the internal map is `attributeMap`), plus `Node.prototype` getters, `XMLSerializer`, `document.baseURI` / `URL` / `doctype`, `meta.httpEquiv`, `img.currentSrc`, detached `ownerDocument`, raw-text `innerHTML`, and `CSSStyleSheet` / `StyleSheet` / `CSSGroupingRule` stubs.
+- Failure snapshots: `buildDomSnapshot()`, `page.captureDomSnapshot()` and CDP `Orbis.captureDomSnapshot`. A failed action saves the trace right away, and `orbis replay` shows the snapshot in a sandboxed iframe. `--record [name]` and `--chrome-retry` work with `--mcp`. Fixed an ESM `require` crash in `orbis replay` and `orbis import-cookies`.
+- File uploads: `page.setInputFiles(target, files)`, binary-safe `multipart/form-data`, `input.files`, `C:\fakepath\` in `input.value`, page-script `File`, `DataTransfer`, `new FormData(form)` and `fetch({ body: formData })`, CDP `DOM.setFileInputFiles` (Playwright `locator.setInputFiles`), and WebDriver `send_keys` / `clear` on `<input type="file">`. Uploads were not added to the MCP tools in this version.
+- Page scripts get `document.cookie` backed by the context's cookie jar (`HttpOnly` cookies are hidden and can't be overwritten; `Secure` only on `https:`, `wss:` and localhost) and a `WebSocket` that goes through `NetworkFetcher.openWebSocket()`, so proxy, cookies, `Origin`, `User-Agent`, firewall domain rules and challenge cooldown apply. Sockets are closed on navigation.
+- `createChromeRetryHook`: when a native action fails on an `http:` or `https:` page, it retries that action once in headless Chrome with the same cookies, then closes Chrome.
+- npm and Python package versions set to 0.4.0.
+
+---
+
+## [0.3.0] - 2026-11-22
 
 Release v0.3.0 is a milestone upgrade focused on **Local-First Autonomous AI Agent Execution**. It introduces autonomous self-healing locators, client-side PII masking, session flight recording with offline replay, cross-tab blackboard memory, authenticated session vaults, zero-login cookie importing, smart hydration waiting, vision-annotated screenshots, and 4-level RAM optimizations.
 
@@ -19,14 +133,9 @@ Release v0.3.0 is a milestone upgrade focused on **Local-First Autonomous AI Age
 - **Cross-Tab Shared Blackboard:** In-memory working scratchpad for multi-tab agent workflows (`agent.blackboard`). Records categorized facts, key-value variables, and produces an ultra-compact ~100-token Markdown digest for LLM system prompts.
 - **AES-256-GCM Encrypted Session Vault:** Replaces plaintext session files with hardware-derived PBKDF2 (100,000 iterations) and authenticated AES-256-GCM encryption. Supports multi-profile management (`saveProfile`, `loadProfile`, `listProfiles`, `deleteProfile`) and automated cookie expiration checks.
 - **Smart-Wait Framework Hydration Settle:** Solves "dead clicks" in modern SPAs (Next.js, React, Vue, Nuxt, Angular, Svelte) by monitoring framework readiness flags, tracking active in-flight `fetch()` / XHR requests, and observing DOM mutations.
-- **Vision Annotator with Numbered Badges (`@v1`, `@v2`):** Captures high-contrast neon badge overlays on interactive DOM elements for multimodal vision models (GPT-4o, Claude 3.5 Sonnet, Gemini 1.5 Pro). Clicks can target visual tags directly via `agent.act('@v1')`.
+- **Vision Annotator with Numbered Badges (`@v1`, `@v2`):** Captures high-contrast neon badge overlays on interactive DOM elements for multimodal (vision) models. Clicks can target visual tags directly via `agent.act('@v1')`.
 - **4-Level RAM & Local IPC Optimization:** Added `--eco` (preset for ~20MB RAM, stripping invisible CSS and blocking media), `--low-memory` (256MB V8 heap cap), `--block-media`, `--block-images`, `--strip-mode invisible`, and local socket binding (`--unix-socket <path>` / Windows Named Pipes `\\.\pipe\...`).
 - **REST Management Endpoints:** Added `GET /orbis/memory` (and `/memora/memory`) for live heap statistics and `POST /orbis/gc` (and `/memora/gc`) for manual garbage collection trigger.
-- **Real Screenshots Across All Clients (Lazy Chrome/Edge Snapshot Renderer):** `page.screenshot()`, Playwright (`page.screenshot()`, `screenshot: 'only-on-failure'`), Puppeteer (`Page.captureScreenshot`), Selenium (`takeScreenshot()`, `element.takeScreenshot()`), and MCP native `memora_screenshot` now render the page's script-free HTML+CSS snapshot in headless Chrome/Edge (with JavaScript disabled and firewall domain rules enforced). Chrome launches only on the first screenshot and closes after 30 s idle; falls back to a 1×1 PNG over CDP/WebDriver when Chrome/Edge is absent or `ORBIS_SCREENSHOTS=0`.
-- **Playwright Trace Snapshots & Browser-Compatible DOM:** Fixed `element.tagName` casing (uppercase for HTML elements, lowercase inside SVG/MathML; internal engine code uses `localName`), implemented `NamedNodeMap` on `element.attributes` (`attributeMap` internally), `Node.prototype` getters, `XMLSerializer`, `document.baseURI` / `URL` / `doctype`, `meta.httpEquiv`, `img.currentSrc`, detached `ownerDocument`, raw-text `innerHTML` serialization, and `CSSStyleSheet` / `StyleSheet` / `CSSGroupingRule` stubs so Playwright `trace: 'on'` / `'retain-on-failure'` captures step-by-step DOM snapshots.
-- **Failure DOM Snapshots & `--chrome-retry` Diagnostics:** Added `buildDomSnapshot()` / `page.captureDomSnapshot()`, CDP `Orbis.captureDomSnapshot`, immediate trace saving on failed actions (`recordFailure()`), sandboxed `<iframe>` failure snapshot viewer in `orbis replay`, and `--record [name]` / `--chrome-retry` wiring in `--mcp` mode (diagnosing Orbis engine gaps vs. real page/test bugs). Also fixed ESM `require` crash in `orbis replay` and `orbis import-cookies`.
-- **Native File Uploads (`setInputFiles` / `DOM.setFileInputFiles` / Selenium `send_keys`):** Implemented `page.setInputFiles(target, files)`, binary-safe `multipart/form-data` form encoding, `input.files` (`FileList`), `C:\fakepath\` `input.value`, page-JS `File`, `DataTransfer`, `new FormData(form)`, `fetch({ body: formData })`, CDP `DOM.setFileInputFiles` (Playwright `locator.setInputFiles` paths & buffers), and WebDriver `send_keys` / `clear` on `<input type="file">`. Intentionally omitted from MCP AI agent tools for security.
-- **Page-Script `document.cookie` & `WebSocket`:** Bound `document.cookie` to the context `CookieJar` enforcing browser script rules (`HttpOnly` hidden and protected from overwrite/delete; `Secure` only on `https:` / `wss:` / `localhost` / `127.0.0.1` / `::1`). Added browser-shaped `WebSocket` in the V8 sandbox routed through `NetworkFetcher.openWebSocket()` (proxy, cookies including `HttpOnly`, `Origin`, `User-Agent`, firewall domain rules, challenge cooldown, text/binary frames, subprotocols, contained listener errors, and automatic cleanup on navigation).
 - **6 New MCP Tools (23 Total):** Exposed `memora_smart_wait`, `memora_screenshot`, `memora_vault`, `memora_blackboard`, `memora_extract_schema`, and `memora_smart_search` over stdio JSON-RPC for Claude Desktop, Cursor, Antigravity, and Windsurf.
 
 ### Changed
@@ -34,7 +143,7 @@ Release v0.3.0 is a milestone upgrade focused on **Local-First Autonomous AI Age
 - `memora_act` and `fillForm()` automatically resolve both DOM Action IDs (`@1`), Playwright selectors, and visual bounding box badges (`@v1`).
 - Default banner and protocol negotiation updated to v0.3.0.
 
-## [0.2.0]
+## [0.2.0] - 2026-11-02
 
 Upgrading? The [upgrade guide](./docs/upgrading.md) lists what to check, especially if you come from 0.1.0 or 0.1.1.
 

@@ -628,7 +628,7 @@ res = agent.fill_form({"label:Full name": "Priya Sharma"}, submit="text=Continue
 - [ ] Pass `submit=True` (or a button locator) to `fill_form()` when the form should be submitted. The default only fills.
 - [ ] Store session files as secrets, and remember the paths are on the daemon host, inside its session folder.
 - [ ] Re-snapshot before acting if page scripts may have changed the DOM.
-- [ ] Pin both versions: `memora-orbis==0.2.0` in Python and `@memoracompany/memora-orbis@0.2.0` for the daemon.
+- [ ] Pin both versions: `memora-orbis==0.5.0` in Python and `@memoracompany/memora-orbis@0.5.0` for the daemon.
 
 ## Known issues
 

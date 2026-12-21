@@ -1,6 +1,6 @@
 # Prompt Injection Firewall
 
-Applies to: Orbis 0.2.0 and later (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.2.0 and later (the data-flow guard needs 0.5.0) (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 > **Availability:** added in 0.2.0.
 
@@ -23,6 +23,7 @@ The firewall is **off by default**. Nothing changes until you turn it on.
 - [Approving actions](#approving-actions)
 - [Choosing where your agent can go](#choosing-where-your-agent-can-go)
 - [What the model sees](#what-the-model-sees)
+- [Stop data copied between sites (0.5.0+)](#stop-data-copied-between-sites-050)
 - [The activity log](#the-activity-log)
 - [Try it without blocking anything](#try-it-without-blocking-anything)
 - [Check a page yourself](#check-a-page-yourself)
@@ -159,6 +160,35 @@ The model also gets a short note at the start of each session explaining what th
 
 If your agent reads a lot of security articles that *quote* attacks, removed passages can get in the way. Switch to flagging only (see [Policy file](#policy-file), `"sanitize": "flag"`): the text stays and the warning remains.
 
+## Stop data copied between sites (0.5.0+)
+
+Action approvals control whether the agent may type or open a page, but not what it sends. A page can tell the agent to copy something it read on another site (an email, a figure from a dashboard, a code) into a form or URL the page controls. The data-flow check looks for that.
+
+Orbis remembers the page text it shows the agent, grouped by site (`login.example.com` and `www.example.com` count as one site). Before the agent sends text, Orbis compares it with text read on other sites. If it finds a run of at least 10 characters (`dataFlow.minLength`) copied from another site, and the destination site does not show that text itself, it asks you:
+
+> Orbis firewall: the AI agent wants to type into @3 on https://b.example/contact, using text it read on a.example ("zx81-quokka-7731-plum-99"). …
+
+| What the agent does | What is checked |
+| :--- | :--- |
+| `memora_act` type / fill / select | the text or value, against the current page |
+| `memora_fill_form` | every field value |
+| `memora_eval`, `memora_wait` with a function | the code |
+| `memora_storage` / `memora_cookies` set | key, name and value |
+| `memora_browse`, `memora_tabs` new, `memora_download` by URL | the URL's path, query and fragment, against the URL's site |
+| `memora_smart_search` | the search queries |
+
+An approval applies to that value between those two sites until the session ends. A different value is asked about again. The comparison works on characters, not words, so it behaves the same for every language.
+
+`dataFlow.crossSite` is `confirm` in `standard` and `strict`. Set it to `deny` to refuse without asking, or `allow` to turn the check off. In `monitor` mode flows are logged and let through.
+
+```json
+{ "preset": "standard", "dataFlow": { "crossSite": "confirm", "minLength": 10 } }
+```
+
+It runs in the MCP server, the session daemon and the A2A server (where `confirm` means refused, because nobody can answer). In the TypeScript SDK, `OrbisAgent` tracks text you pass through `observe()` and gates `act`, `fillForm`, `selectOption`, `goto` and `newTab`; answer with `onConfirm`. It does **not** cover CDP (Playwright, Puppeteer) or WebDriver (Selenium) clients. Use the exported `DataFlowGuard` in your own loop there.
+
+Text the agent rewrites before sending is not matched: translations, summaries, base64, or pieces shorter than `minLength`. A 6-digit code is shorter than the default 10 characters, so lower `minLength` if that matters to you. Each decision is written to the activity log as a `dataflow` entry; the copied text itself is only logged with `"includeArgs": "full"`.
+
 ## The activity log
 
 Keep a record of everything the agent did:
@@ -289,6 +319,7 @@ Prefer one file over many flags? Put your settings in JSON and pass `--firewall-
     "blockPrivateNetwork": false
   },
   "content": { "isolate": true, "sanitize": "redact", "scanHidden": true },
+  "dataFlow": { "crossSite": "confirm", "minLength": 10 },
   "audit": { "path": "./orbis-activity.jsonl", "includeArgs": "redacted" }
 }
 ```
@@ -304,6 +335,8 @@ Prefer one file over many flags? Put your settings in JSON and pass `--firewall-
 | `content.isolate` | `true` / `false` | Wrap page text in untrusted-content tags |
 | `content.sanitize` | `redact`, `flag`, `off` | Remove suspicious text, only warn, or do nothing |
 | `content.scanHidden` | `true` / `false` | Look for text hidden from people |
+| `dataFlow.crossSite` | `confirm`, `deny`, `allow` | Cross-site copying (0.5.0+); see [above](#stop-data-copied-between-sites-050) |
+| `dataFlow.minLength` | number (default 10) | Shortest copied run that counts |
 | `audit.path` | file path | Where the activity log goes |
 | `audit.includeArgs` | `redacted`, `full`, `none` | How much detail about each action to log |
 

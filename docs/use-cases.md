@@ -911,11 +911,11 @@ ORBIS_NO_TELEMETRY=1 npx -y @memoracompany/memora-orbis --port 9222 --host 127.0
 
 **Problem.** You want Claude Code, Claude Desktop or Cursor to read your local dev server, documentation and issue pages while you code, and to click through flows in your app.
 
-**Why Orbis fits.** `orbis --mcp` is a stdio MCP server with 23 tools (`memora_browse`, `memora_act`, `memora_fill_form`, `memora_diff`, `memora_extract`, `memora_firewall`, `memora_smart_wait`, `memora_screenshot`, …). Pages come back as action maps plus Markdown instead of raw HTML.
+**Why Orbis fits.** `orbis --mcp` is a stdio MCP server with 47 tools (`memora_browse`, `memora_act`, `memora_fill_form`, `memora_diff`, `memora_extract`, `memora_firewall`, `memora_smart_wait`, `memora_screenshot`, …). Pages come back as action maps plus Markdown instead of raw HTML.
 
 **When it doesn't fit.** Inspecting visual layout and CSS issues, or a client-rendered dev server on the native engine. Use `--engine chrome` for SPAs.
 
-**Verified.** The tool list was confirmed with `initialize` + `tools/list` (23 tools in 0.3.0+). The client configurations below weren't tested in each client.
+**Verified.** The tool list was confirmed with `initialize` + `tools/list` (47 tools in 0.5.0). The client configurations below weren't tested in each client.
 
 Claude Code:
 

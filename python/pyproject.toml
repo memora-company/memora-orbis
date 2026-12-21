@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "memora-orbis"
-version = "0.1.2"
+version = "0.5.0"
 description = "Orbis by Memora — Official Python SDK for AI Browsing Agents (Browser-Use, LangChain, CrewAI, CDP)"
 readme = "README.md"
 requires-python = ">=3.9"
@@ -21,8 +21,11 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://orbis.memora.company"
+Homepage = "https://memora.company/orbis"
+Documentation = "https://memora.company/orbis/docs"
+"Python SDK guide" = "https://github.com/memora-company/memora-orbis/blob/main/docs/python-sdk.md"
 Repository = "https://github.com/memora-company/memora-orbis"
+Changelog = "https://github.com/memora-company/memora-orbis/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 where = ["."]

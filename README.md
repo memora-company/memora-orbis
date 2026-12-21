@@ -10,11 +10,11 @@
 
 [![npm version](https://img.shields.io/npm/v/@memoracompany/memora-orbis.svg?style=flat-square&color=blue)](https://www.npmjs.com/package/@memoracompany/memora-orbis)
 [![PyPI](https://img.shields.io/pypi/v/memora-orbis.svg?style=flat-square&color=brightgreen)](https://pypi.org/project/memora-orbis/)
-[![Changelog](https://img.shields.io/badge/Changelog-v0.3.0-blue.svg?style=flat-square)](./CHANGELOG.md)
+[![Changelog](https://img.shields.io/badge/Changelog-v0.5.0-blue.svg?style=flat-square)](./CHANGELOG.md)
 [![License: Evaluation & Commercial](https://img.shields.io/badge/License-Community%20Evaluation-orange.svg?style=flat-square)](./LICENSE.md)
 [![CDP](https://img.shields.io/badge/CDP-Supported-blueviolet.svg?style=flat-square)](./docs/playwright-puppeteer.md)
 [![WebDriver](https://img.shields.io/badge/WebDriver-Supported-orange.svg?style=flat-square)](./docs/selenium-webdriver.md)
-[![MCP](https://img.shields.io/badge/MCP-23%20tools-teal.svg?style=flat-square)](./docs/mcp.md)
+[![MCP](https://img.shields.io/badge/MCP-47%20tools-teal.svg?style=flat-square)](./docs/mcp.md)
 
 <br/>
 
@@ -29,6 +29,8 @@
 </div>
 
 ---
+
+Version 0.5.0 is out. The MCP server has 47 tools, and there is a session daemon for shell use, an A2A server and a firewall check for data copied between sites. Changes are listed in the [changelog](./CHANGELOG.md#050---2026-12-22). Read the [upgrade guide](./docs/upgrading.md#upgrading-from-040-to-050) if you are on 0.4.0.
 
 ## What is Orbis?
 
@@ -57,9 +59,13 @@ Your agent reads the map and acts with `@1`, `@2`, `label:Email`, `text=Sign in`
 - **Network control.** Proxies (HTTP, HTTPS, SOCKS5) through the SDK or environment variables, custom headers and user agent, TLS options, and opt-in robots.txt compliance (RFC 9309).
 - **File uploads, `document.cookie`, and `WebSocket`.** Upload files via `<input type="file">` (`page.setInputFiles`, Playwright `locator.setInputFiles`, CDP `DOM.setFileInputFiles`, Selenium `send_keys`, and page `FormData`/`DataTransfer`). Page scripts get browser-compatible `document.cookie` (`HttpOnly`/`Secure`/`Path` enforced) and proxy/cookie/firewall-aware `WebSocket` connections.
 - **Real screenshots & failure diagnostics.** When Chrome or Edge is installed, `page.screenshot()`, Playwright `screenshot: 'only-on-failure'`, Selenium `takeScreenshot()`, and MCP `memora_screenshot` render a script-free HTML+CSS snapshot on demand (zero cost when tests pass; closed after 30 s idle). Playwright `trace: 'retain-on-failure'` records step-by-step DOM snapshots, `Orbis.captureDomSnapshot` exports script-free HTML+CSS failure artifacts, and MCP `--record` + `--chrome-retry` capture failure snapshots in `orbis replay` and cross-check failures in Chrome.
+- **MCP tools.** 47 tools covering clicks, typing, keys, hover, select, drag and upload, plus tabs, history, waits, dialogs, iframes, emulation, downloads, PDF, the network log and HAR export. Repeated views can return only what changed, and `@ids` stay the same within a page. See [MCP](./docs/mcp.md).
+- **Shell and A2A access.** `orbis open`, `snap`, `click`, `type`, `press` and `do` use one browser that keeps running between commands. `orbis a2a` offers the same tools to other agents. See the [CLI reference](./docs/cli-reference.md#session-daemon-050).
+- **Documents.** Opening a PDF, DOCX, PPTX, XLSX, CSV/TSV, JSON, XML/RSS or ZIP URL returns its text as Markdown.
+- **Prompt injection firewall.** Off by default. When on, risky actions wait for approval, the agent is limited to sites you allow, text copied between sites is checked, and actions are written to a signed log. See [Firewall](./docs/prompt-injection-firewall.md).
 - **Stealth profile.** A consistent Chrome-on-Windows header profile and common automation-signal patches, on by default. See [Stealth](./docs/stealth.md) for exactly what it does and does not do.
 
-**Know the trade-offs.** Orbis skips live layout and painting during navigation—there is no live compositor, no PDF printing, no iframes, no shadow DOM, and page scripts run in a Node.js `vm` subset (without `Worker`, `crypto`, `indexedDB`, `customElements`, or `EventSource`). Visual screenshots render lazily via installed Chrome/Edge with JS off (falling back to a 1×1 placeholder over CDP/WebDriver if Chrome/Edge is absent or `ORBIS_SCREENSHOTS=0`). It is excellent on server-rendered and moderate-JS pages and may not work on heavy client-rendered apps. Read [Limitations and known issues](./docs/limitations.md) before you commit.
+**Know the trade-offs.** Orbis skips live layout and painting during navigation—there is no live compositor and no shadow DOM, and page scripts run in a Node.js `vm` subset (without `Worker`, `crypto`, `indexedDB`, `customElements`, or `EventSource`). Screenshots and PDFs render on demand through an installed Chrome/Edge with JS off (falling back to a 1×1 placeholder over CDP/WebDriver if Chrome/Edge is absent or `ORBIS_SCREENSHOTS=0`). It is excellent on server-rendered and moderate-JS pages and may not work on heavy client-rendered apps. Read [Limitations and known issues](./docs/limitations.md) before you commit.
 
 ---
 
@@ -215,7 +221,7 @@ driver.quit()
 }
 ```
 
-Claude Code: `claude mcp add orbis -- npx -y @memoracompany/memora-orbis --mcp`. See [MCP server](./docs/mcp.md) for all 23 tools.
+Claude Code: `claude mcp add orbis -- npx -y @memoracompany/memora-orbis --mcp`. The full tool list is in [MCP server](./docs/mcp.md). To upgrade an existing setup, pin `@memoracompany/memora-orbis@0.5.0` and restart the client (see the [upgrade guide](./docs/upgrading.md#upgrading-from-040-to-050)).
 
 ---
 
@@ -245,7 +251,9 @@ orbis                                          # CDP + REST server on localhost:
 orbis --port 9333                              # another port
 orbis serve --protocol webdriver --port 9515   # W3C WebDriver server for Selenium
 orbis --mcp                                    # MCP server over stdio
-orbis --mcp --engine native                    # force the built-in engine (default: auto prefers installed Chrome)
+orbis --mcp --engine native                    # force the built-in engine (default auto: native first, Chrome per domain when needed)
+orbis open https://example.com && orbis snap   # session daemon: one browser shared by short commands (0.5.0)
+ORBIS_A2A_TOKEN=secret orbis a2a --port 8787   # serve the tools to other agents over A2A 1.0 (0.5.0)
 orbis --eval https://example.com               # one-shot: print action map and Markdown
 orbis fetch <url> --dump markdown|html|structured_data|action_map
 orbis --no-stealth                             # turn stealth off (it is on by default)
@@ -260,12 +268,12 @@ There are no `--cdp`, `--webdriver`, `--stealth` or `--headless` flags. Full lis
 
 Orbis servers are built for trusted networks. Read [Security](./docs/security.md) and [Production deployment](./docs/production-deployment.md). In short:
 
-- Page JavaScript runs in a Node.js `vm` context, which is not a security boundary: a hostile page can reach the host process. Run Orbis in an isolated container with no secrets when it visits sites you do not control.
-- The servers listen on all interfaces even with `--host localhost`. Firewall the port.
-- The API key is stored but should be reinforced by an authenticating proxy in front of any public port.
-- Multi-Tab & Multi-Agent Concurrency (0.1.2): Use `agent.newContext()` or `agent.newTab({ isolated: true })` for isolated cookie jars and distinct storage per agent persona.
-- The cookie jar (0.1.2) provides domain, path, and secure scoping per context.
-- Typed values (including passwords) appear in later action maps and diffs. Do not send them to a model.
+- Page JavaScript runs in a Node.js `vm` context, which is not a security boundary. The known escape routes are blocked, but run Orbis in an isolated container with no secrets when it visits sites you do not control.
+- `--host localhost` (the default) listens on `127.0.0.1` only. For containers use `--host 0.0.0.0`, set `ORBIS_API_KEY` and keep the port on a private network.
+- Set `ORBIS_API_KEY`: the CDP, REST and WebDriver servers then refuse requests without it.
+- Use `agent.newContext()` or `agent.newTab({ isolated: true })` for separate cookie jars and storage per agent persona.
+- Action maps show `[FILLED]` instead of typed values, and passwords are never included.
+- MCP agents can upload local files and write to `.orbis/` (0.5.0). Turn on the firewall (`--firewall standard`) when untrusted pages are involved.
 - Production use requires a commercial license. See [License](#license).
 
 ---

@@ -2,7 +2,7 @@
 
 This page documents every command, flag, environment variable and exit code of the `orbis` command-line tool. The behaviour described here comes from the source, not from marketing copy. Where a flag is accepted but does nothing useful, or has a known bug, that is called out explicitly.
 
-Applies to: Orbis 0.3.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.5.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -11,6 +11,9 @@ Applies to: Orbis 0.3.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on
 - [Root command: `orbis`](#root-command-orbis)
 - [`orbis serve`](#orbis-serve)
 - [`orbis fetch`](#orbis-fetch)
+- [Session daemon (0.5.0+)](#session-daemon-050)
+- [`orbis a2a` (0.5.0+)](#orbis-a2a-050)
+- [`orbis credentials set` (0.5.0+)](#orbis-credentials-set-050)
 - [Flag reference](#flag-reference)
 - [Flag precedence and mode selection](#flag-precedence-and-mode-selection)
 - [Startup banners and endpoints](#startup-banners-and-endpoints)
@@ -62,9 +65,14 @@ orbis import-cookies <file>     (0.3.0+) Import Netscape or JSON cookies from ho
 orbis firewall scan <url>       (0.2.0+) Check a page for prompt-injection text
 orbis firewall verify <file>    (0.2.0+) Check that a firewall activity log was not edited
 orbis firewall policy [options] (0.2.0+) Print the firewall settings that your flags produce
+orbis daemon start|stop|status|list|tools   (0.5.0+) Session daemon: a background browser for short commands
+orbis open|snap|click|type|press <...>      (0.5.0+) One call each to the session daemon
+orbis do <tool> [json]          (0.5.0+) Call any tool on the session daemon
+orbis a2a [options]             (0.5.0+) Serve the browser tools over A2A 1.0
+orbis credentials set <entry>   (0.5.0+) Store a secret in the encrypted credentials file
 ```
 
-Global options available everywhere: `--help` prints help; `-V, --version` (root only) prints the installed version, for example `0.2.0`.
+Global options available everywhere: `--help` prints help; `-V, --version` (root only) prints the installed version, for example `0.5.0`.
 
 ---
 
@@ -243,6 +251,104 @@ orbis import-cookies ./exports/cookies.json --url https://aws.amazon.com --profi
 # await agent.loadVaultProfile('work-aws');
 ```
 
+## Session daemon (0.5.0+)
+
+The session daemon keeps a browser running in the background so that separate shell commands can use the same page. It runs the same server as `orbis --mcp` (same tools, firewall and flags). The page, cookies and `@refs` are kept between commands, and each command prints the output of its own call. Use it when an agent works through a shell rather than an MCP connection.
+
+```bash
+orbis open https://example.com          # starts the "default" session on first use
+orbis snap                              # the whole page
+orbis snap --delta                      # only what changed since the last view
+orbis type @3 "hello@example.com"       # replace the field's value
+orbis press Enter @3                    # a key or chord, optionally on an element
+orbis click @7                          # @ref or CSS selector
+orbis do wait '{"kind":"text","value":"Saved"}'   # any tool; name with or without "memora_"
+orbis daemon stop
+```
+
+| Command | What it does |
+| :--- | :--- |
+| `orbis daemon start [flags]` | Start a session's daemon in the background (does nothing if it is running). Takes the `--mcp` flags (`--engine`, `--firewall`, proxy, emulation, `--declutter`, login and Web Bot Auth flags) plus `--session <name>` and `--idle-timeout <sec>` (default 1800; `0` means never). |
+| `orbis daemon stop [--session <name> \| --all]` | Stop one session, or all of them. |
+| `orbis daemon status [--session <name>]` | Show a session's daemon and its start flags, with secret values masked. Exits 1 if it isn't running. |
+| `orbis daemon list` | List running sessions. |
+| `orbis daemon tools [--session <name>]` | List the tool names you can use with `orbis do`. |
+| `orbis open <url>` | Load a URL and print the page. Starts the daemon with default settings if it isn't running. |
+| `orbis snap [--delta]` | Print the current page. |
+| `orbis click <target>` | Click an element by `@ref` or CSS selector. |
+| `orbis type <target> <text>` | Type into a field, replacing its value. |
+| `orbis press <key> [target]` | Press a key or chord such as `Enter` or `Control+A`. |
+| `orbis do <tool> [json]` | Call any tool with JSON arguments. |
+
+Every short command takes `--session <name>` (or reads `ORBIS_SESSION`). Each session is its own browser, and calls within a session run one at a time.
+
+If several commands start a session at the same time, one daemon starts and the others wait for it. To choose the engine or firewall settings, run `orbis daemon start ...` before the first `open`.
+
+The daemon listens on a Unix socket, or a named pipe on Windows, not on a TCP port. Each request must include the session's random token, which is stored in `~/.orbis/daemon/<session>.json` with file mode 0600. `ORBIS_DAEMON_DIR` changes that folder.
+
+Firewall confirmations are asked in the terminal that ran the command (`Approve? [y/N]`). When the caller is not an interactive terminal, such as an agent's shell or a pipe, the answer is no and the action is refused. Use `--firewall-allow` or a policy file to allow actions in advance.
+
+Exit code is `0` on success and `1` when the tool returns an error.
+
+---
+
+## `orbis a2a` (0.5.0+)
+
+Makes the browser tools available to other AI agents over the [A2A protocol](https://a2a-protocol.org) 1.0, using the JSON-RPC binding.
+
+```bash
+ORBIS_A2A_TOKEN=change-me orbis a2a --port 8787 --firewall standard
+# Agent Card: http://127.0.0.1:8787/.well-known/agent-card.json
+# JSON-RPC:   http://127.0.0.1:8787/a2a
+```
+
+```bash
+curl -s http://127.0.0.1:8787/a2a \
+  -H "Authorization: Bearer change-me" -H "content-type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"SendMessage","params":{"message":{"messageId":"m1","role":"ROLE_USER","parts":[{"data":{"tool":"browse","args":{"url":"https://example.com"}}}]}}}'
+```
+
+| Option | Default | Description |
+| :--- | :--- | :--- |
+| `--port <number>` | `8787` | Port. |
+| `--host <string>` | `127.0.0.1` | Address to listen on. A non-loopback address requires `ORBIS_A2A_TOKEN` to be set. |
+| `--public-url <url>` | `http://host:port/a2a` | The `/a2a` URL as other agents reach it, written into the Agent Card. |
+| `--max-sessions <n>` | `8` | Concurrent contexts, each with its own browser. The least recently used one is closed. |
+| `--engine`, `--firewall*`, proxy, emulation and login flags | | Same as `--mcp`. |
+
+The Agent Card is public. It has one skill per tool (the skill id is the tool name without `memora_`), a `JSONRPC` interface and an HTTP Bearer security scheme.
+
+Every JSON-RPC call needs `Authorization: Bearer <token>`. If `ORBIS_A2A_TOKEN` is not set, a token is generated and printed at start-up.
+
+Orbis does not interpret free text, so each message has to name a tool: a data part `{"tool": "<skill id>", "args": {...}}`, or a text part containing that JSON. Replies are plain messages and no tasks are created. `GetTask` and `CancelTask` return `-32001`. Streaming, push notifications and the extended card return `-32004`.
+
+Each `contextId` is one browser session. Send back the `contextId` from a reply to keep working on the same page. A session closes after 15 minutes without requests.
+
+All sessions share one firewall and one audit log. Actions the policy marks `confirm` are refused, because nobody on an A2A connection can approve them. Use `--firewall-allow` for actions you want to permit.
+
+---
+
+## `orbis credentials set` (0.5.0+)
+
+Adds an entry to the encrypted credentials file used by `memora_vault_fill` (scrypt and AES-256-GCM). Values are read from a hidden prompt or from stdin, never from command-line arguments.
+
+```bash
+export ORBIS_CREDENTIALS_PASSPHRASE='a long passphrase'
+orbis credentials set github --field username --field password --origin https://github.com
+# then, in MCP: memora_vault_fill { "actionId": "@4", "ref": "file:github/password" }
+orbis --mcp --credentials .orbis/credentials.json
+```
+
+| Option | Default | Description |
+| :--- | :--- | :--- |
+| `--field <name>` | `password` | Field to store; repeat for several fields. |
+| `--origin <url>` | | Origin the entry may be filled on; repeatable. |
+| `--credentials <file>` | `.orbis/credentials.json` | The credentials file. |
+
+Other secret references for `memora_vault_fill`: `env:NAME` reads the environment variable `ORBIS_SECRET_NAME` (no other variables can be read), `op://vault/item/field` needs `--1password` and the 1Password CLI, and `bw:item/field` needs `--bitwarden`, the Bitwarden CLI and `BW_SESSION`. Bind those to sites with `--secret-bindings '{"env:GITHUB_*":["https://github.com"]}'`; a reference with no binding is refused.
+
+---
+
 ## Flag reference
 
 
@@ -299,6 +405,33 @@ Accepted by the root command and `serve`.
 > **Changed in 0.2.0:** `--host localhost` (the default) and `--host 127.0.0.1` bind to `127.0.0.1` only, so other machines and containers cannot connect. To accept connections from other machines (for example in Docker or Kubernetes), pass `--host 0.0.0.0` explicitly. `--host ::1` binds to the IPv6 loopback, and printed URLs show `[::1]`. Any other `--host` value is bound as given. Read [security.md](./security.md) before running a server on a shared or public network.
 
 WebDriver sessions that receive no command for **5 minutes** are closed automatically. Change this with `--session-idle-timeout <sec>` (`0` turns it off).
+
+### Agent browser options (0.5.0+)
+
+These apply to `--mcp`, `orbis daemon start` and `orbis a2a`.
+
+| Flag | Value | Description |
+| :--- | :--- | :--- |
+| `--cdp-url <url>` | URL | Attach to a Chrome you already run (`chrome --remote-debugging-port=9222`) instead of launching one. Selects the Chrome engine. |
+| `--chrome-profile <dir>` | path | Chrome user-data directory, so cookies, logins and extensions persist. Selects the Chrome engine. |
+| `--headed` | flag | Show the Chrome window. Selects the Chrome engine. |
+| `--device <name>` | Playwright device name | For example `"iPhone 15"` or `"Pixel 7"`. |
+| `--viewport <WxH>` | for example `1440x900` | Viewport in CSS pixels. |
+| `--locale <locale>` / `--timezone <tz>` | BCP 47 / IANA | For example `de-DE` and `Asia/Kolkata`. |
+| `--geolocation <lat,lng[,acc]>` | numbers | Emulated position. |
+| `--color-scheme <scheme>` | `light` \| `dark` \| `no-preference` | Emulated `prefers-color-scheme`. |
+| `--declutter [mode]` | `hide` (default) \| `reject` | Hide cookie and consent banners and blocking overlays on every page. Never accepts. |
+| `--mask-pii` | flag | Replace personal data and secrets in tool output with `[PII:TYPE:N]` placeholders. |
+| `--allow-file-urls` | flag | Allow `file:` and browser-internal URLs, which are refused by default. Applies to every mode. |
+| `--credentials <file>` | path | Encrypted credentials file for `memora_vault_fill`. |
+| `--1password` / `--bitwarden` | flag | Allow `op://` / `bw:` secret references. |
+| `--secret-bindings <json\|file>` | JSON | Reference pattern → origins it may be filled on. |
+| `--otp-url <url>` / `--otp-auth <value>` / `--otp-file <file>` | | Where `memora_otp` reads codes. |
+| `--live-port <port>` / `--live-takeover` / `--ffmpeg <path>` | | `memora_live` and `memora_record_video`. |
+| `--payment-policy <file>` | JSON | Enables `memora_pay` with your spending limits. |
+| `--wba-key <file>` / `--wba-agent <url>` / `--wba-serve <port>` | | Web Bot Auth request signing. Works in every server mode. |
+
+`--cdp-url`, `--chrome-profile` and `--headed` cannot be combined with `--engine native`. Details for each tool are in [mcp.md](./mcp.md#tools-added-in-050).
 
 ### Network options
 

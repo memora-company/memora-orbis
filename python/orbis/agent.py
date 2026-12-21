@@ -5,6 +5,7 @@ from memora.agent import (
     MemoraSnapshot,
     ChallengeDetectedError,
     ChallengeCooldownError,
+    FirewallBlockedError,
 )
 
 __all__ = [
@@ -14,4 +15,5 @@ __all__ = [
     "MemoraSnapshot",
     "ChallengeDetectedError",
     "ChallengeCooldownError",
+    "FirewallBlockedError",
 ]

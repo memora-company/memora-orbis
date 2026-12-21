@@ -39,14 +39,14 @@ Useful extra arguments (add them to `args`):
 | `--obey-robots` | Respect robots.txt |
 | `--use-env-proxy` | Route through `HTTP_PROXY` / `HTTPS_PROXY` |
 
-## The 23 tools
+## The 47 tools
 
-The core tools are listed below (plus `memora_handoff`, `memora_firewall`, `memora_extract_schema`, `memora_smart_search`, `memora_smart_wait`, `memora_screenshot`, `memora_vault`, and `memora_blackboard` — 23 tools total). See [MCP server](../../docs/mcp.md) for all 23 tools and `--record` / `--chrome-retry` flags.
+The core tools are listed below. Orbis 0.5.0 has 47 in total: also `memora_handoff`, `memora_firewall`, `memora_extract_schema`, `memora_smart_search`, `memora_smart_wait`, `memora_screenshot`, `memora_vault`, `memora_blackboard`, and the 24 tools added in 0.5.0 (tabs, waits, dialogs, emulation, downloads, PDF, network log, login helpers, QA and banner cleanup). See [MCP server](../../docs/mcp.md#tool-reference) for every tool and flag.
 
 | Tool | Purpose |
 | :--- | :--- |
-| `memora_browse` | Load a URL; returns the action map plus Markdown (capped at 4,000 characters). Accepts `focus` and `exclude` selectors |
-| `memora_act` | Click (follows links and submits forms) or type into an element |
+| `memora_browse` | Load a URL; returns the action map plus the whole Markdown (0.4.0 capped it at 4,000 characters). Accepts `focus`, `exclude`, `maxActions` and `mode: "delta"` |
+| `memora_act` | Click (follows links and submits forms), type, fill, press, hover, select, check, scroll, upload or drag |
 | `memora_fill_form` | Fill several fields and optionally submit in one call |
 | `memora_diff` | What changed since the last snapshot |
 | `memora_inspect` | Current action map, optionally scoped with `focus` |
