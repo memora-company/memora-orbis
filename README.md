@@ -10,7 +10,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@memoracompany/memora-orbis.svg?style=flat-square&color=blue)](https://www.npmjs.com/package/@memoracompany/memora-orbis)
 [![PyPI](https://img.shields.io/pypi/v/memora-orbis.svg?style=flat-square&color=brightgreen)](https://pypi.org/project/memora-orbis/)
-[![Changelog](https://img.shields.io/badge/Changelog-v0.5.0-blue.svg?style=flat-square)](./CHANGELOG.md)
+[![Changelog](https://img.shields.io/badge/Changelog-v0.5.1-blue.svg?style=flat-square)](./CHANGELOG.md)
 [![License: Evaluation & Commercial](https://img.shields.io/badge/License-Community%20Evaluation-orange.svg?style=flat-square)](./LICENSE.md)
 [![CDP](https://img.shields.io/badge/CDP-Supported-blueviolet.svg?style=flat-square)](./docs/playwright-puppeteer.md)
 [![WebDriver](https://img.shields.io/badge/WebDriver-Supported-orange.svg?style=flat-square)](./docs/selenium-webdriver.md)

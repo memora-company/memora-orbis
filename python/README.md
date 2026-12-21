@@ -6,7 +6,7 @@ This package lets you drive Orbis from Python. It is small, it has no dependenci
 
 [![PyPI](https://img.shields.io/pypi/v/memora-orbis.svg?color=brightgreen)](https://pypi.org/project/memora-orbis/)
 [![npm version](https://img.shields.io/npm/v/@memoracompany/memora-orbis.svg?color=blue)](https://www.npmjs.com/package/@memoracompany/memora-orbis)
-[![Changelog](https://img.shields.io/badge/changelog-v0.5.0-blue.svg)](https://github.com/memora-company/memora-orbis/blob/main/CHANGELOG.md)
+[![Changelog](https://img.shields.io/badge/changelog-v0.5.1-blue.svg)](https://github.com/memora-company/memora-orbis/blob/main/CHANGELOG.md)
 
 - Website: [memora.company/orbis](https://memora.company/orbis)
 - Documentation: [memora.company/orbis/docs](https://memora.company/orbis/docs)

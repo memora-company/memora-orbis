@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ---
 
+## [0.5.1] - 2026-12-22
+
+- Documentation updates.
+
+---
+
 ## [0.5.0] - 2026-12-22
 
 The MCP server now has 47 tools (up from 23). This release also adds a session daemon, an A2A server, a cross-site data-flow check in the firewall, and text extraction for PDF, Office, CSV and JSON files.
