@@ -33,6 +33,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Snapshots of long lists of similar elements no longer count siblings again for every element.
 - DOM members frameworks need: custom elements, `attachShadow` and slots, `<template>.content`, document fragments, `TreeWalker`/`NodeIterator`, `insertAdjacentHTML`, `before`/`after`/`replaceWith`/`replaceChildren`, a full `classList`, `HTML*Element` classes, `crypto`, `DOMParser`, streams, `navigator.sendBeacon` and `location.origin`. Shadow trees are not part of snapshots, Markdown or selectors yet.
 - Exposed `AbortSignal` global in `v8-sandbox.ts` alongside `AbortController` (fixed `ReferenceError: AbortSignal is not defined` on GitHub).
+- Chrome engine: checking a box that submits its form no longer fails with a timeout after the action worked.
 - An action ID never acts on another element. When the element behind `@3` had left the page, `act('@3')` could click a different one and report success. It now returns `false` (an error in MCP). An element that moved, or that a framework re-rendered, keeps its ID.
 - Docs, READMEs and examples describe the current action map: stable IDs, field labels as names, the first 80 actions, no CSS selectors by default.
 - Install commands use `@latest`.
