@@ -117,7 +117,7 @@ When the MCP server runs with `--engine chrome`, or `--engine auto` on a machine
 
 > **Known issue (0.1.0):** The navigation request declares `Sec-Fetch-Dest: document` but goes out with `sec-fetch-mode: cors` because the HTTP client overrides that header. A real Chrome navigation sends `navigate`.
 
-> **Known issue:** Some standard browser globals are missing in page JS, including `Worker`, `crypto`, `indexedDB`, `customElements`, `EventSource`, and `alert`/`confirm`/`prompt`, and some others (such as the observers) are stubs. A script that checks for them can tell it isn't running in a real browser, whatever stealth reports.
+> **Known issue:** Some standard browser globals are missing in page JS, including `Worker`, `indexedDB`, `EventSource`, and `alert`/`confirm`/`prompt`, and some others (such as the observers) are stubs. A script that checks for them can tell it isn't running in a real browser, whatever stealth reports.
 
 ## Responsible use
 

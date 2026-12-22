@@ -2,7 +2,7 @@
 
 This page documents every command, flag, environment variable and exit code of the `orbis` command-line tool. The behaviour described here comes from the source, not from marketing copy. Where a flag is accepted but does nothing useful, or has a known bug, that is called out explicitly.
 
-Applies to: Orbis 0.5.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.5.2 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -72,7 +72,7 @@ orbis a2a [options]             (0.5.0+) Serve the browser tools over A2A 1.0
 orbis credentials set <entry>   (0.5.0+) Store a secret in the encrypted credentials file
 ```
 
-Global options available everywhere: `--help` prints help; `-V, --version` (root only) prints the installed version, for example `0.5.0`.
+Global options available everywhere: `--help` prints help; `-V, --version` (root only) prints the installed version, for example `0.5.2`.
 
 ---
 

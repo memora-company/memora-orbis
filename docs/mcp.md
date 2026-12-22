@@ -2,7 +2,7 @@
 
 Orbis includes a Model Context Protocol (MCP) server that gives AI assistants (Claude Desktop, Claude Code, Cursor, Windsurf, Antigravity, VS Code, or any MCP client) a token-efficient web browser. The server speaks JSON-RPC 2.0 over stdio and exposes 47 tools. Each one loads a page, acts on it, or reads from it, and returns compact text: an action map plus Markdown instead of raw HTML. This page covers client setup, engine selection, flight recording & diagnostics (`--record`, `--chrome-retry`), every tool's inputs and outputs, and the security implications of handing these tools to a model.
 
-Applies to: Orbis 0.5.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.5.2 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 ## Contents
 
@@ -33,7 +33,7 @@ npx -y @memoracompany/memora-orbis --mcp
 - For faster start-up and pinned versions, install once and point the client at the binary:
 
 ```bash
-npm install -g @memoracompany/memora-orbis@0.5.0
+npm install -g @memoracompany/memora-orbis@0.5.2
 orbis --mcp        # what the client will run
 ```
 
@@ -160,7 +160,7 @@ From 0.5.0, `auto` uses the native engine for most pages even when Chrome is ins
 
 Which engine to use:
 
-- **Client-rendered apps** (heavy React, Vue, Angular or Svelte SPAs, including your local dev server at `http://localhost:3000`): use `--engine chrome`. While the native engine now supports `document.cookie`, `WebSocket`, `FormData`, `File`, and `DataTransfer`, it still lacks `Worker`, `crypto`, `indexedDB`, `customElements`, live `MutationObserver` callbacks, and true CSS layout, so heavy SPAs can still render an empty shell. See [limitations.md](./limitations.md) for the full table.
+- **Client-rendered apps** (heavy React, Vue, Angular or Svelte SPAs, including your local dev server at `http://localhost:3000`): use `--engine chrome`. While the native engine now supports `document.cookie`, `WebSocket`, `FormData`, `File`, and `DataTransfer`, it still lacks `Worker`, `indexedDB`, live `MutationObserver` callbacks, and true CSS layout, so heavy SPAs can still render an empty shell. See [limitations.md](./limitations.md) for the full table.
 - **Server-rendered & moderate-JS pages** (documentation, articles, marketing sites, classic multi-page apps, most search results): `--engine native` is lighter and faster, and supports every Orbis locator. You can also pass `--chrome-retry` with `--engine native` so failed actions are automatically cross-checked in headless Chrome for diagnosis.
 
 For predictable behaviour, set the engine explicitly:
@@ -903,7 +903,7 @@ Hide cookie/consent banners and overlays that block the page (newsletter popups,
 | :--- | :--- |
 | Transport | stdio, newline-delimited JSON-RPC 2.0 (one message per line, no `Content-Length` framing) |
 | `protocolVersion` returned by `initialize` | The version the client asks for, from `2024-11-05` up to `2025-11-25`; for an unknown version, the newest one supported |
-| `serverInfo` | `{ "name": "orbis-browser", "version": "0.5.0", "title": "Orbis by Memora", "website": "https://orbis.memora.company" }` |
+| `serverInfo` | `{ "name": "orbis-browser", "version": "0.5.2", "title": "Orbis by Memora", "website": "https://orbis.memora.company" }` |
 | Capabilities | `tools` only (no resources, prompts, sampling or logging) |
 | Methods implemented | `initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call` |
 | Unknown method | JSON-RPC error `-32601 Method not found` |

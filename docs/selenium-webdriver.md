@@ -280,7 +280,7 @@ Error responses follow the W3C format: `{"value": {"error": "<code>", "message":
 | Drag-and-drop file upload (`DragEvent`) | Not supported (`send_keys` on `<input type="file">` is supported). | Target the `<input type="file">` element directly with `send_keys()`. |
 | CSS computed styles | Only inline `style` values. | Assert on classes or attributes instead. |
 | Visibility from stylesheets | An element hidden by a CSS class (not inline style, not `hidden`) is reported as displayed and is clickable. | Assert visibility through classes or ARIA attributes. |
-| Client-rendered SPAs | `document.cookie` and `WebSocket` are supported, but pages that depend on `Worker`, `indexedDB`, `customElements`, live `MutationObserver` callbacks, and similar APIs usually do not render. | Use Orbis for server-rendered and moderate-JS pages. See [limitations.md](./limitations.md). |
+| Client-rendered SPAs | `document.cookie` and `WebSocket` are supported, but pages that depend on `Worker`, `indexedDB`, live `MutationObserver` callbacks, and similar APIs usually do not render. | Use Orbis for server-rendered and moderate-JS pages. See [limitations.md](./limitations.md). |
 | BiDi (`webSocketUrl: true`), CDP-over-Selenium (`execute_cdp_cmd`) | Not available. | |
 
 ## Behavioural differences from Chrome

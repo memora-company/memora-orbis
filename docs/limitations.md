@@ -31,7 +31,7 @@ Use Orbis for:
 
 Prefer a real browser, or the MCP Chrome engine, for:
 
-- single-page applications built with heavy frameworks that need `Worker`, `crypto`, `indexedDB`, `customElements`, or live `MutationObserver` callbacks,
+- single-page applications built with heavy frameworks that need `Worker`, `indexedDB`, or live `MutationObserver` callbacks,
 - pixel-accurate visual regression testing (`toHaveScreenshot`) or PDF printing,
 - iframes, shadow DOM, canvas/WebGL rendering, media playback, file downloads, and `alert`/`confirm`/`prompt` dialogs.
 
@@ -45,7 +45,7 @@ Page scripts run in a Node.js `node:vm` context with a custom DOM. The tables be
 | :--- | :--- |
 | `document`, `window`/`self`/`top`/`parent`, `location`, `navigator`, `screen`, `localStorage`, `sessionStorage`, `console`, `history` (`pushState`, `replaceState`, `back`, `forward`) | `Worker`, `EventSource` |
 | `WebSocket` (text & binary frames, subprotocols, proxy/cookie/firewall-aware, closes on navigation) | `alert`, `confirm`, `prompt` |
-| `setTimeout`/`setInterval` and the `clear*` functions, `queueMicrotask`, `requestAnimationFrame`, `requestIdleCallback` | `crypto`, `indexedDB`, `customElements` |
+| `setTimeout`/`setInterval` and the `clear*` functions, `queueMicrotask`, `requestAnimationFrame`, `requestIdleCallback` | `indexedDB` |
 | `fetch`, `XMLHttpRequest` (asynchronous only, built on `fetch`), `Headers`, `Request`, `Response`, `FormData` (reads `<form>` elements including files), `File`, `DataTransfer`, `AbortController`, `Blob`, `URL`, `URLSearchParams` | |
 | `Event`, `CustomEvent`, `MouseEvent`, `KeyboardEvent` and the other event constructors, `EventTarget`, `XMLSerializer` | |
 | `getComputedStyle` (inline style plus defaults), `matchMedia`, `IntersectionObserver`, `ResizeObserver`, `CSS`, `StyleSheet`, `CSSStyleSheet`, `CSSRule`, `CSSGroupingRule` (compat stubs), `performance` | |
@@ -63,7 +63,7 @@ Page scripts run in a Node.js `node:vm` context with a custom DOM. The tables be
 
 **Consequences**
 
-- Server-rendered pages, forms (including file uploads), `document.cookie`, and `WebSocket` connections work. Large framework bundles (React, Vue, Angular) may still fail on APIs that are missing or only stubbed (`MutationObserver`, `Worker`, `crypto`, `indexedDB`, `customElements`, real layout). Use the MCP Chrome engine (`--engine chrome`) for those.
+- Server-rendered pages, forms (including file uploads), `document.cookie`, and `WebSocket` connections work. Large framework bundles (React, Vue, Angular) may still fail on APIs that are missing or only stubbed (`MutationObserver`, `Worker`, `indexedDB`, real layout). Use the MCP Chrome engine (`--engine chrome`) for those.
 - Synchronous `XMLHttpRequest` (`open(..., false)`) is not supported; requests always complete asynchronously.
 - Errors appear in the page console: `page.getLogs()` or MCP `memora_console`.
 
@@ -71,7 +71,7 @@ Page scripts run in a Node.js `node:vm` context with a custom DOM. The tables be
 
 - Classic scripts run in document order. External scripts download in parallel.
 - `defer` scripts run after the classic scripts, then `async` scripts.
-- Module scripts (`type="module"`) and import maps are bundled with esbuild and run like deferred scripts.
+- Module scripts (`type="module"`) and import maps are loaded as one module graph per page (each module runs once) and run like deferred scripts. `import()` loads on demand.
 - Data blocks (`application/json`, templates) never execute.
 - Each batch of page scripts is stopped after **5 seconds** (`Script terminated after 5000ms`).
 - After load, `goto()` waits up to 5 seconds for `fetch()` work, promise chains and timers of 1 second or less (nesting depth up to 10). `setInterval` and longer timers are ignored.
@@ -101,7 +101,7 @@ Page scripts run in a Node.js `node:vm` context with a custom DOM. The tables be
 | Feature | Status | Workaround |
 | :--- | :--- | :--- |
 | Iframes | Not loaded (`contentDocument` is undefined; WebDriver `no such frame`) | Navigate to the iframe `src` directly |
-| Shadow DOM | Not supported (`shadowRoot` is `null`; WebDriver `no such shadow root`) | None |
+| Shadow DOM | Page scripts can use `attachShadow` and slots; snapshots, Markdown, selectors and WebDriver do not see inside shadow trees | None |
 | `alert` / `confirm` / `prompt` | Not defined. Calls throw `ReferenceError`. WebDriver reports `no such alert`. | Stub with `page.evaluate('window.alert=()=>{}; window.confirm=()=>true')` |
 | File upload via `<input type="file">` & `multipart/form-data` | **Supported** via `page.setInputFiles()`, Playwright `locator.setInputFiles()`, CDP `DOM.setFileInputFiles`, Selenium `send_keys()`, and page JS `FormData`/`DataTransfer`/`fetch()`. *(Not exposed to MCP AI agent tools for security.)* | Drag-and-drop onto non-input drop zones (`DragEvent`) and `showOpenFilePicker` are not supported; target the `<input type="file">` directly. |
 | File download | Responses are read as text. Binary files (PDF, ZIP, images) are not saved. | Download with a normal HTTP client |
@@ -167,6 +167,7 @@ Expect bot-protection products to detect Orbis. See [stealth.md](./stealth.md).
 - REST and the Python SDK use the daemon's default page unless you pass `?id=<pageId>` (or `"id"` in the body).
 - WebDriver defaults to at most 16 sessions per process, and closes sessions after 5 idle minutes (change with `--session-idle-timeout <sec>`; `0` disables it).
 - There is no built-in metrics endpoint, memory cap or page eviction.
+- Every page has its own DOM and Web API prototypes, so a script that patches them changes only its own page. This prevents interference; it is not a security boundary. Function objects, and arrays made by calling `filter()` or `map()` on a query result, still come from the host. Use one process per untrusted site.
 
 See [production-deployment.md](./production-deployment.md#2-capacity-and-isolation-model).
 

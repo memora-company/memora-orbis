@@ -49,11 +49,11 @@ Screenshot bytes: <N> (real PNG when Chrome/Edge is installed; 68-byte placehold
 | `fill`, `click`, keyboard input, form submission | iframes, shadow DOM |
 | `locator.setInputFiles()` (paths & buffers), `FormData` | `locator.screenshot()` crop uses synthetic clip coordinates |
 | `page.screenshot()`, `trace: 'retain-on-failure'` snapshots, `Orbis.captureDomSnapshot` | `Page.startScreencast` trace filmstrips |
-| `page.evaluate`, `document.cookie`, `WebSocket` | `Worker`, `crypto`, `indexedDB`, `customElements` |
+| `page.evaluate`, `document.cookie`, `WebSocket` | `Worker`, `indexedDB` |
 | Multiple pages, `context.cookies()` / `addCookies()` | `page.on('websocket')` events |
 | Request interception (`page.route`) | `page.route()` on WebSocket handshakes |
 
-Page scripts get `document.cookie`, `WebSocket`, `FormData`, `File`, `DataTransfer`, `fetch()`, and async `XMLHttpRequest`, though heavy client-rendered SPAs using missing APIs (`Worker`, `crypto`, `indexedDB`, `customElements`, live `MutationObserver` callbacks) may still fail. Read [Playwright and Puppeteer](../../docs/playwright-puppeteer.md) and [Limitations](../../docs/limitations.md) before moving a test suite.
+Page scripts get `document.cookie`, `WebSocket`, `FormData`, `File`, `DataTransfer`, `fetch()`, and async `XMLHttpRequest`, though heavy client-rendered SPAs using missing APIs (`Worker`, `indexedDB`, live `MutationObserver` callbacks) may still fail. Read [Playwright and Puppeteer](../../docs/playwright-puppeteer.md) and [Limitations](../../docs/limitations.md) before moving a test suite.
 
 ## Production notes
 

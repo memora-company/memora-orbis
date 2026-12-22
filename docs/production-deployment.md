@@ -96,7 +96,7 @@ ENV NODE_ENV=production \
     ORBIS_NO_TELEMETRY=1
 
 # Install the published package globally (registers the `orbis` binary)
-RUN npm install -g @memoracompany/memora-orbis@0.5.0 && npm cache clean --force
+RUN npm install -g @memoracompany/memora-orbis@0.5.2 && npm cache clean --force
 
 # Writable directory for session files only (session files must live in the start folder or ORBIS_SESSION_DIR)
 RUN mkdir -p /data/sessions && chown -R node:node /data
@@ -119,11 +119,11 @@ CMD ["--port", "9222", "--host", "0.0.0.0"]
 Build and run without publishing the port to the host's public interfaces:
 
 ```bash
-docker build -t orbis:0.5.0 .
+docker build -t orbis:0.5.2 .
 ```
 
 ```bash
-docker run -d --name orbis --read-only --tmpfs /tmp -v orbis-sessions:/data/sessions --memory 512m --cpus 1 -p 127.0.0.1:9222:9222 orbis:0.5.0
+docker run -d --name orbis --read-only --tmpfs /tmp -v orbis-sessions:/data/sessions --memory 512m --cpus 1 -p 127.0.0.1:9222:9222 orbis:0.5.2
 ```
 
 Notes:
@@ -132,7 +132,7 @@ Notes:
 - Stealth is on by default. There is no `--stealth` flag. Use `--no-stealth` to turn it off (see [stealth.md](./stealth.md)).
 - The Alpine image has no Chrome, so `--mcp --engine auto` uses the native engine automatically. The Chrome engine is only used in MCP mode.
 - For a WebDriver image, change `CMD` to `["serve", "--protocol", "webdriver", "--port", "9515", "--host", "0.0.0.0", "--max-sessions", "8"]` and `EXPOSE 9515`. Its health endpoint is `GET /status`. When `ORBIS_API_KEY` is set, the WebDriver server checks it on every request, `/status` included (missing or wrong key: `401`), so the health check must send it, and Selenium clients put it in the server URL: `http://orbis:<key>@127.0.0.1:9515` (see [selenium-webdriver.md](./selenium-webdriver.md#api-key)).
-- Pin the version (`@0.5.0`) so rebuilds are reproducible.
+- Pin the version (`@0.5.2`) so rebuilds are reproducible.
 
 ## 4. Docker Compose with an authenticating reverse proxy
 
@@ -142,7 +142,7 @@ Orbis checks an API key itself when `ORBIS_API_KEY` is set (see [security.md](./
 # docker-compose.yml
 services:
   orbis:
-    image: orbis:0.5.0
+    image: orbis:0.5.2
     read_only: true
     tmpfs: [/tmp]
     volumes:
@@ -233,7 +233,7 @@ spec:
       terminationGracePeriodSeconds: 30
       containers:
         - name: orbis
-          image: registry.example.com/orbis:0.5.0
+          image: registry.example.com/orbis:0.5.2
           args: ["--port", "9222", "--host", "0.0.0.0"]
           env:
             - name: ORBIS_NO_TELEMETRY
@@ -492,7 +492,7 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: npm install -g @memoracompany/memora-orbis@0.5.0
+      - run: npm install -g @memoracompany/memora-orbis@0.5.2
       - name: Start Orbis WebDriver
         run: |
           orbis serve --protocol webdriver --port 9515 > orbis.log 2>&1 &
@@ -544,5 +544,5 @@ Compliance and operations
 - [ ] `--obey-robots` is enabled for crawling, with a `--robots-agent` token that identifies you (see [network-and-proxies.md](./network-and-proxies.md#robotstxt)).
 - [ ] The target sites' terms of service permit automated access.
 - [ ] `ORBIS_NO_TELEMETRY=1` is set where outbound calls are not allowed, and in MCP configs.
-- [ ] The package version is pinned (`@memoracompany/memora-orbis@0.5.0`).
+- [ ] The package version is pinned (`@memoracompany/memora-orbis@0.5.2`).
 - [ ] You have reviewed [limitations.md](./limitations.md) for features your workflow depends on (iframes, shadow DOM, PDF output, file downloads, or `ORBIS_SCREENSHOTS=0`).

@@ -1,6 +1,6 @@
 {
   "name": "orbis-community",
-  "version": "0.5.0",
+  "version": "0.5.2",
   "private": true,
   "description": "Orbis by Memora — documentation, guides and runnable examples for the Orbis headless browser for AI agents.",
   "homepage": "https://orbis.memora.company",
@@ -20,7 +20,19 @@
     "example:selenium": "tsx examples/03-selenium-webdriver/selenium_demo.ts",
     "example:dropdown": "tsx examples/04-dynamic-dropdown-wizard/index.ts",
     "example:mcp": "tsx examples/06-mcp-server/test_mcp_client.ts",
-    "test:examples": "npm run example:agent && npm run example:dropdown && npm run example:mcp"
+    "test:examples": "npm run example:agent && npm run example:dropdown && npm run example:mcp",
+    "test:suite:list": "node scripts/run-suite.mjs --list",
+    "test:suite": "node scripts/run-suite.mjs",
+    "test:suite:all": "node scripts/run-suite.mjs --category all",
+    "test:suite:perf": "node scripts/run-suite.mjs --category perf",
+    "test:suite:core": "node scripts/run-suite.mjs --category core",
+    "test:suite:security": "node scripts/run-suite.mjs --category security",
+    "test:suite:protocols": "node scripts/run-suite.mjs --category protocols",
+    "test:suite:qa": "node scripts/run-suite.mjs --category qa",
+    "test:suite:phases": "node scripts/run-suite.mjs --category phases",
+    "benchmark:compare": "node scripts/benchmark-compare.mjs",
+    "benchmark:real": "node scripts/real-world-benchmark.mjs",
+    "report:roi": "node scripts/value-and-roi-report.mjs"
   },
   "keywords": [
     "orbis",
@@ -38,7 +50,7 @@
   "author": "Memora <engineering@memora.company> (https://memora.company)",
   "license": "SEE LICENSE IN LICENSE.md",
   "dependencies": {
-    "@memoracompany/memora-orbis": "^0.5.0"
+    "@memoracompany/memora-orbis": "^0.5.2"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",

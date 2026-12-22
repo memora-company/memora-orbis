@@ -915,7 +915,7 @@ ORBIS_NO_TELEMETRY=1 npx -y @memoracompany/memora-orbis --port 9222 --host 127.0
 
 **When it doesn't fit.** Inspecting visual layout and CSS issues, or a client-rendered dev server on the native engine. Use `--engine chrome` for SPAs.
 
-**Verified.** The tool list was confirmed with `initialize` + `tools/list` (47 tools in 0.5.0). The client configurations below weren't tested in each client.
+**Verified.** The tool list was confirmed with `initialize` + `tools/list` (47 tools since 0.5.0). The client configurations below weren't tested in each client.
 
 Claude Code:
 

@@ -2,9 +2,9 @@
 
 This is the complete documentation for Orbis by Memora: a lightweight headless browser for AI agents and automation. It turns web pages into a compact, numbered action map plus clean Markdown, and it can be driven through a TypeScript SDK, a Python SDK, a REST API, the Chrome DevTools Protocol (Playwright and Puppeteer), W3C WebDriver (Selenium) and the Model Context Protocol (MCP).
 
-Applies to: Orbis 0.5.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.5.2 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
-Every behaviour described in these pages was checked against the Orbis source code of the version a page names in its "Applies to" line. The 0.5.0 pages (changelog, upgrading, MCP, CLI reference, firewall) were checked against the 0.5.0 source and its test suites. Where Orbis has a known bug or limitation, the docs say so in a callout that starts with **Known issue**. Read those before you deploy.
+Every behaviour described in these pages was checked against the Orbis source code of the version a page names in its "Applies to" line. The 0.5.0 pages (changelog, upgrading, MCP, CLI reference, firewall) were checked against the 0.5.0 source and its test suites. 0.5.2 did not change tools, commands or flags; its engine changes are in [Upgrading](./upgrading.md#upgrading-from-050-or-051-to-052). Where Orbis has a known bug or limitation, the docs say so in a callout that starts with **Known issue**. Read those before you deploy.
 
 ---
 
@@ -14,7 +14,7 @@ Every behaviour described in these pages was checked against the Orbis source co
 | :--- | :--- |
 | Install Orbis and run your first page in five minutes | [Getting started](./getting-started.md) |
 | Review version history and latest features | [Changelog](../CHANGELOG.md) |
-| Move to a newer version | [Upgrading](./upgrading.md) (0.4.0 → 0.5.0: [what changes](./upgrading.md#upgrading-from-040-to-050)) |
+| Move to a newer version | [Upgrading](./upgrading.md) (0.5.x → 0.5.2: [what changes](./upgrading.md#upgrading-from-050-or-051-to-052); 0.4.0 → 0.5.0: [what changes](./upgrading.md#upgrading-from-040-to-050)) |
 | Understand how Orbis works and what the action map, diff, multi-tab contexts and fork are | [Concepts](./concepts.md) |
 | See complete, real-world examples you can adapt | [Use cases (cookbook)](./use-cases.md) |
 | Put Orbis into production safely | [Production deployment](./production-deployment.md) and [Security](./security.md) |

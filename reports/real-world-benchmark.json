@@ -1,0 +1,552 @@
+{
+  "generatedAt": "2026-12-22T19:01:40.232Z",
+  "runs": 3,
+  "system": {
+    "osCaption": "Microsoft Windows 11 Pro (10.0.26300 Build 26300)",
+    "cpuModel": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+    "physicalCores": 4,
+    "logicalCpus": 8,
+    "totalMemGB": 15.75,
+    "node": "v22.23.2"
+  },
+  "versions": {
+    "orbisPackage": "0.5.2",
+    "orbisGitCommit": "b731c40",
+    "orbisGitBranch": "main"
+  },
+  "sites": [
+    {
+      "id": "example",
+      "label": "Baseline Reference",
+      "category": "Minimal SSR",
+      "url": "https://example.com/"
+    },
+    {
+      "id": "mdn",
+      "label": "MDN Web Docs (HTTP Overview)",
+      "category": "Technical Docs",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview"
+    },
+    {
+      "id": "wikipedia",
+      "label": "Wikipedia (Model Context Protocol)",
+      "category": "Long-Form Knowledge",
+      "url": "https://en.wikipedia.org/wiki/Model_Context_Protocol"
+    },
+    {
+      "id": "hn",
+      "label": "Hacker News Front Page",
+      "category": "Link-Dense Stress Test",
+      "url": "https://news.ycombinator.com/"
+    },
+    {
+      "id": "github",
+      "label": "GitHub (microsoft/playwright)",
+      "category": "Heavy Code Platform",
+      "url": "https://github.com/microsoft/playwright"
+    },
+    {
+      "id": "orbis-site",
+      "label": "Memora Orbis Product Page",
+      "category": "SaaS Marketing / Docs",
+      "url": "https://memora.company/orbis"
+    }
+  ],
+  "browsers": [
+    {
+      "id": "orbis-fast",
+      "name": "Orbis HTML only (`waitUntil: 'commit'`)",
+      "version": "0.5.2",
+      "available": true,
+      "results": {
+        "example": {
+          "ok": true,
+          "status": 200,
+          "title": "Example Domain",
+          "loadMs": 44,
+          "settledMs": null,
+          "scriptErrors": [],
+          "htmlKB": 0.6,
+          "textChars": 156,
+          "actionsCount": 0,
+          "rawTokens": 149,
+          "fullTokens": 40,
+          "compactTokens": 40,
+          "challenge": null,
+          "error": null,
+          "runs": [
+            143,
+            36,
+            44
+          ]
+        },
+        "mdn": {
+          "ok": true,
+          "status": 200,
+          "title": "Overview of HTTP - HTTP | MDN",
+          "loadMs": 92,
+          "settledMs": null,
+          "scriptErrors": [],
+          "htmlKB": 201.1,
+          "textChars": 54462,
+          "actionsCount": 587,
+          "rawTokens": 51462,
+          "fullTokens": 45411,
+          "compactTokens": 16415,
+          "challenge": null,
+          "error": null,
+          "runs": [
+            152,
+            92,
+            86
+          ]
+        },
+        "wikipedia": {
+          "ok": true,
+          "status": 200,
+          "title": "Model Context Protocol - Wikipedia",
+          "loadMs": 458,
+          "settledMs": null,
+          "scriptErrors": [],
+          "htmlKB": 284.1,
+          "textChars": 70898,
+          "actionsCount": 818,
+          "rawTokens": 72574,
+          "fullTokens": 53351,
+          "compactTokens": 21623,
+          "challenge": null,
+          "error": null,
+          "runs": [
+            625,
+            458,
+            458
+          ]
+        },
+        "hn": {
+          "ok": true,
+          "status": 200,
+          "title": "Hacker News",
+          "loadMs": 788,
+          "settledMs": null,
+          "scriptErrors": [],
+          "htmlKB": 31.2,
+          "textChars": 17217,
+          "actionsCount": 197,
+          "rawTokens": 7979,
+          "fullTokens": 13367,
+          "compactTokens": 5241,
+          "challenge": null,
+          "error": null,
+          "runs": [
+            821,
+            788,
+            757
+          ]
+        },
+        "github": {
+          "ok": true,
+          "status": 200,
+          "title": "GitHub - microsoft/playwright: Playwright is a framework for Web Testing and Automation. I",
+          "loadMs": 230,
+          "settledMs": null,
+          "scriptErrors": [],
+          "htmlKB": 386.3,
+          "textChars": 21042,
+          "actionsCount": 271,
+          "rawTokens": 98848,
+          "fullTokens": 23939,
+          "compactTokens": 6558,
+          "challenge": null,
+          "error": null,
+          "runs": [
+            777,
+            230,
+            226
+          ]
+        },
+        "orbis-site": {
+          "ok": true,
+          "status": 200,
+          "title": "Orbis: Fast Headless Browser for AI Agents (No Chrome)",
+          "loadMs": 172,
+          "settledMs": null,
+          "scriptErrors": [],
+          "htmlKB": 160.4,
+          "textChars": 22145,
+          "actionsCount": 83,
+          "rawTokens": 41015,
+          "fullTokens": 8969,
+          "compactTokens": 5931,
+          "challenge": null,
+          "error": null,
+          "runs": [
+            961,
+            172,
+            141
+          ]
+        }
+      }
+    },
+    {
+      "id": "orbis",
+      "name": "Orbis Full (JS + ES modules)",
+      "version": "0.5.2",
+      "available": true,
+      "results": {
+        "example": {
+          "ok": true,
+          "status": 200,
+          "title": "Example Domain",
+          "loadMs": 80,
+          "settledMs": 80,
+          "scriptErrors": [],
+          "htmlKB": 2.3,
+          "textChars": 917,
+          "actionsCount": 1,
+          "rawTokens": 499,
+          "fullTokens": 256,
+          "compactTokens": 234,
+          "challenge": null,
+          "error": null,
+          "runs": [
+            80,
+            88,
+            66
+          ]
+        },
+        "mdn": {
+          "ok": true,
+          "status": 200,
+          "title": "Overview of HTTP - HTTP | MDN",
+          "loadMs": 232,
+          "settledMs": 2242,
+          "scriptErrors": [],
+          "htmlKB": 201.3,
+          "textChars": 54100,
+          "actionsCount": 587,
+          "rawTokens": 51496,
+          "fullTokens": 43082,
+          "compactTokens": 16324,
+          "challenge": null,
+          "error": null,
+          "runs": [
+            249,
+            232,
+            193
+          ]
+        },
+        "wikipedia": {
+          "ok": true,
+          "status": 200,
+          "title": "Model Context Protocol - Wikipedia",
+          "loadMs": 616,
+          "settledMs": 620,
+          "scriptErrors": [],
+          "htmlKB": 286,
+          "textChars": 70898,
+          "actionsCount": 818,
+          "rawTokens": 73056,
+          "fullTokens": 53351,
+          "compactTokens": 21623,
+          "challenge": null,
+          "error": null,
+          "runs": [
+            616,
+            583,
+            624
+          ]
+        },
+        "hn": {
+          "ok": true,
+          "status": 200,
+          "title": "Hacker News",
+          "loadMs": 1125,
+          "settledMs": 1125,
+          "scriptErrors": [],
+          "htmlKB": 31.2,
+          "textChars": 17217,
+          "actionsCount": 197,
+          "rawTokens": 7979,
+          "fullTokens": 13367,
+          "compactTokens": 5241,
+          "challenge": null,
+          "error": null,
+          "runs": [
+            1364,
+            1125,
+            1016
+          ]
+        },
+        "github": {
+          "ok": true,
+          "status": 200,
+          "title": "GitHub - microsoft/playwright: Playwright is a framework for Web Testing and Automation. I",
+          "loadMs": 831,
+          "settledMs": 2566,
+          "scriptErrors": [],
+          "htmlKB": 437.7,
+          "textChars": 29473,
+          "actionsCount": 378,
+          "rawTokens": 112021,
+          "fullTokens": 30860,
+          "compactTokens": 9175,
+          "challenge": null,
+          "error": null,
+          "runs": [
+            831,
+            647,
+            1674
+          ]
+        },
+        "orbis-site": {
+          "ok": true,
+          "status": 200,
+          "title": "Orbis: Fast Headless Browser for AI Agents (No Chrome)",
+          "loadMs": 307,
+          "settledMs": 1852,
+          "scriptErrors": [],
+          "htmlKB": 162,
+          "textChars": 22145,
+          "actionsCount": 83,
+          "rawTokens": 41430,
+          "fullTokens": 8969,
+          "compactTokens": 5931,
+          "challenge": null,
+          "error": null,
+          "runs": [
+            326,
+            307,
+            258
+          ]
+        }
+      }
+    },
+    {
+      "id": "chrome",
+      "name": "Google Chrome",
+      "version": "159.0.8154.112",
+      "available": true,
+      "results": {
+        "example": {
+          "ok": true,
+          "status": 200,
+          "title": "Example Domain",
+          "dclMs": 96,
+          "loadMs": 97,
+          "scriptErrors": [],
+          "htmlKB": 2.3,
+          "textChars": 917,
+          "rawTokens": 498,
+          "error": null,
+          "runs": [
+            97,
+            97,
+            82
+          ]
+        },
+        "mdn": {
+          "ok": true,
+          "status": 200,
+          "title": "Overview of HTTP - HTTP | MDN",
+          "dclMs": 188,
+          "loadMs": 250,
+          "scriptErrors": [],
+          "htmlKB": 142.5,
+          "textChars": 15204,
+          "rawTokens": 36470,
+          "error": null,
+          "runs": [
+            250,
+            274,
+            224
+          ]
+        },
+        "wikipedia": {
+          "ok": true,
+          "status": 200,
+          "title": "Model Context Protocol - Wikipedia",
+          "dclMs": 563,
+          "loadMs": 794,
+          "scriptErrors": [],
+          "htmlKB": 367.5,
+          "textChars": 14145,
+          "rawTokens": 93919,
+          "error": null,
+          "runs": [
+            1374,
+            786,
+            794
+          ]
+        },
+        "hn": {
+          "ok": true,
+          "status": 200,
+          "title": "Hacker News",
+          "dclMs": 1143,
+          "loadMs": 1373,
+          "scriptErrors": [],
+          "htmlKB": 31.3,
+          "textChars": 3987,
+          "rawTokens": 8004,
+          "error": null,
+          "runs": [
+            1298,
+            1379,
+            1373
+          ]
+        },
+        "github": {
+          "ok": true,
+          "status": 200,
+          "title": "GitHub - microsoft/playwright: Playwright is a framework for Web Testing and Automation. I",
+          "dclMs": 621,
+          "loadMs": 640,
+          "scriptErrors": [],
+          "htmlKB": 416.2,
+          "textChars": 9347,
+          "rawTokens": 106523,
+          "error": null,
+          "runs": [
+            640,
+            767,
+            608
+          ]
+        },
+        "orbis-site": {
+          "ok": true,
+          "status": 200,
+          "title": "Orbis: Fast Headless Browser for AI Agents (No Chrome)",
+          "dclMs": 412,
+          "loadMs": 412,
+          "scriptErrors": [],
+          "htmlKB": 162.5,
+          "textChars": 19840,
+          "rawTokens": 41576,
+          "error": null,
+          "runs": [
+            412,
+            412,
+            469
+          ]
+        }
+      }
+    },
+    {
+      "id": "edge",
+      "name": "Microsoft Edge",
+      "version": "159.0.4402.55",
+      "available": true,
+      "results": {
+        "example": {
+          "ok": true,
+          "status": 200,
+          "title": "Example Domain",
+          "dclMs": 88,
+          "loadMs": 89,
+          "scriptErrors": [],
+          "htmlKB": 2.3,
+          "textChars": 917,
+          "rawTokens": 498,
+          "error": null,
+          "runs": [
+            89,
+            90,
+            65
+          ]
+        },
+        "mdn": {
+          "ok": true,
+          "status": 200,
+          "title": "Overview of HTTP - HTTP | MDN",
+          "dclMs": 189,
+          "loadMs": 252,
+          "scriptErrors": [],
+          "htmlKB": 142.5,
+          "textChars": 15204,
+          "rawTokens": 36471,
+          "error": null,
+          "runs": [
+            263,
+            252,
+            244
+          ]
+        },
+        "wikipedia": {
+          "ok": true,
+          "status": 200,
+          "title": "Model Context Protocol - Wikipedia",
+          "dclMs": 637,
+          "loadMs": 892,
+          "scriptErrors": [],
+          "htmlKB": 363.9,
+          "textChars": 14145,
+          "rawTokens": 92985,
+          "error": null,
+          "runs": [
+            892,
+            812,
+            947
+          ]
+        },
+        "hn": {
+          "ok": true,
+          "status": 200,
+          "title": "Hacker News",
+          "dclMs": 1047,
+          "loadMs": 1272,
+          "scriptErrors": [],
+          "htmlKB": 31.3,
+          "textChars": 3987,
+          "rawTokens": 8004,
+          "error": null,
+          "runs": [
+            1272,
+            1249,
+            1272
+          ]
+        },
+        "github": {
+          "ok": true,
+          "status": 200,
+          "title": "GitHub - microsoft/playwright: Playwright is a framework for Web Testing and Automation. I",
+          "dclMs": 712,
+          "loadMs": 718,
+          "scriptErrors": [],
+          "htmlKB": 416.2,
+          "textChars": 9347,
+          "rawTokens": 106523,
+          "error": null,
+          "runs": [
+            718,
+            1009,
+            593
+          ]
+        },
+        "orbis-site": {
+          "ok": true,
+          "status": 200,
+          "title": "Orbis: Fast Headless Browser for AI Agents (No Chrome)",
+          "dclMs": 403,
+          "loadMs": 404,
+          "scriptErrors": [],
+          "htmlKB": 163,
+          "textChars": 19840,
+          "rawTokens": 41702,
+          "error": null,
+          "runs": [
+            432,
+            404,
+            300
+          ]
+        }
+      }
+    },
+    {
+      "id": "firefox",
+      "name": "Mozilla Firefox",
+      "version": null,
+      "available": false,
+      "results": {}
+    }
+  ]
+}

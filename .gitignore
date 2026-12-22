@@ -33,6 +33,8 @@ sessions/
 *.log
 coverage/
 .nyc_output/
+reports/logs/
+reports/history/
 
 # Python
 __pycache__/

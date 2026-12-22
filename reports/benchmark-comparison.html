@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Orbis Authentic Multi-Browser Benchmark Report</title>
+  <style>
+    :root { --bg:#0b1220; --card:#121b2e; --border:#24324d; --text:#e2e8f0; --muted:#94a3b8; --good:#10b981; --bad:#ef4444; --warn:#f59e0b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); padding:28px; line-height:1.5; }
+    .wrap { max-width:1120px; margin:0 auto; }
+    h1 { margin:0 0 6px; font-size:26px; }
+    h2 { font-size:18px; margin:24px 0 10px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+    .meta { color:var(--muted); font-size:13px; margin-bottom:18px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:16px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:16px; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th,td { text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.05em; }
+    .good { color:var(--good); font-weight:600; } .bad { color:var(--bad); font-weight:600; } .warn { color:var(--warn); font-weight:600; }
+    .note { background:#0f172a; border-left:3px solid var(--warn); padding:10px 14px; font-size:13px; color:#cbd5e1; border-radius:6px; }
+    code { background:#0f172a; padding:2px 6px; border-radius:4px; font-size:12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Orbis by Memora — Authentic Multi-Browser Benchmark</h1>
+    <div class="meta">
+      Generated 2026-12-22T19:00:33.806Z · Orbis <code>v0.5.2</code> (<code>b731c40</code>) · Microsoft Windows 11 Pro (10.0.26300 Build 26300) · 11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz · 15.75 GB RAM · Node <code>v22.23.2</code>
+    </div>
+    <div class="note"><b>Zero Fake Data:</b> Every number below was measured live on this system. Uninstalled browsers are explicitly marked <i>Not installed</i>. PID-diff process-tree isolation excluded unrelated user browser tabs.</div>
+
+    <h2>1. Browsers &amp; Exact Versions</h2>
+    <div class="card"><table><thead><tr><th>Browser</th><th>Status</th><th>Version</th></tr></thead><tbody><tr><td><b>Orbis by Memora</b></td><td><span class="good">MEASURED</span></td><td><code>0.5.2</code></td></tr><tr><td><b>Google Chrome</b></td><td><span class="good">MEASURED</span></td><td><code>159.0.8154.112</code></td></tr><tr><td><b>Microsoft Edge</b></td><td><span class="good">MEASURED</span></td><td><code>159.0.4402.55</code></td></tr><tr><td><b>Mozilla Firefox</b></td><td><span class="warn">Not installed</span></td><td><code>—</code></td></tr></tbody></table></div>
+
+    <h2>2. Measured Performance Charts</h2>
+    <div class="grid">
+      <div class="card"><h3 style="margin-top:0">100-Page Sequential Crawl (median of 3)</h3><svg viewBox="0 0 600 114" width="100%" style="max-width:640px;display:block"><text x="0" y="22" fill="#cbd5e1" font-size="12">Orbis by Memora</text>
+      <rect x="165" y="8" width="37" height="18" rx="4" fill="#10b981" />
+      <text x="210" y="22" fill="#f8fafc" font-size="12" font-weight="600">353.2 ms (lower is faster)</text><text x="0" y="56" fill="#cbd5e1" font-size="12">Google Chrome</text>
+      <rect x="165" y="42" width="259" height="18" rx="4" fill="#3b82f6" />
+      <text x="432" y="56" fill="#f8fafc" font-size="12" font-weight="600">2472.2 ms (lower is faster)</text><text x="0" y="90" fill="#cbd5e1" font-size="12">Microsoft Edge</text>
+      <rect x="165" y="76" width="320" height="18" rx="4" fill="#0ea5e9" />
+      <text x="493" y="90" fill="#f8fafc" font-size="12" font-weight="600">3051.2 ms (lower is faster)</text></svg></div>
+      <div class="card"><h3 style="margin-top:0">Multi-Step Wizard Workflow (median of 5)</h3><svg viewBox="0 0 600 114" width="100%" style="max-width:640px;display:block"><text x="0" y="22" fill="#cbd5e1" font-size="12">Orbis by Memora</text>
+      <rect x="165" y="8" width="9" height="18" rx="4" fill="#10b981" />
+      <text x="182" y="22" fill="#f8fafc" font-size="12" font-weight="600">4.1 ms (lower is faster)</text><text x="0" y="56" fill="#cbd5e1" font-size="12">Google Chrome</text>
+      <rect x="165" y="42" width="320" height="18" rx="4" fill="#3b82f6" />
+      <text x="493" y="56" fill="#f8fafc" font-size="12" font-weight="600">147.4 ms (lower is faster)</text><text x="0" y="90" fill="#cbd5e1" font-size="12">Microsoft Edge</text>
+      <rect x="165" y="76" width="320" height="18" rx="4" fill="#0ea5e9" />
+      <text x="493" y="90" fill="#f8fafc" font-size="12" font-weight="600">147.4 ms (lower is faster)</text></svg></div>
+      <div class="card"><h3 style="margin-top:0">Memory Footprint — 10 Tabs Open</h3><svg viewBox="0 0 600 114" width="100%" style="max-width:640px;display:block"><text x="0" y="22" fill="#cbd5e1" font-size="12">Orbis by Memora</text>
+      <rect x="165" y="8" width="43" height="18" rx="4" fill="#10b981" />
+      <text x="216" y="22" fill="#f8fafc" font-size="12" font-weight="600">144 MB @ 10 tabs (lower is better)</text><text x="0" y="56" fill="#cbd5e1" font-size="12">Google Chrome</text>
+      <rect x="165" y="42" width="320" height="18" rx="4" fill="#3b82f6" />
+      <text x="493" y="56" fill="#f8fafc" font-size="12" font-weight="600">1068.9 MB @ 10 tabs (lower is better)</text><text x="0" y="90" fill="#cbd5e1" font-size="12">Microsoft Edge</text>
+      <rect x="165" y="76" width="308" height="18" rx="4" fill="#0ea5e9" />
+      <text x="481" y="90" fill="#f8fafc" font-size="12" font-weight="600">1029.6 MB @ 10 tabs (lower is better)</text></svg></div>
+      <div class="card"><h3 style="margin-top:0">Memory Footprint — 20 Tabs Open</h3><svg viewBox="0 0 600 114" width="100%" style="max-width:640px;display:block"><text x="0" y="22" fill="#cbd5e1" font-size="12">Orbis by Memora</text>
+      <rect x="165" y="8" width="28" height="18" rx="4" fill="#10b981" />
+      <text x="201" y="22" fill="#f8fafc" font-size="12" font-weight="600">146.9 MB @ 20 tabs (lower is better)</text><text x="0" y="56" fill="#cbd5e1" font-size="12">Google Chrome</text>
+      <rect x="165" y="42" width="320" height="18" rx="4" fill="#3b82f6" />
+      <text x="493" y="56" fill="#f8fafc" font-size="12" font-weight="600">1702.8 MB @ 20 tabs (lower is better)</text><text x="0" y="90" fill="#cbd5e1" font-size="12">Microsoft Edge</text>
+      <rect x="165" y="76" width="308" height="18" rx="4" fill="#0ea5e9" />
+      <text x="481" y="90" fill="#f8fafc" font-size="12" font-weight="600">1638.4 MB @ 20 tabs (lower is better)</text></svg></div>
+    </div>
+
+    <h2>3. Honest Token Audit (incl. Link-Dense Stress Test)</h2>
+    <div class="card"><table><thead><tr><th>Fixture</th><th>HTML</th><th>Actions</th><th>Distill</th><th>Raw Tokens</th><th>Full Map (Δ)</th><th>Compact Map (Δ)</th></tr></thead><tbody><tr><td><code>login</code></td><td>1.7 KB</td><td>9</td><td>4.74 ms</td><td>440</td><td>295 <span class="good">(-33%)</span></td><td>109 <span class="good">(-75.2%)</span></td></tr><tr><td><code>dashboard</code></td><td>15.7 KB</td><td>136</td><td>20.16 ms</td><td>4018</td><td>6147 <span class="bad">(+53%)</span></td><td>2984 <span class="good">(-25.7%)</span></td></tr><tr><td><code>spa</code></td><td>2.9 KB</td><td>2</td><td>0.55 ms</td><td>732</td><td>46 <span class="good">(-93.7%)</span></td><td>27 <span class="good">(-96.3%)</span></td></tr><tr><td><code>linkDense</code></td><td>25.3 KB</td><td>204</td><td>13.19 ms</td><td>6484</td><td>10784 <span class="bad">(+66.3%)</span></td><td>3607 <span class="good">(-44.4%)</span></td></tr><tr><td><code>wizard</code></td><td>2.0 KB</td><td>3</td><td>0.84 ms</td><td>511</td><td>65 <span class="good">(-87.3%)</span></td><td>42 <span class="good">(-91.8%)</span></td></tr></tbody></table></div>
+
+    <h2>4. Full Report &amp; Reproduction</h2>
+    <div class="card">
+      See <code>orbis/reports/benchmark-comparison.md</code> for the full browser decision matrix (Chrome, Edge, Firefox, Orbis), hardware tier scaling expectations, limitations, and live 42-suite test summary.<br/><br/>
+      Reproduce anytime: <code>node scripts/benchmark-compare.mjs</code>
+    </div>
+  </div>
+</body>
+</html>

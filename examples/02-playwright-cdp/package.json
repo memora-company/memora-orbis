@@ -10,7 +10,7 @@
     "start": "tsx index.ts"
   },
   "dependencies": {
-    "@memoracompany/memora-orbis": "^0.1.2",
+    "@memoracompany/memora-orbis": "^0.5.2",
     "playwright": "^1.48.0"
   },
   "devDependencies": {

@@ -1,6 +1,6 @@
 # Upgrading Orbis
 
-Applies to: Orbis 0.5.0 and earlier (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
+Applies to: Orbis 0.5.2 and earlier (`@memoracompany/memora-orbis` on npm, `memora-orbis` on PyPI)
 
 This page explains how to move to a newer Orbis version and what changes between versions. The full list of changes is in the [changelog](../CHANGELOG.md).
 
@@ -8,6 +8,7 @@ This page explains how to move to a newer Orbis version and what changes between
 
 - [Which version do I have?](#which-version-do-i-have)
 - [How to upgrade](#how-to-upgrade)
+- [Upgrading from 0.5.0 or 0.5.1 to 0.5.2](#upgrading-from-050-or-051-to-052)
 - [Upgrading from 0.4.0 to 0.5.0](#upgrading-from-040-to-050)
 - [0.2.x or 0.3.x → 0.4.0](#02x-or-03x--040)
 - [0.1.2 → 0.2.0](#012--020)
@@ -22,17 +23,17 @@ This page explains how to move to a newer Orbis version and what changes between
 
 | Where | Command | Shows |
 | :--- | :--- | :--- |
-| CLI | `npx @memoracompany/memora-orbis --version` | `0.5.0` |
+| CLI | `npx @memoracompany/memora-orbis --version` | `0.5.2` |
 | npm project | `npm ls @memoracompany/memora-orbis` | the installed version |
-| Running server | `curl http://localhost:9222/json/version` | `"product": "Orbis/0.5.0"` |
-| Python | `pip show memora-orbis` or `python -c "import orbis; print(orbis.__version__)"` | `0.5.0` |
+| Running server | `curl http://localhost:9222/json/version` | `"product": "Orbis/0.5.2"` |
+| Python | `pip show memora-orbis` or `python -c "import orbis; print(orbis.__version__)"` | `0.5.2` |
 
 ## How to upgrade
 
 **MCP clients** (Claude Desktop, Claude Code, Cursor, Windsurf, …): put the version in the package name, then restart your AI tool.
 
 ```json
-"args": ["-y", "@memoracompany/memora-orbis@0.5.0", "--mcp"]
+"args": ["-y", "@memoracompany/memora-orbis@0.5.2", "--mcp"]
 ```
 
 Without a version, `npx` can keep running an older copy it saved earlier. Writing the version (or `@latest`) makes sure you get the one you expect. A fixed version is the safer choice: you decide when to move to the next one.
@@ -40,24 +41,42 @@ Without a version, `npx` can keep running an older copy it saved earlier. Writin
 **npm project:**
 
 ```bash
-npm install @memoracompany/memora-orbis@0.5.0
+npm install @memoracompany/memora-orbis@0.5.2
 ```
 
 **Global install:**
 
 ```bash
-npm install -g @memoracompany/memora-orbis@0.5.0
+npm install -g @memoracompany/memora-orbis@0.5.2
 ```
 
 **Python:**
 
 ```bash
-pip install --upgrade memora-orbis==0.5.0
+pip install --upgrade memora-orbis==0.5.2
 ```
 
 **Python and the server go together.** The Python package talks to a running Orbis server. Upgrade both to the same version. An older Python package still works with a newer server, but it won't recognise the firewall's error (it raises a plain `HTTPError` instead of `FirewallBlockedError`).
 
-After upgrading, run `npx @memoracompany/memora-orbis@0.5.0 --eval https://example.com` once. If you see the page title and the action map, you're done.
+After upgrading, run `npx @memoracompany/memora-orbis@0.5.2 --eval https://example.com` once. If you see the page title and the action map, you're done.
+
+---
+
+## Upgrading from 0.5.0 or 0.5.1 to 0.5.2
+
+0.5.2 makes real pages load faster and behave more like they do in a browser. Tools, commands, flags and the Python API are the same as in 0.5.0, so for most setups changing the version is enough. 0.5.1 only updated the documentation.
+
+These changes are in the native engine. Pages opened in Chrome are not affected.
+
+| Change | Who notices | What to do |
+| :--- | :--- | :--- |
+| **Each page has its own prototypes and Web API classes.** A script that patches `Element.prototype` or `classList` no longer changes other pages or your application | Library code that patched a prototype in Node.js and expected pages to see it | Run the patch inside the page, with `page.evaluate()` or an init script. |
+| **`el.constructor` is the element's own class** (`HTMLDivElement`) | Code that compared `constructor` | Use `instanceof` or `el.localName`. |
+| **`<script nomodule>` is skipped**, as in current browsers | Pages that only worked because their legacy bundle ran | Nothing. If a page needs its legacy bundle, open it with `--engine chrome`. |
+| **HTTPS requests use HTTP/2** when the site offers it | Tests that expect one HTTP/1.1 connection per request | Nothing. Sites without HTTP/2 still get HTTP/1.1. |
+| **`CDPServer.stop()` disconnects connected clients** | Code that relied on `stop()` waiting for clients to leave | Close your clients first if they still have work to finish. |
+
+New in the TypeScript SDK: `page.goto(url, { waitUntil: 'commit' })` returns the server's HTML without running scripts, and `'domcontentloaded'` does not wait for `async` scripts. The default is still `'load'`. See [`page.goto`](./typescript-sdk.md#gotourl-timeoutoropts).
 
 ---
 
@@ -111,16 +130,16 @@ The other new tools (`memora_tabs`, `memora_wait`, `memora_pdf`, `memora_network
 1. Put the version in your MCP config. Without it, `npx` may keep using a copy it cached earlier.
 
    ```json
-   "args": ["-y", "@memoracompany/memora-orbis@0.5.0", "--mcp"]
+   "args": ["-y", "@memoracompany/memora-orbis@0.5.2", "--mcp"]
    ```
 
-   For a global install: `npm install -g @memoracompany/memora-orbis@0.5.0`.
-2. Restart the client (Claude Desktop, Cursor, Windsurf and so on). In Claude Code: `claude mcp remove orbis`, then `claude mcp add orbis -- npx -y @memoracompany/memora-orbis@0.5.0 --mcp`.
+   For a global install: `npm install -g @memoracompany/memora-orbis@0.5.2`.
+2. Restart the client (Claude Desktop, Cursor, Windsurf and so on). In Claude Code: `claude mcp remove orbis`, then `claude mcp add orbis -- npx -y @memoracompany/memora-orbis@0.5.2 --mcp`.
 3. The client should list 47 tools, including `memora_tabs`, `memora_wait` and `memora_declutter`. To check without a client, see [Testing the server by hand](./mcp.md#testing-the-server-by-hand).
 
 ### Python
 
-Run `pip install --upgrade memora-orbis==0.5.0`. The Python API has not changed, so existing code keeps working. The new tools are not Python methods. You can call them through the A2A server:
+Run `pip install --upgrade memora-orbis==0.5.2`. The Python API has not changed, so existing code keeps working. The new tools are not Python methods. You can call them through the A2A server:
 
 ```python
 import json, urllib.request
@@ -143,8 +162,8 @@ Or call the session daemon with `subprocess.run(["orbis", "do", "tabs", '{"actio
 
 ### Checklist
 
-- [ ] `0.5.0` pinned in MCP configs, `package.json`, Dockerfiles and `requirements.txt`.
-- [ ] `npx @memoracompany/memora-orbis@0.5.0 --version` prints `0.5.0`.
+- [ ] `0.5.2` pinned in MCP configs, `package.json`, Dockerfiles and `requirements.txt`.
+- [ ] `npx @memoracompany/memora-orbis@0.5.2 --version` prints `0.5.2`.
 - [ ] Agents that open `file:` URLs have `--allow-file-urls`, or the files are served over HTTP.
 - [ ] If you use the firewall, `dataFlow.crossSite` is set the way you want (default `confirm`).
 - [ ] Prompts that relied on short `memora_browse` replies now pass `maxActions` or use `"mode": "delta"`.
@@ -231,7 +250,7 @@ Versions up to 0.1.1 were published on npm as `@memoracompany/orbis`. From 0.1.2
 
 ```bash
 npm uninstall @memoracompany/orbis
-npm install @memoracompany/memora-orbis@0.5.0
+npm install @memoracompany/memora-orbis@0.5.2
 ```
 
 Then change your imports:
@@ -241,7 +260,7 @@ Then change your imports:
 + import { OrbisAgent } from '@memoracompany/memora-orbis';
 ```
 
-…and the MCP configuration: `"@memoracompany/orbis"` → `"@memoracompany/memora-orbis@0.5.0"`. The Python package was always `memora-orbis`.
+…and the MCP configuration: `"@memoracompany/orbis"` → `"@memoracompany/memora-orbis@0.5.2"`. The Python package was always `memora-orbis`.
 
 ## Renamed and deprecated names
 
@@ -262,4 +281,4 @@ Orbis follows [Semantic Versioning](https://semver.org) for versions below 1.0:
 - **Minor** (0.1.x → 0.2.0): new features, and default behaviour may change. Each minor version gets a section on this page.
 - Anything removed is first marked deprecated, with a warning, in an earlier version.
 
-Fix the version you use (`@0.2.0`, `memora-orbis==0.5.0`), read this page before moving to the next minor version, and watch the [changelog](../CHANGELOG.md).
+Fix the version you use (`@0.2.0`, `memora-orbis==0.5.2`), read this page before moving to the next minor version, and watch the [changelog](../CHANGELOG.md).

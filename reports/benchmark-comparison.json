@@ -1,0 +1,3975 @@
+{
+  "generatedAt": "2026-12-22T19:00:33.806Z",
+  "config": {
+    "crawlPages": 100,
+    "warmRuns": 3,
+    "tabLevels": [
+      1,
+      5,
+      10,
+      20
+    ]
+  },
+  "system": {
+    "platform": "win32",
+    "arch": "x64",
+    "release": "10.0.26300",
+    "hostname": "DESKTOP-C6FRHPB",
+    "totalMemGB": 15.75,
+    "freeMemGB": 4.91,
+    "node": "v22.23.2",
+    "cpuModel": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+    "logicalCpus": 8,
+    "physicalCores": 4,
+    "osCaption": "Microsoft Windows 11 Pro (10.0.26300 Build 26300)"
+  },
+  "versions": {
+    "orbisPackage": "0.5.2",
+    "orbisGitCommit": "b731c40",
+    "orbisGitBranch": "main",
+    "playwrightCore": "1.64.1",
+    "undici": "7.30.1",
+    "parse5": "7.3.0"
+  },
+  "browsers": [
+    {
+      "id": "orbis",
+      "name": "Orbis by Memora",
+      "version": "0.5.2",
+      "available": true,
+      "coldStartupMs": 48.4,
+      "crawl": {
+        "pages": 100,
+        "runsMs": [
+          443.6,
+          342.9,
+          353.2
+        ],
+        "medianMs": 353.2,
+        "perPageMs": 3.53,
+        "pagesPerSec": 283.1
+      },
+      "wizard": {
+        "runsMs": [
+          9.8,
+          4.4,
+          4.1,
+          3.8,
+          4
+        ],
+        "medianMs": 4.1,
+        "verified": true
+      },
+      "spa": {
+        "runsMs": [
+          4.9,
+          4.7,
+          4.3,
+          4,
+          3.8
+        ],
+        "medianMs": 4.3,
+        "verified": true
+      },
+      "memoryScaling": {
+        "1": {
+          "mb": 137,
+          "heapMb": 53.9,
+          "processes": 1
+        },
+        "5": {
+          "mb": 156,
+          "heapMb": 62.3,
+          "processes": 1
+        },
+        "10": {
+          "mb": 144,
+          "heapMb": 60.9,
+          "processes": 1
+        },
+        "20": {
+          "mb": 146.9,
+          "heapMb": 69.8,
+          "processes": 1
+        }
+      },
+      "tokenAudit": [
+        {
+          "fixture": "login",
+          "htmlBytes": 1777,
+          "actionsCount": 9,
+          "distillMs": 4.74,
+          "rawTokens": 440,
+          "fullTokens": 295,
+          "compactTokens": 109,
+          "fullDeltaPct": -33,
+          "compactDeltaPct": -75.2
+        },
+        {
+          "fixture": "dashboard",
+          "htmlBytes": 16072,
+          "actionsCount": 136,
+          "distillMs": 20.16,
+          "rawTokens": 4018,
+          "fullTokens": 6147,
+          "compactTokens": 2984,
+          "fullDeltaPct": 53,
+          "compactDeltaPct": -25.7
+        },
+        {
+          "fixture": "spa",
+          "htmlBytes": 2926,
+          "actionsCount": 2,
+          "distillMs": 0.55,
+          "rawTokens": 732,
+          "fullTokens": 46,
+          "compactTokens": 27,
+          "fullDeltaPct": -93.7,
+          "compactDeltaPct": -96.3
+        },
+        {
+          "fixture": "linkDense",
+          "htmlBytes": 25933,
+          "actionsCount": 204,
+          "distillMs": 13.19,
+          "rawTokens": 6484,
+          "fullTokens": 10784,
+          "compactTokens": 3607,
+          "fullDeltaPct": 66.3,
+          "compactDeltaPct": -44.4
+        },
+        {
+          "fixture": "wizard",
+          "htmlBytes": 2042,
+          "actionsCount": 3,
+          "distillMs": 0.84,
+          "rawTokens": 511,
+          "fullTokens": 65,
+          "compactTokens": 42,
+          "fullDeltaPct": -87.3,
+          "compactDeltaPct": -91.8
+        }
+      ]
+    },
+    {
+      "id": "chrome",
+      "name": "Google Chrome",
+      "version": "159.0.8154.112",
+      "available": true,
+      "executablePath": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      "coldStartupMs": 529.1,
+      "crawl": {
+        "pages": 100,
+        "runsMs": [
+          2724.3,
+          2387.6,
+          2472.2
+        ],
+        "medianMs": 2472.2,
+        "perPageMs": 24.72,
+        "pagesPerSec": 40.4
+      },
+      "wizard": {
+        "runsMs": [
+          164.5,
+          147.4,
+          148.3,
+          145.5,
+          134.2
+        ],
+        "medianMs": 147.4,
+        "verified": true
+      },
+      "spa": {
+        "runsMs": [
+          83.8,
+          99,
+          83.9,
+          82.6,
+          84.2
+        ],
+        "medianMs": 83.9,
+        "verified": true
+      },
+      "memoryScaling": {
+        "1": {
+          "mb": 472.4,
+          "processes": 8
+        },
+        "5": {
+          "mb": 743.1,
+          "processes": 12
+        },
+        "10": {
+          "mb": 1068.9,
+          "processes": 17
+        },
+        "20": {
+          "mb": 1702.8,
+          "processes": 27
+        }
+      }
+    },
+    {
+      "id": "edge",
+      "name": "Microsoft Edge",
+      "version": "159.0.4402.55",
+      "available": true,
+      "executablePath": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+      "coldStartupMs": 752,
+      "crawl": {
+        "pages": 100,
+        "runsMs": [
+          3390.9,
+          3032.4,
+          3051.2
+        ],
+        "medianMs": 3051.2,
+        "perPageMs": 30.51,
+        "pagesPerSec": 32.8
+      },
+      "wizard": {
+        "runsMs": [
+          155,
+          149.2,
+          147.4,
+          138.6,
+          137.7
+        ],
+        "medianMs": 147.4,
+        "verified": true
+      },
+      "spa": {
+        "runsMs": [
+          84.9,
+          86.8,
+          71.2,
+          74.2,
+          87.3
+        ],
+        "medianMs": 84.9,
+        "verified": true
+      },
+      "memoryScaling": {
+        "1": {
+          "mb": 429.7,
+          "processes": 8
+        },
+        "5": {
+          "mb": 689.6,
+          "processes": 12
+        },
+        "10": {
+          "mb": 1029.6,
+          "processes": 17
+        },
+        "20": {
+          "mb": 1638.4,
+          "processes": 27
+        }
+      }
+    },
+    {
+      "id": "firefox",
+      "name": "Mozilla Firefox",
+      "available": false,
+      "version": null,
+      "executablePath": null
+    }
+  ],
+  "suiteSummary": {
+    "generatedAt": "2026-12-22T18:59:34.662Z",
+    "version": "0.5.2",
+    "git": {
+      "commit": "b731c40",
+      "branch": "main",
+      "dirty": true
+    },
+    "system": {
+      "node": "v22.23.2",
+      "platform": "win32",
+      "arch": "x64",
+      "cpus": 8,
+      "totalMemGB": 15.7
+    },
+    "summary": {
+      "total": 44,
+      "passed": 44,
+      "failed": 0,
+      "timeout": 0,
+      "skipped": 0,
+      "passRate": 100,
+      "cases": 745,
+      "casesPassed": 745,
+      "durationMs": 449637
+    },
+    "byCategory": {
+      "perf": {
+        "passed": 3,
+        "failed": 0,
+        "timeout": 0,
+        "skipped": 0,
+        "durationMs": 4377
+      },
+      "core": {
+        "passed": 9,
+        "failed": 0,
+        "timeout": 0,
+        "skipped": 0,
+        "durationMs": 36624
+      },
+      "security": {
+        "passed": 6,
+        "failed": 0,
+        "timeout": 0,
+        "skipped": 0,
+        "durationMs": 55759
+      },
+      "protocols": {
+        "passed": 6,
+        "failed": 0,
+        "timeout": 0,
+        "skipped": 0,
+        "durationMs": 73403
+      },
+      "qa": {
+        "passed": 5,
+        "failed": 0,
+        "timeout": 0,
+        "skipped": 0,
+        "durationMs": 18125
+      },
+      "phases": {
+        "passed": 15,
+        "failed": 0,
+        "timeout": 0,
+        "skipped": 0,
+        "durationMs": 261308
+      }
+    },
+    "results": [
+      {
+        "id": "benchmark",
+        "category": "perf",
+        "file": "tests/benchmark.ts",
+        "description": "Core distillation, latency, token compression & RSS benchmark",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 1697,
+        "metrics": [
+          {
+            "label": "RSS Memory",
+            "value": "156.92 MB"
+          },
+          {
+            "label": "Heap Used",
+            "value": "76.36 MB"
+          },
+          {
+            "label": "Token Reduction",
+            "value": "52.2% reduction"
+          },
+          {
+            "label": "Duration/Latency",
+            "value": "6.21 ms"
+          }
+        ],
+        "cases": [
+          {
+            "name": "CDPServer started on http://127.0.0.1:9225",
+            "passed": true
+          },
+          {
+            "name": "GET /json/version responded (200): Chrome/130.0.0.0 [Protocol: 1.3]",
+            "passed": true
+          },
+          {
+            "name": "GET /json/list responded (200): 0 active target(s)",
+            "passed": true
+          },
+          {
+            "name": "GET /memora/snapshot responded (200): Title=\"Memora Empty Page\"",
+            "passed": true
+          },
+          {
+            "name": "Connected to CDP WebSocket: ws://127.0.0.1:9225/devtools/browser/memora-root",
+            "passed": true
+          },
+          {
+            "name": "CDP Target.getTargets: Received 1 target(s)",
+            "passed": true
+          },
+          {
+            "name": "CDP Page.enable: OK (Frame navigated event handled)",
+            "passed": true
+          },
+          {
+            "name": "CDP Runtime.evaluate (\"40 + 2\"): { type: 'number', value: 42, description: '42' }",
+            "passed": true
+          },
+          {
+            "name": "CDP Memora.getSemanticSnapshot: interactiveCount=0",
+            "passed": true
+          },
+          {
+            "name": "CDP WebSocket closed cleanly.",
+            "passed": true
+          },
+          {
+            "name": "Script Tag Execution during setContent: secretToken = MEMORA-V8-SECURE-99",
+            "passed": true
+          },
+          {
+            "name": "Anti-Detect Stealth Environment: {",
+            "passed": true
+          },
+          {
+            "name": "V8 DOM Mutation Script Result: DOM_MUTATION_COMPLETE",
+            "passed": true
+          },
+          {
+            "name": "Verify mutated element in Memora DOM: {",
+            "passed": true
+          },
+          {
+            "name": "Generated Semantic Action Map with 15 mapped actions.",
+            "passed": true
+          },
+          {
+            "name": "page.type('@4', 'senior.architect@google.com'): {",
+            "passed": true
+          },
+          {
+            "name": "page.type('@6', 'SuperSecretP@ssw0rd2026!'): { success: true, newValue: 'SuperSecretP@ssw0rd2026!' }",
+            "passed": true
+          },
+          {
+            "name": "page.click('@9'): { success: true, clickListenerTriggered: true }",
+            "passed": true
+          },
+          {
+            "name": "Disambiguation test PASSED: Action IDs uniquely and accurately resolve target nodes!",
+            "passed": true
+          },
+          {
+            "name": "CDPServer and Browser closed successfully.",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/benchmark.log"
+      },
+      {
+        "id": "concurrency",
+        "category": "perf",
+        "file": "tests/test-concurrency.ts",
+        "description": "Multi-tab & isolated context concurrency load test",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 1421,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "Tabs in the same context share session cookies",
+            "passed": true
+          },
+          {
+            "name": "Different browser contexts maintain 100% isolated cookie jars and storage",
+            "passed": true
+          },
+          {
+            "name": "page.fork() copies state, clones cookies independently, and registers with browser",
+            "passed": true
+          },
+          {
+            "name": "OrbisAgent can open, switch, and close multiple tabs smoothly",
+            "passed": true
+          },
+          {
+            "name": "Runs 25 concurrent tabs in parallel with zero leaks and clean disposal",
+            "passed": true
+          },
+          {
+            "name": "context.close() closes all assigned pages and wipes context cookies",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/concurrency.log"
+      },
+      {
+        "id": "ram-levels",
+        "category": "perf",
+        "file": "tests/test-ram-levels.ts",
+        "description": "Memory scaling across tab/page counts",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 1259,
+        "metrics": [
+          {
+            "label": "RSS Memory",
+            "value": "150.6MB"
+          },
+          {
+            "label": "Heap Used",
+            "value": "68.7MB"
+          }
+        ],
+        "cases": [
+          {
+            "name": "Level 1 Native Engine verified",
+            "passed": true
+          },
+          {
+            "name": "Level 2 Chrome Low-Memory flags & GC hooks verified",
+            "passed": true
+          },
+          {
+            "name": "Level 3 Network Asset Aborting verified",
+            "passed": true
+          },
+          {
+            "name": "Level 4 Page Lifecycle, Auto-Recycle, and /orbis/gc verified",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/ram-levels.log"
+      },
+      {
+        "id": "scripts",
+        "category": "core",
+        "file": "tests/test-scripts.ts",
+        "description": "V8 sandbox JS execution & DOM mutation",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 3947,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "inline + external scripts run in document order; defer, then async after",
+            "passed": true
+          },
+          {
+            "name": "external scripts are downloaded in parallel",
+            "passed": true
+          },
+          {
+            "name": "pages without scripts never create a JS context",
+            "passed": true
+          },
+          {
+            "name": "fetch() + response.json() + timer chain finish before goto() resolves",
+            "passed": true
+          },
+          {
+            "name": "settleTimeoutMs: 0 returns before async work (waitForIdle finishes it)",
+            "passed": true
+          },
+          {
+            "name": "never-ending setInterval / polling / hung fetch do not hang goto()",
+            "passed": true
+          },
+          {
+            "name": "interval-only page settles immediately",
+            "passed": true
+          },
+          {
+            "name": "--obey-robots blocks a disallowed script; later scripts still run",
+            "passed": true
+          },
+          {
+            "name": "module scripts cannot read local files via computed import()/require() paths",
+            "passed": true
+          },
+          {
+            "name": "snapshot of a page with thousands of links stays fast",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/scripts.log"
+      },
+      {
+        "id": "page-loading",
+        "category": "core",
+        "file": "tests/test-page-loading.ts",
+        "description": "HTTP/2 scheduling, ES module graph, DOM members & page error isolation",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 4887,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "HTTP/2: parallel requests share one connection and are really concurrent",
+            "passed": true
+          },
+          {
+            "name": "HTTPS without HTTP/2: requests run on parallel connections",
+            "passed": true
+          },
+          {
+            "name": "HTTP/2: a POST is not held back by an open event stream",
+            "passed": true
+          },
+          {
+            "name": "a slow script is waited for, not dropped",
+            "passed": true
+          },
+          {
+            "name": "modules are fetched and evaluated once across script tags; large graphs load completely",
+            "passed": true
+          },
+          {
+            "name": "module semantics: cycles, export *, top-level await, import.meta, self import, page strings",
+            "passed": true
+          },
+          {
+            "name": "import() loads on demand and shares the module map; unused lazy chunks are never requested",
+            "passed": true
+          },
+          {
+            "name": "a failing module only affects itself",
+            "passed": true
+          },
+          {
+            "name": "waitUntil: commit runs nothing, domcontentloaded runs modules and does not wait for async scripts",
+            "passed": true
+          },
+          {
+            "name": "microtasks run between scripts, with document.currentScript still set",
+            "passed": true
+          },
+          {
+            "name": "unhandled page errors (promise chains, animation frames) are logged and never end the process",
+            "passed": true
+          },
+          {
+            "name": "custom elements: upgrade, lifecycle, attributes, shadow root and slots",
+            "passed": true
+          },
+          {
+            "name": "DOM members: fragments, templates, insertion, traversal, token lists",
+            "passed": true
+          },
+          {
+            "name": "nomodule scripts are skipped, inline and external; token lists are readable by index",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/page-loading.log"
+      },
+      {
+        "id": "page-isolation",
+        "category": "core",
+        "file": "tests/test-page-isolation.ts",
+        "description": "Per-page prototypes: pages, engine and host do not see each other's patches",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 1514,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "prototype and static patches stay in the page that made them (pages without scripts)",
+            "passed": true
+          },
+          {
+            "name": "prototype and static patches stay in the page that made them (pages with scripts)",
+            "passed": true
+          },
+          {
+            "name": "a page sees its own patches on existing, created, parsed and cloned nodes",
+            "passed": true
+          },
+          {
+            "name": "classes, constructors and instanceof",
+            "passed": true
+          },
+          {
+            "name": "engine members do not run through page patches (no recursion, no double calls)",
+            "passed": true
+          },
+          {
+            "name": "page classes extending Web API classes",
+            "passed": true
+          },
+          {
+            "name": "each page has its own performance timeline",
+            "passed": true
+          },
+          {
+            "name": "storage, network objects and JSON keep working",
+            "passed": true
+          },
+          {
+            "name": "classes are built on first use, whatever is read first; childNodes is one live list",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/page-isolation.log"
+      },
+      {
+        "id": "agents",
+        "category": "core",
+        "file": "tests/test-agent-features.ts",
+        "description": "Agent action maps, locators, state diffs & forks",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 2027,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "Preserves inline links, bold, code inside paragraphs",
+            "passed": true
+          },
+          {
+            "name": "Honors focusSelector and excludeSelectors in Markdown distillation",
+            "passed": true
+          },
+          {
+            "name": "Disambiguates duplicate elements sharing identical CSS classes",
+            "passed": true
+          },
+          {
+            "name": "Filters out hidden elements, aria-hidden, and hidden inputs",
+            "passed": true
+          },
+          {
+            "name": "Computes accurate page diff between consecutive snapshots",
+            "passed": true
+          },
+          {
+            "name": "Fills multiple fields and submits form in one atomic turn",
+            "passed": true
+          },
+          {
+            "name": "Executes Multi-Step Form Wizard sequentially or atomically via steps",
+            "passed": true
+          },
+          {
+            "name": "Autonomous self-healing: gracefully skips absent fields and steps without failure",
+            "passed": true
+          },
+          {
+            "name": "Exports session to file and restores into a new page session",
+            "passed": true
+          },
+          {
+            "name": "Native MCPServer initializes and executes tools cleanly",
+            "passed": true
+          },
+          {
+            "name": "Executes inline <script type=\"module\"> and modifies DOM & window state",
+            "passed": true
+          },
+          {
+            "name": "Loads external <script type=\"module\" src=\"...\"> with dependency resolution & importmap",
+            "passed": true
+          },
+          {
+            "name": "Handles Memora.* domain over raw CDP WebSocket",
+            "passed": true
+          },
+          {
+            "name": "Handles HTTP REST /memora/diff, /memora/fill-form, and /memora/session endpoints",
+            "passed": true
+          },
+          {
+            "name": "MemoraAgent 1-line launcher and framework configs work out of the box",
+            "passed": true
+          },
+          {
+            "name": "Verifies Orbis aliases, OrbisAgent, Orbis CDP domains and REST endpoints",
+            "passed": true
+          },
+          {
+            "name": "Resolves elements via labels, placeholders, text, role, testid, XPath and semantic aliases",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/agents.log"
+      },
+      {
+        "id": "declutter",
+        "category": "core",
+        "file": "tests/test-declutter.ts",
+        "description": "Consent banner & overlay declutter shield",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 7570,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "modes and --declutter parsing",
+            "passed": true
+          },
+          {
+            "name": "native: consent platform banner is hidden by its markup; scroll lock removed; content stays",
+            "passed": true
+          },
+          {
+            "name": "native: reject mode calls the platform's reject-all, then hides",
+            "passed": true
+          },
+          {
+            "name": "native: full-screen overlay and a bottom notice bar (Hindi) are found by layout",
+            "passed": true
+          },
+          {
+            "name": "native: navigation header, login dialog and sticky elements are kept",
+            "passed": true
+          },
+          {
+            "name": "native: --declutter hides banners as the page loads, before the agent reads it",
+            "passed": true
+          },
+          {
+            "name": "chrome: consent platform banner is hidden by its markup; scroll lock removed; content stays",
+            "passed": true
+          },
+          {
+            "name": "chrome: reject mode calls the platform's reject-all, then hides",
+            "passed": true
+          },
+          {
+            "name": "chrome: full-screen overlay and a bottom notice bar (Hindi) are found by layout",
+            "passed": true
+          },
+          {
+            "name": "chrome: navigation header, login dialog and sticky elements are kept",
+            "passed": true
+          },
+          {
+            "name": "chrome: --declutter hides banners as the page loads, before the agent reads it",
+            "passed": true
+          },
+          {
+            "name": "chrome: a banner injected after load is hidden too",
+            "passed": true
+          },
+          {
+            "name": "chrome: a dialog the agent opens (email-only login) is not auto-hidden",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/declutter.log"
+      },
+      {
+        "id": "documents",
+        "category": "core",
+        "file": "tests/test-document-extractor.ts",
+        "description": "PDF/DOCX/XLSX/CSV/JSON document extraction",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 1491,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "detects PDF by magic bytes even with a wrong Content-Type",
+            "passed": true
+          },
+          {
+            "name": "uncompressed Type1 PDF: text, line breaks, escapes, inherited resources, UTF-16BE /Title",
+            "passed": true
+          },
+          {
+            "name": "FlateDecode + Type0/Identity-H + ToUnicode (bfchar, bfrange, array bfrange) + object streams + TJ spacing",
+            "passed": true
+          },
+          {
+            "name": "scanned (image-only) PDF → honest OCR notice, no garbage",
+            "passed": true
+          },
+          {
+            "name": "encrypted PDF → notice instead of garbled text",
+            "passed": true
+          },
+          {
+            "name": "DOCX: title, headings (style + outline level), runs, lists, tables with escaped pipes",
+            "passed": true
+          },
+          {
+            "name": "PPTX: slides in presentation order, titles, bullets, tables, footer placeholders skipped",
+            "passed": true
+          },
+          {
+            "name": "XLSX: sheets, shared + rich + inline strings, numbers, booleans, formula values, column gaps",
+            "passed": true
+          },
+          {
+            "name": "CSV → Markdown table (quotes, embedded commas, newlines, escaped quotes)",
+            "passed": true
+          },
+          {
+            "name": "TSV and semicolon CSV are detected",
+            "passed": true
+          },
+          {
+            "name": "JSON: record arrays become tables, other JSON is pretty-printed",
+            "passed": true
+          },
+          {
+            "name": "XML: RSS feeds become entries; generic XML is shown as code",
+            "passed": true
+          },
+          {
+            "name": "Markdown is returned verbatim; plain text keeps paragraphs",
+            "passed": true
+          },
+          {
+            "name": "legacy charset (windows-1252) text is decoded, not garbled",
+            "passed": true
+          },
+          {
+            "name": "ZIP archive → file listing (stored and deflated entries)",
+            "passed": true
+          },
+          {
+            "name": "PNG → dimensions and size, no garbled bytes",
+            "passed": true
+          },
+          {
+            "name": "unknown binary → clean metadata only",
+            "passed": true
+          },
+          {
+            "name": "HTML stays on the HTML path (null), including HTML error pages served as PDF",
+            "passed": true
+          },
+          {
+            "name": "no default caps: 5,000-row CSV, 3,000-entry ZIP and 300-column sheet come back whole",
+            "passed": true
+          },
+          {
+            "name": "maxChars (opt-in only) truncates with a notice",
+            "passed": true
+          },
+          {
+            "name": "fetcher keeps exact bytes in rawBody for binary responses, not for HTML",
+            "passed": true
+          },
+          {
+            "name": "Page.goto on a PDF: Markdown, title, semantic snapshot, no JS",
+            "passed": true
+          },
+          {
+            "name": "Page.goto on PPTX, CSV and a ZIP mislabelled as text/html",
+            "passed": true
+          },
+          {
+            "name": "HTML pages are unchanged: scripts still run, no document view",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/documents.log"
+      },
+      {
+        "id": "known-issues",
+        "category": "core",
+        "file": "tests/test-known-issues.ts",
+        "description": "Regression suite for known engine edge cases",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 9860,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "#1 localhost binds to loopback only",
+            "passed": true
+          },
+          {
+            "name": "#2 --host ::1 serves requests",
+            "passed": true
+          },
+          {
+            "name": "#3 API key is enforced (HTTP and WebSocket)",
+            "passed": true
+          },
+          {
+            "name": "#4 session endpoints cannot write outside the session folder",
+            "passed": true
+          },
+          {
+            "name": "#5 page JavaScript cannot reach the host process",
+            "passed": true
+          },
+          {
+            "name": "#6 cookies are scoped to the site that set them",
+            "passed": true
+          },
+          {
+            "name": "#7 localStorage survives navigation within a site",
+            "passed": true
+          },
+          {
+            "name": "#8 typed values are not shown in the action map",
+            "passed": true
+          },
+          {
+            "name": "#9 --http-proxy routes traffic through the proxy",
+            "passed": true
+          },
+          {
+            "name": "#10 --http-timeout limits navigations",
+            "passed": true
+          },
+          {
+            "name": "#11 click() follows links and submits forms",
+            "passed": true
+          },
+          {
+            "name": "#12 fillForm() does not submit unless asked",
+            "passed": true
+          },
+          {
+            "name": "#13 action IDs from a filtered snapshot resolve to the same elements",
+            "passed": true
+          },
+          {
+            "name": "#14 <label> text names inputs in the action map",
+            "passed": true
+          },
+          {
+            "name": "#15 REST /orbis/select-option exists (Python select_option)",
+            "passed": true
+          },
+          {
+            "name": "#16 Python SDK waits longer than a navigation",
+            "passed": true
+          },
+          {
+            "name": "#17 REST /orbis/goto honours ?id= for other pages",
+            "passed": true
+          },
+          {
+            "name": "#18 OrbisAgent.connect() drives the remote daemon",
+            "passed": true
+          },
+          {
+            "name": "#19 CDP Browser.close only closes the caller's own pages",
+            "passed": true
+          },
+          {
+            "name": "#20 update notice never goes to stdout",
+            "passed": true
+          },
+          {
+            "name": "#21 --eval exits non-zero when the page fails",
+            "passed": true
+          },
+          {
+            "name": "#22 common DOM APIs exist (style, dataset, remove, XHR, history, Event)",
+            "passed": true
+          },
+          {
+            "name": "#23 MCP browse returns every link of a link-dense page; a delta snapshot is smaller than its HTML",
+            "passed": true
+          },
+          {
+            "name": "#24 select.value reflects the selected option",
+            "passed": true
+          },
+          {
+            "name": "#25 waitForFunction(string) waits for a true result",
+            "passed": true
+          },
+          {
+            "name": "#26 closing a fork leaves the parent running",
+            "passed": true
+          },
+          {
+            "name": "#27 label: matches aria-label case-insensitively",
+            "passed": true
+          },
+          {
+            "name": "#28 role:link matches <a href>",
+            "passed": true
+          },
+          {
+            "name": "#29 @email prefers the email input over a link mentioning email",
+            "passed": true
+          },
+          {
+            "name": "#30 MCP tool calls run one at a time, in order",
+            "passed": true
+          },
+          {
+            "name": "#31 memora_cookies clear removes cookies",
+            "passed": true
+          },
+          {
+            "name": "#32 goto(\"about:blank\") works",
+            "passed": true
+          },
+          {
+            "name": "#33 extract() without attribute returns attributes",
+            "passed": true
+          },
+          {
+            "name": "#34 Playwright newCDPSession works",
+            "passed": true
+          },
+          {
+            "name": "#35 --engine chrome without Chrome gives a clear error, no crash",
+            "passed": true
+          },
+          {
+            "name": "#36 REST /orbis/act keeps the diff baseline",
+            "passed": true
+          },
+          {
+            "name": "#37 orbis fetch exits non-zero on HTTP errors",
+            "passed": true
+          },
+          {
+            "name": "#38 robots.txt Crawl-delay is honoured",
+            "passed": true
+          },
+          {
+            "name": "#39 Playwright selectOption, route() and console events work",
+            "passed": true
+          },
+          {
+            "name": "#40 --user-agent also changes navigator.userAgent",
+            "passed": true
+          },
+          {
+            "name": "#41 typed values do not become an element's text in the action map",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/known-issues.log"
+      },
+      {
+        "id": "review-fixes",
+        "category": "core",
+        "file": "tests/test-review-fixes.ts",
+        "description": "Regression suite for review fixes",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 3458,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "a page cannot get a price header signed; the payment service can",
+            "passed": true
+          },
+          {
+            "name": "the network log never shows the payment marker, even with includeSecrets",
+            "passed": true
+          },
+          {
+            "name": "memora_network with includeSecrets needs the \"cookies\" permission",
+            "passed": true
+          },
+          {
+            "name": "pressing \"\\n\" in a form field is gated as Enter (submit), not as Space",
+            "passed": true
+          },
+          {
+            "name": "download from a text field inside a POST form is refused and posts nothing",
+            "passed": true
+          },
+          {
+            "name": "Space toggles a focused checkbox; Enter cancelled by keypress does not submit",
+            "passed": true
+          },
+          {
+            "name": "only a higher version counts as an update",
+            "passed": true
+          },
+          {
+            "name": "native: a stored secret is not typed into an iframe from another origin",
+            "passed": true
+          },
+          {
+            "name": "chrome: a stored secret is not typed into an iframe from another origin",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/review-fixes.log"
+      },
+      {
+        "id": "open-engine",
+        "category": "core",
+        "file": "tests/test-open-engine.ts",
+        "description": "Open engine regression suite",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 1870,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "content() returns real HTML with doctype and no #document wrapper",
+            "passed": true
+          },
+          {
+            "name": "fillForm: all fields filled + submit -> success true",
+            "passed": true
+          },
+          {
+            "name": "fillForm: missing field -> success false, skipped lists it",
+            "passed": true
+          },
+          {
+            "name": "fillForm: requested submit that does not happen -> success false",
+            "passed": true
+          },
+          {
+            "name": "fillForm steps: success only if every step succeeded",
+            "passed": true
+          },
+          {
+            "name": "BrowserOptions.timeout is the default navigation timeout",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/open-engine.log"
+      },
+      {
+        "id": "firewall",
+        "category": "security",
+        "file": "tests/test-firewall.ts",
+        "description": "Prompt-injection firewall policy enforcement",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 11037,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "standard preset: submit/storage/cookies/script/session confirm, download deny, sensitive blocked",
+            "passed": true
+          },
+          {
+            "name": "strict preset denies script/storage/cookies/session and blocks private networks",
+            "passed": true
+          },
+          {
+            "name": "overrides merge over the preset; off disables everything",
+            "passed": true
+          },
+          {
+            "name": "typos and unknown values are rejected, the audit key cannot live in the file",
+            "passed": true
+          },
+          {
+            "name": "allow list: host + subdomains; everything else refused for navigation only",
+            "passed": true
+          },
+          {
+            "name": "pattern forms: *.sub-only, path prefix, port ignored, case-insensitive",
+            "passed": true
+          },
+          {
+            "name": "block list applies to every request and wins over allow",
+            "passed": true
+          },
+          {
+            "name": "sensitive categories: email, banking, keyword, identity, console, admin path, metadata",
+            "passed": true
+          },
+          {
+            "name": "explicit allow overrides a sensitive match; private network and schemes",
+            "passed": true
+          },
+          {
+            "name": "monitor mode reports but does not throw",
+            "passed": true
+          },
+          {
+            "name": "catches the common attack phrasings",
+            "passed": true
+          },
+          {
+            "name": "ordinary page text produces no findings",
+            "passed": true
+          },
+          {
+            "name": "zero-width characters cannot split a payload past the scanner",
+            "passed": true
+          },
+          {
+            "name": "Unicode tag characters are decoded and scanned (ASCII smuggling)",
+            "passed": true
+          },
+          {
+            "name": "hidden markup: display:none, font-size:0, off-screen, aria-hidden, comment; visible text ignored",
+            "passed": true
+          },
+          {
+            "name": "redact: high-severity spans removed, wrapper with per-session nonce and warning",
+            "passed": true
+          },
+          {
+            "name": "forged delimiters inside page text are neutralised",
+            "passed": true
+          },
+          {
+            "name": "flag mode keeps text, monitor mode does not modify it, clean text has no warning",
+            "passed": true
+          },
+          {
+            "name": "allow / deny / confirm (approved, declined, no channel, async in sync call)",
+            "passed": true
+          },
+          {
+            "name": "monitor mode lets everything run and audits what would have been blocked",
+            "passed": true
+          },
+          {
+            "name": "chain verifies; modify / delete / reorder are detected",
+            "passed": true
+          },
+          {
+            "name": "HMAC chain needs the key; a reopened log continues the same chain",
+            "passed": true
+          },
+          {
+            "name": "limit: tail truncation passes verify; only a recorded head hash exposes it",
+            "passed": true
+          },
+          {
+            "name": "limit: a keyless chain can be rewritten consistently; an HMAC chain cannot without the key",
+            "passed": true
+          },
+          {
+            "name": "typed text, eval code and form values are redacted in the log",
+            "passed": true
+          },
+          {
+            "name": "allow list refuses other hosts before any request is sent",
+            "passed": true
+          },
+          {
+            "name": "redirect from an allowed host to a refused one is stopped at the hop",
+            "passed": true
+          },
+          {
+            "name": "block list also stops subresources and page fetch()",
+            "passed": true
+          },
+          {
+            "name": "firewall off: output unchanged (backward compatible)",
+            "passed": true
+          },
+          {
+            "name": "browse: content fenced, injection removed, hidden text reported, audited",
+            "passed": true
+          },
+          {
+            "name": "challenge page: Orbis' own handoff hint is not scanned as page text and sits outside the fence",
+            "passed": true
+          },
+          {
+            "name": "eval/cookies/storage need confirmation; no channel → refused with a policy message",
+            "passed": true
+          },
+          {
+            "name": "sensitive and non-allowlisted URLs are refused before loading",
+            "passed": true
+          },
+          {
+            "name": "click on a form submit button is \"submit\"; plain link click is \"interact\"",
+            "passed": true
+          },
+          {
+            "name": "MCP elicitation: client approves → runs; declines → refused (over the JSON-RPC wire)",
+            "passed": true
+          },
+          {
+            "name": "protocol negotiation: exact match, newest for unknown versions, form-mode elicitation only",
+            "passed": true
+          },
+          {
+            "name": "memora_firewall status shows the policy and is never gated or wrapped",
+            "passed": true
+          },
+          {
+            "name": "audit file written by the MCP server verifies",
+            "passed": true
+          },
+          {
+            "name": "CDP Page.navigate → net::ERR_BLOCKED_BY_ADMINISTRATOR; REST /orbis/goto → 403",
+            "passed": true
+          },
+          {
+            "name": "launch({ firewall }): domain rules, observe() fencing, submit confirmation",
+            "passed": true
+          },
+          {
+            "name": "launch() without firewall behaves as before",
+            "passed": true
+          },
+          {
+            "name": "orbis firewall scan: findings listed, exit 2 on high severity, 0 when clean",
+            "passed": true
+          },
+          {
+            "name": "orbis firewall verify: 0 on an intact log, 1 after tampering",
+            "passed": true
+          },
+          {
+            "name": "MCP stdio with --firewall: tool list has memora_firewall, status over the wire",
+            "passed": true
+          },
+          {
+            "name": "allow list: direct navigation and redirect hop both refused",
+            "passed": true
+          },
+          {
+            "name": "--obey-robots still enforced in Chrome (moved to the same Fetch handler)",
+            "passed": true
+          },
+          {
+            "name": "block list stops subresources in Chrome too",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/firewall.log"
+      },
+      {
+        "id": "submit-guard",
+        "category": "security",
+        "file": "tests/test-submit-guard.ts",
+        "description": "Form submission & write-action guardrails",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 28066,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "native: select whose onchange posts the form is blocked when \"submit\" is denied",
+            "passed": true
+          },
+          {
+            "name": "native: checkbox whose onchange calls requestSubmit() is blocked too",
+            "passed": true
+          },
+          {
+            "name": "native: under \"confirm\" the person is asked; declined blocks, approved posts",
+            "passed": true
+          },
+          {
+            "name": "native: \"confirm\" with no confirmation channel fails closed",
+            "passed": true
+          },
+          {
+            "name": "native: \"submit\" allowed, or the firewall off: the post goes through without asking",
+            "passed": true
+          },
+          {
+            "name": "native: a GET form auto-submit and a select with no handler are plain interactions",
+            "passed": true
+          },
+          {
+            "name": "native: a blocked post is not retried in Chrome by --chrome-retry",
+            "passed": true
+          },
+          {
+            "name": "chrome: select whose onchange posts the form is blocked when \"submit\" is denied",
+            "passed": true
+          },
+          {
+            "name": "chrome: checkbox whose onchange calls requestSubmit() is blocked too",
+            "passed": true
+          },
+          {
+            "name": "chrome: under \"confirm\" the person is asked; declined blocks, approved posts",
+            "passed": true
+          },
+          {
+            "name": "chrome: \"confirm\" with no confirmation channel fails closed",
+            "passed": true
+          },
+          {
+            "name": "chrome: \"submit\" allowed, or the firewall off: the post goes through without asking",
+            "passed": true
+          },
+          {
+            "name": "chrome: a GET form auto-submit and a select with no handler are plain interactions",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/submit-guard.log"
+      },
+      {
+        "id": "dataflow",
+        "category": "security",
+        "file": "tests/test-dataflow.ts",
+        "description": "Cross-site taint & data-flow guard",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 1643,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "site = registrable domain; shared hosting tenants and IPs are separate sites",
+            "passed": true
+          },
+          {
+            "name": "normalisation folds width, case, zero-width characters and whitespace",
+            "passed": true
+          },
+          {
+            "name": "text read on A and sent to B is a flow; to A itself it is not",
+            "passed": true
+          },
+          {
+            "name": "any script works the same (no word lists): Hindi, Japanese, mixed case",
+            "passed": true
+          },
+          {
+            "name": "short values, punctuation runs and text the destination also shows are not flows",
+            "passed": true
+          },
+          {
+            "name": "URLs: query, fragment and path carry values; following a shown link is not a flow",
+            "passed": true
+          },
+          {
+            "name": "several-site output (search results, tab list) matches any destination",
+            "passed": true
+          },
+          {
+            "name": "long values (eval code) are sampled and still caught; memory cap drops oldest text",
+            "passed": true
+          },
+          {
+            "name": "a single long word (a topic in a URL path, a search term) is not a flow; copied phrases and codes are",
+            "passed": true
+          },
+          {
+            "name": "a large non-Latin history keeps checks fast; a copied run is still found in it",
+            "passed": true
+          },
+          {
+            "name": "an approval covers that value between those two sites only",
+            "passed": true
+          },
+          {
+            "name": "presets confirm cross-site flows; off allows; settings are validated",
+            "passed": true
+          },
+          {
+            "name": "gate: page text is tracked through processContent; deny, monitor, confirm and audit",
+            "passed": true
+          },
+          {
+            "name": "typing text read on site A into site B asks the person; declined → refused, nothing typed",
+            "passed": true
+          },
+          {
+            "name": "approved once: typed; the same value again is not asked twice",
+            "passed": true
+          },
+          {
+            "name": "text both sites show, and the agent's own words, type without a prompt",
+            "passed": true
+          },
+          {
+            "name": "fill_form and a navigation URL carrying site A text are gated; the URL is never requested",
+            "passed": true
+          },
+          {
+            "name": "dataFlow.crossSite \"allow\" turns the guard off; firewall status shows the setting",
+            "passed": true
+          },
+          {
+            "name": "OrbisAgent: observe() on A, then act/fillForm/goto on B ask; selectOption (sync) too",
+            "passed": true
+          },
+          {
+            "name": "OrbisAgent.newTab: a URL the firewall refuses leaves no tab and keeps the current page",
+            "passed": true
+          },
+          {
+            "name": "tool modules declare sinks (flowSink); the server gates them like built-in tools",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/dataflow.log"
+      },
+      {
+        "id": "challenge",
+        "category": "security",
+        "file": "tests/test-challenge.ts",
+        "description": "CAPTCHA/WAF/429 challenge detection",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 9229,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "Cloudflare cf-mitigated header → interstitial, high",
+            "passed": true
+          },
+          {
+            "name": "Cloudflare 503 with _cf_chl_opt (no header) → interstitial",
+            "passed": true
+          },
+          {
+            "name": "Cloudflare 1020 error page → blocked",
+            "passed": true
+          },
+          {
+            "name": "AWS WAF header → interstitial",
+            "passed": true
+          },
+          {
+            "name": "DataDome 403 with captcha-delivery → interstitial",
+            "passed": true
+          },
+          {
+            "name": "PerimeterX px-captcha → interstitial",
+            "passed": true
+          },
+          {
+            "name": "Imperva incident page → blocked",
+            "passed": true
+          },
+          {
+            "name": "Akamai Access Denied + Reference # → blocked",
+            "passed": true
+          },
+          {
+            "name": "429 → rate_limited with Retry-After",
+            "passed": true
+          },
+          {
+            "name": "reCAPTCHA v2 widget → captcha, not blocking",
+            "passed": true
+          },
+          {
+            "name": "reCAPTCHA v3 (render=<sitekey>) → passive",
+            "passed": true
+          },
+          {
+            "name": "hCaptcha widget → captcha",
+            "passed": true
+          },
+          {
+            "name": "Turnstile widget → captcha",
+            "passed": true
+          },
+          {
+            "name": "normal Cloudflare page with jsd beacon → null",
+            "passed": true
+          },
+          {
+            "name": "app's own 403 (no vendor markers) → null",
+            "passed": true
+          },
+          {
+            "name": "blog post mentioning Cloudflare / \"Just a moment\" → null",
+            "passed": true
+          },
+          {
+            "name": "503 maintenance page → null",
+            "passed": true
+          },
+          {
+            "name": "Retry-After HTTP-date parses to seconds",
+            "passed": true
+          },
+          {
+            "name": "blocking signal pauses the host, other hosts unaffected",
+            "passed": true
+          },
+          {
+            "name": "non-blocking signal and disabled cooldown record nothing",
+            "passed": true
+          },
+          {
+            "name": "blocking challenge: scripts skipped, signal set, host paused",
+            "passed": true
+          },
+          {
+            "name": "429 uses Retry-After for the pause",
+            "passed": true
+          },
+          {
+            "name": "embedded widget: page loads normally, no pause",
+            "passed": true
+          },
+          {
+            "name": "MCP memora_browse returns CHALLENGE block instead of content",
+            "passed": true
+          },
+          {
+            "name": "stop: blocking challenge throws ChallengeDetectedError with the signal",
+            "passed": true
+          },
+          {
+            "name": "stop: embedded widget does not throw",
+            "passed": true
+          },
+          {
+            "name": "stop: MCP tool call returns the challenge as an error",
+            "passed": true
+          },
+          {
+            "name": "CDP: Page.navigate maps stop → ERR_BLOCKED_BY_RESPONSE, cooldown → ERR_BLOCKED_BY_CLIENT",
+            "passed": true
+          },
+          {
+            "name": "MCP stdio: each response ends with a real newline (clients split on \\n)",
+            "passed": true
+          },
+          {
+            "name": "REST /orbis/goto: report → 200 + challenge, cooldown → 429 + Retry-After",
+            "passed": true
+          },
+          {
+            "name": "REST /orbis/goto: stop → 409 ERR_CHALLENGE_DETECTED",
+            "passed": true
+          },
+          {
+            "name": "Python SDK: snapshot.challenge, ChallengeDetectedError, ChallengeCooldownError",
+            "passed": true
+          },
+          {
+            "name": "unavailable: reports the reason, opens nothing",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/challenge.log"
+      },
+      {
+        "id": "robots",
+        "category": "security",
+        "file": "tests/test-robots.ts",
+        "description": "RFC 9309 robots.txt compliance",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 1929,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "no matching rule → allowed",
+            "passed": true
+          },
+          {
+            "name": "longest match wins, allow wins ties",
+            "passed": true
+          },
+          {
+            "name": "\"*\" wildcard and \"$\" end anchor",
+            "passed": true
+          },
+          {
+            "name": "query string is part of the matched path",
+            "passed": true
+          },
+          {
+            "name": "agent groups: case-insensitive, merged, fall back to \"*\"",
+            "passed": true
+          },
+          {
+            "name": "empty Disallow, comments, unknown keys and /robots.txt",
+            "passed": true
+          },
+          {
+            "name": "percent-encoding is normalised",
+            "passed": true
+          },
+          {
+            "name": "allowed page loads, disallowed page throws RobotsBlockedError",
+            "passed": true
+          },
+          {
+            "name": "singleflight: 20 concurrent pages fetch robots.txt once per session",
+            "passed": true
+          },
+          {
+            "name": "redirect into a disallowed path is blocked before it is requested",
+            "passed": true
+          },
+          {
+            "name": "page fetch() to a disallowed URL is blocked",
+            "passed": true
+          },
+          {
+            "name": "robots.txt 404 → everything allowed; 500 → everything blocked",
+            "passed": true
+          },
+          {
+            "name": "without --obey-robots nothing is checked",
+            "passed": true
+          },
+          {
+            "name": "CDP: Page.navigate reports net::ERR_BLOCKED_BY_CLIENT like Chrome",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/robots.log"
+      },
+      {
+        "id": "proxy",
+        "category": "security",
+        "file": "tests/test-proxy.ts",
+        "description": "HTTP/HTTPS/SOCKS5 proxy routing",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 3855,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "page loads directly",
+            "passed": true
+          },
+          {
+            "name": "no proxy traffic",
+            "passed": true
+          },
+          {
+            "name": "page loads through proxy",
+            "passed": true
+          },
+          {
+            "name": "proxy saw the request",
+            "passed": true
+          },
+          {
+            "name": "authenticated request succeeds",
+            "passed": true
+          },
+          {
+            "name": "proxy received Basic credentials",
+            "passed": true
+          },
+          {
+            "name": "navigation rejected",
+            "passed": true
+          },
+          {
+            "name": "error mentions proxy auth (407)",
+            "passed": true
+          },
+          {
+            "name": "bearer-authenticated request succeeds",
+            "passed": true
+          },
+          {
+            "name": "proxy received Bearer token",
+            "passed": true
+          },
+          {
+            "name": "page loads through SOCKS5",
+            "passed": true
+          },
+          {
+            "name": "SOCKS5 auth + CONNECT seen",
+            "passed": true
+          },
+          {
+            "name": "exact host",
+            "passed": true
+          },
+          {
+            "name": "subdomain via leading dot",
+            "passed": true
+          },
+          {
+            "name": "wildcard",
+            "passed": true
+          },
+          {
+            "name": "port-specific rule",
+            "passed": true
+          },
+          {
+            "name": "non-matching host is proxied",
+            "passed": true
+          },
+          {
+            "name": "bypassed host skips the proxy",
+            "passed": true
+          },
+          {
+            "name": "in-page fetch() resolved",
+            "passed": true
+          },
+          {
+            "name": "in-page fetch() went through proxy",
+            "passed": true
+          },
+          {
+            "name": "redirect followed",
+            "passed": true
+          },
+          {
+            "name": "cookie from 302 hop sent to the next hop",
+            "passed": true
+          },
+          {
+            "name": "custom header sent",
+            "passed": true
+          },
+          {
+            "name": "user agent override",
+            "passed": true
+          },
+          {
+            "name": "CLI exits 0",
+            "passed": true
+          },
+          {
+            "name": "CLI output came from target",
+            "passed": true
+          },
+          {
+            "name": "CLI request went through proxy",
+            "passed": true
+          },
+          {
+            "name": "CLI rejects unsupported proxy scheme",
+            "passed": true
+          },
+          {
+            "name": "Proxy checks: 28 passed, 0 failed",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/proxy.log"
+      },
+      {
+        "id": "open-cdp",
+        "category": "protocols",
+        "file": "tests/test-open-cdp.ts",
+        "description": "Chrome DevTools Protocol compliance",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 1553,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "Playwright addCookies / cookies / clearCookies",
+            "passed": true
+          },
+          {
+            "name": "REST wrong method returns 405 (no hang)",
+            "passed": true
+          },
+          {
+            "name": "/json/new?<url> navigates the new page",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/open-cdp.log"
+      },
+      {
+        "id": "open-webdriver",
+        "category": "protocols",
+        "file": "tests/test-open-webdriver.ts",
+        "description": "W3C WebDriver protocol compliance",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 4862,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "POST /session without key -> 401",
+            "passed": true
+          },
+          {
+            "name": "wrong key -> 401",
+            "passed": true
+          },
+          {
+            "name": "cross-site browser request -> 403",
+            "passed": true
+          },
+          {
+            "name": "x-api-key and Bearer and ?apiKey accepted",
+            "passed": true
+          },
+          {
+            "name": "selenium with Basic auth URL creates session and loads page",
+            "passed": true
+          },
+          {
+            "name": "no key configured -> no auth required",
+            "passed": true
+          },
+          {
+            "name": "sessionIdleTimeoutMs 1000 closes idle session",
+            "passed": true
+          },
+          {
+            "name": "CLI --help lists --session-idle-timeout",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/open-webdriver.log"
+      },
+      {
+        "id": "selenium",
+        "category": "protocols",
+        "file": "tests/test-selenium.ts",
+        "description": "Selenium WebDriver end-to-end checks",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 3809,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "test_login: submit form, wait for Logout link",
+            "passed": true
+          },
+          {
+            "name": "test_js_rendered_quotes: 10 quotes injected by JavaScript",
+            "passed": true
+          },
+          {
+            "name": "title, url, back/forward/refresh",
+            "passed": true
+          },
+          {
+            "name": "window.location redirect from page script",
+            "passed": true
+          },
+          {
+            "name": "css, id, name, class, tag, xpath, link text",
+            "passed": true
+          },
+          {
+            "name": "missing element raises NoSuchElementError",
+            "passed": true
+          },
+          {
+            "name": "invalid selector raises InvalidSelectorError",
+            "passed": true
+          },
+          {
+            "name": "isDisplayed / isEnabled / getAttribute / getCssValue",
+            "passed": true
+          },
+          {
+            "name": "inline onclick and addEventListener handlers run on click",
+            "passed": true
+          },
+          {
+            "name": "clicking hidden element raises ElementNotInteractableError",
+            "passed": true
+          },
+          {
+            "name": "checkbox, radio, select, textarea, then POST form",
+            "passed": true
+          },
+          {
+            "name": "Enter key submits a GET form",
+            "passed": true
+          },
+          {
+            "name": "Actions API: move + click and keyboard typing",
+            "passed": true
+          },
+          {
+            "name": "stale element after navigation raises StaleElementReferenceError",
+            "passed": true
+          },
+          {
+            "name": "explicit wait for element added by setTimeout",
+            "passed": true
+          },
+          {
+            "name": "implicit wait is honoured",
+            "passed": true
+          },
+          {
+            "name": "executeScript with element args and element results",
+            "passed": true
+          },
+          {
+            "name": "executeAsyncScript",
+            "passed": true
+          },
+          {
+            "name": "script errors raise JavascriptError",
+            "passed": true
+          },
+          {
+            "name": "cookies: add, get, delete",
+            "passed": true
+          },
+          {
+            "name": "login session cookie visible to Selenium",
+            "passed": true
+          },
+          {
+            "name": "new tab, switch, close",
+            "passed": true
+          },
+          {
+            "name": "screenshot returns PNG data",
+            "passed": true
+          },
+          {
+            "name": "parallel sessions are isolated (cookies)",
+            "passed": true
+          },
+          {
+            "name": "W3C proxy capability routes the session through the proxy",
+            "passed": true
+          },
+          {
+            "name": "Selenium checks: 25 passed, 0 failed",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/selenium.log"
+      },
+      {
+        "id": "open-mcp",
+        "category": "protocols",
+        "file": "tests/test-open-mcp.ts",
+        "description": "MCP tool discovery & invocation checks",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 11604,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "memora_eval awaits a promise and returns the plain value",
+            "passed": true
+          },
+          {
+            "name": "memora_eval returns strings as-is and objects as pretty JSON",
+            "passed": true
+          },
+          {
+            "name": "memora_eval reports thrown and rejected errors as tool errors",
+            "passed": true
+          },
+          {
+            "name": "memora_eval times out on a promise that never settles",
+            "passed": true
+          },
+          {
+            "name": "memora_diff after memora_act shows the change",
+            "passed": true
+          },
+          {
+            "name": "memora_diff after memora_fill_form shows the change",
+            "passed": true
+          },
+          {
+            "name": "action IDs from memora_act reply still resolve",
+            "passed": true
+          },
+          {
+            "name": "tools/list has no unmeasured \"95%\" claim",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/open-mcp.log"
+      },
+      {
+        "id": "daemon",
+        "category": "protocols",
+        "file": "tests/test-daemon.ts",
+        "description": "Persistent shell session daemon",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 46757,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "open auto-starts the daemon and prints the page; state file is private",
+            "passed": true
+          },
+          {
+            "name": "page, refs and field values persist across commands",
+            "passed": true
+          },
+          {
+            "name": "tool errors exit 1; bad JSON and bad session names are refused",
+            "passed": true
+          },
+          {
+            "name": "a wrong token is refused",
+            "passed": true
+          },
+          {
+            "name": "sessions are separate browsers; status and list show them",
+            "passed": true
+          },
+          {
+            "name": "firewall confirm: a non-interactive client declines; an approving client lets it run",
+            "passed": true
+          },
+          {
+            "name": "two commands starting the same session at once start one daemon",
+            "passed": true
+          },
+          {
+            "name": "daemon status and list mask secret flag values",
+            "passed": true
+          },
+          {
+            "name": "stop removes the session; idle timeout stops a daemon by itself",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/daemon.log"
+      },
+      {
+        "id": "a2a",
+        "category": "protocols",
+        "file": "tests/test-a2a.ts",
+        "description": "A2A 1.0 agent server protocol",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 4818,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "Agent Card: 1.0 fields, JSONRPC interface, bearer scheme, one skill per tool",
+            "passed": true
+          },
+          {
+            "name": "JSON-RPC needs the bearer token",
+            "passed": true
+          },
+          {
+            "name": "SendMessage with a data part runs the tool; the reply is a ROLE_AGENT message with a contextId",
+            "passed": true
+          },
+          {
+            "name": "the same contextId is the same browser; a new context is a new browser",
+            "passed": true
+          },
+          {
+            "name": "bad requests: no tool, unknown skill, bad args, missing message",
+            "passed": true
+          },
+          {
+            "name": "task, streaming and unknown methods answer with the spec error codes",
+            "passed": true
+          },
+          {
+            "name": "firewall \"confirm\" actions are refused over A2A (nobody to ask)",
+            "passed": true
+          },
+          {
+            "name": "maxSessions: the least recently used context is closed",
+            "passed": true
+          },
+          {
+            "name": "concurrent first messages of a context share one session; a session that failed to start is retried",
+            "passed": true
+          },
+          {
+            "name": "orbis a2a CLI: serves the card; refuses a public address without ORBIS_A2A_TOKEN",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/a2a.log"
+      },
+      {
+        "id": "qa",
+        "category": "qa",
+        "file": "tests/test-qa.ts",
+        "description": "Accessibility audit, Web Vitals & visual regression",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 3978,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "RGBA encode → decode round trip",
+            "passed": true
+          },
+          {
+            "name": "decoder: RGB with every filter type, palette 4-bit with tRNS, grayscale",
+            "passed": true
+          },
+          {
+            "name": "diff: identical → 0 changed; small change → count and box; tiny shade change under threshold ignored; size change",
+            "passed": true
+          },
+          {
+            "name": "a broken page triggers each rule with its WCAG criterion and impact",
+            "passed": true
+          },
+          {
+            "name": "a correct page in Hindi passes: names come from markup, not words",
+            "passed": true
+          },
+          {
+            "name": "Web Vitals ratings follow the published thresholds",
+            "passed": true
+          },
+          {
+            "name": "tools are listed and memora_a11y audits the loaded page",
+            "passed": true
+          },
+          {
+            "name": "memora_vitals on native explains that Chrome is needed",
+            "passed": true
+          },
+          {
+            "name": "memora_visual validates names and needs a baseline before compare",
+            "passed": true
+          },
+          {
+            "name": "with the firewall on, a11y output is fenced as page content and baseline needs approval",
+            "passed": true
+          },
+          {
+            "name": "contrast is measured: pale text fails, dark text passes",
+            "passed": true
+          },
+          {
+            "name": "Web Vitals: FCP, LCP, CLS and TTFB are measured and rated",
+            "passed": true
+          },
+          {
+            "name": "visual: baseline, unchanged compare passes, changed page fails with the changed area",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/qa.log"
+      },
+      {
+        "id": "screenshots",
+        "category": "qa",
+        "file": "tests/test-screenshots-all.ts",
+        "description": "On-demand screenshot rendering across surfaces",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 3661,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "library: page.screenshot() page / element / jpeg",
+            "passed": true
+          },
+          {
+            "name": "Selenium: driver.takeScreenshot() and element.takeScreenshot()",
+            "passed": true
+          },
+          {
+            "name": "MCP (native engine): memora_screenshot",
+            "passed": true
+          },
+          {
+            "name": "CDP Page.captureScreenshot (Puppeteer path)",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/screenshots.log"
+      },
+      {
+        "id": "uploads",
+        "category": "qa",
+        "file": "tests/test-file-upload.ts",
+        "description": "File upload via SDK/CDP/Selenium/FormData",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 1875,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "setInputFiles + multipart submit (binary-safe)",
+            "passed": true
+          },
+          {
+            "name": "empty selection sends empty part; multiple/non-file rejected",
+            "passed": true
+          },
+          {
+            "name": "multiple files (path + buffer payload)",
+            "passed": true
+          },
+          {
+            "name": "urlencoded form sends file name",
+            "passed": true
+          },
+          {
+            "name": "page JS: DataTransfer, new FormData(form), fetch upload",
+            "passed": true
+          },
+          {
+            "name": "CDP DOM.setFileInputFiles (Puppeteer path) + Playwright submit",
+            "passed": true
+          },
+          {
+            "name": "CDP rejects non-file input",
+            "passed": true
+          },
+          {
+            "name": "Playwright locator.setInputFiles(path)",
+            "passed": true
+          },
+          {
+            "name": "Playwright locator.setInputFiles(buffers, multiple)",
+            "passed": true
+          },
+          {
+            "name": "tagName uppercase, localName lowercase",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/uploads.log"
+      },
+      {
+        "id": "failure-snapshot",
+        "category": "qa",
+        "file": "tests/test-failure-snapshot.ts",
+        "description": "Script-free HTML+CSS failure snapshot artifacts",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 7083,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "recording off: no snapshot work",
+            "passed": true
+          },
+          {
+            "name": "failure snapshot: HTML+CSS inlined, scripts/handlers stripped, saved at failure time",
+            "passed": true
+          },
+          {
+            "name": "failure hook: retry outcome recorded; success reported as engine gap",
+            "passed": true
+          },
+          {
+            "name": "snapshot truncated at the size cap",
+            "passed": true
+          },
+          {
+            "name": "replay payload safely embedded",
+            "passed": true
+          },
+          {
+            "name": "real Chrome retry: missing element fails, existing element passes",
+            "passed": true
+          },
+          {
+            "name": "Playwright page.screenshot(): real 1280x720 PNG; Orbis.captureDomSnapshot over CDP",
+            "passed": true
+          },
+          {
+            "name": "Playwright trace snapshot streamer runs on Memora DOM (NamedNodeMap, baseURI, doctype, ownerDocument)",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/failure-snapshot.log"
+      },
+      {
+        "id": "cookie-ws",
+        "category": "qa",
+        "file": "tests/test-cookie-websocket.ts",
+        "description": "document.cookie & WebSocket support",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 1528,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "document.cookie read/write, HttpOnly hidden but still sent",
+            "passed": true
+          },
+          {
+            "name": "HttpOnly cookies protected from scripts",
+            "passed": true
+          },
+          {
+            "name": "Max-Age=0 deletes; Path scoping respected",
+            "passed": true
+          },
+          {
+            "name": "Secure cookies only from secure origins",
+            "passed": true
+          },
+          {
+            "name": "about:blank: empty, writes ignored",
+            "passed": true
+          },
+          {
+            "name": "WebSocket: relative URL, subprotocol, echo, handshake cookies/Origin/UA",
+            "passed": true
+          },
+          {
+            "name": "binary frames (arraybuffer)",
+            "passed": true
+          },
+          {
+            "name": "listener exception contained and reported",
+            "passed": true
+          },
+          {
+            "name": "browser-compatible errors (bad scheme, fragment, send while CONNECTING)",
+            "passed": true
+          },
+          {
+            "name": "open sockets closed when the page navigates",
+            "passed": true
+          },
+          {
+            "name": "firewall domain rules block WebSocket targets",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/cookie-ws.log"
+      },
+      {
+        "id": "phase1-mcp",
+        "category": "phases",
+        "file": "tests/test-phase1-mcp.ts",
+        "description": "Phase 1 MCP tests",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 1318,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "tools/list has every new tool with its parameters; memora_act lists all action types",
+            "passed": true
+          },
+          {
+            "name": "per-type validation gives clear errors and never reaches the engine",
+            "passed": true
+          },
+          {
+            "name": "arguments map onto act(target, type, text, ActOptions)",
+            "passed": true
+          },
+          {
+            "name": "memora_navigate: back / forward return the new view and reset the diff baseline; reload delegates",
+            "passed": true
+          },
+          {
+            "name": "memora_tabs: list / new / switch / close",
+            "passed": true
+          },
+          {
+            "name": "memora_wait: spec mapping, validation, failure is an error",
+            "passed": true
+          },
+          {
+            "name": "memora_dialog: status lists dialogs, policy sets accept / dismiss",
+            "passed": true
+          },
+          {
+            "name": "memora_emulate: options mapping, resolved state, device list",
+            "passed": true
+          },
+          {
+            "name": "memora_download / memora_pdf / memora_screenshot map their options",
+            "passed": true
+          },
+          {
+            "name": "classify(): capability of every new tool and act variant",
+            "passed": true
+          },
+          {
+            "name": "memora_tabs switch is checked against the destination tab URL",
+            "passed": true
+          },
+          {
+            "name": "download from a submit button needs both gates; memora_pdf is gated as download",
+            "passed": true
+          },
+          {
+            "name": "standard preset: download denied, upload / Enter-submit / wait-function need a confirmation that is not available",
+            "passed": true
+          },
+          {
+            "name": "confirm handler sees an accurate summary for an upload; approved upload runs",
+            "passed": true
+          },
+          {
+            "name": "page-changing new tools trigger the hidden-HTML rescan",
+            "passed": true
+          },
+          {
+            "name": "page output is masked; screenshots exempt; off by default",
+            "passed": true
+          },
+          {
+            "name": "placeholders typed back are restored before reaching the engine; stable across calls",
+            "passed": true
+          },
+          {
+            "name": "masking works with the firewall on, and the audit log keeps the placeholder",
+            "passed": true
+          },
+          {
+            "name": "error messages are masked, in the reply and in the audit log",
+            "passed": true
+          },
+          {
+            "name": "memora_wait value and memora_download url are unmasked",
+            "passed": true
+          },
+          {
+            "name": "engine trace masking is switched on and shares the server masker (no second placeholder set)",
+            "passed": true
+          },
+          {
+            "name": "Chrome options with --engine native are refused",
+            "passed": true
+          },
+          {
+            "name": "parseAgentBrowserOptions: Chrome flags imply the chrome engine",
+            "passed": true
+          },
+          {
+            "name": "parseAgentBrowserOptions: emulation flags",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/phase1-mcp.log"
+      },
+      {
+        "id": "phase1-native",
+        "category": "phases",
+        "file": "tests/test-phase1-native.ts",
+        "description": "Phase 1 native engine tests",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 5942,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "click fires pointer/mouse/focus/click in order, with modifier and button flags",
+            "passed": true
+          },
+          {
+            "name": "dblclick: two clicks then dblclick; rightclick: button 2 + contextmenu",
+            "passed": true
+          },
+          {
+            "name": "hover fires over/enter/move",
+            "passed": true
+          },
+          {
+            "name": "focus sets activeElement and fires focus/focusin",
+            "passed": true
+          },
+          {
+            "name": "type replaces key by key; fill replaces with beforeinput/input/change",
+            "passed": true
+          },
+          {
+            "name": "press: characters, Shift, Backspace, Control+A, Tab focus move, Enter submits",
+            "passed": true
+          },
+          {
+            "name": "select by value, by label, and multiple",
+            "passed": true
+          },
+          {
+            "name": "check/uncheck toggle only when needed (via click); radio uncheck errors",
+            "passed": true
+          },
+          {
+            "name": "scroll: element and window positions, wheel + scroll events",
+            "passed": true
+          },
+          {
+            "name": "upload sets files and fires input/change",
+            "passed": true
+          },
+          {
+            "name": "drag: dragstart/dragenter/dragover/drop/dragend with a shared DataTransfer",
+            "passed": true
+          },
+          {
+            "name": "goBack / goForward move through history; moved=false at the ends",
+            "passed": true
+          },
+          {
+            "name": "window.open and target=_blank open tabs; list/switch/close",
+            "passed": true
+          },
+          {
+            "name": "selector (visible/attached/detached/hidden), text, url (substring/glob/regex), function, time",
+            "passed": true
+          },
+          {
+            "name": "load / domcontentloaded / networkidle",
+            "passed": true
+          },
+          {
+            "name": "timeouts return ok:false with a detail instead of throwing",
+            "passed": true
+          },
+          {
+            "name": "alert/confirm/prompt under accept and dismiss are answered and recorded",
+            "passed": true
+          },
+          {
+            "name": "defaults, viewport, matchMedia width/dark + change listener",
+            "passed": true
+          },
+          {
+            "name": "locale: navigator.language, Intl default, Accept-Language header",
+            "passed": true
+          },
+          {
+            "name": "timezone: getTimezoneOffset, local getters, constructor, Intl and toString",
+            "passed": true
+          },
+          {
+            "name": "geolocation: position, watch updates, PERMISSION_DENIED when null",
+            "passed": true
+          },
+          {
+            "name": "offline: fetch fails, navigation fails, onLine + offline/online events",
+            "passed": true
+          },
+          {
+            "name": "device \"iPhone 15\": viewport, UA (page + network), touch, coarse pointer",
+            "passed": true
+          },
+          {
+            "name": "download by URL and by target: raw bytes, server filename, no overwrite",
+            "passed": true
+          },
+          {
+            "name": "pdf of a served PDF document is byte-equal to the original",
+            "passed": true
+          },
+          {
+            "name": "fullPage screenshot and element screenshot (PNG); print-to-PDF of an HTML page",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/phase1-native.log"
+      },
+      {
+        "id": "phase1-chrome",
+        "category": "phases",
+        "file": "tests/test-phase1-chrome.ts",
+        "description": "Phase 1 Chrome engine tests",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 33803,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "act: click options, dblclick, rightclick, hover, focus, press, fill, type, select, check, upload, drag",
+            "passed": true
+          },
+          {
+            "name": "act scroll: page by direction, element into view, element by amount",
+            "passed": true
+          },
+          {
+            "name": "goBack / goForward, moved=false at either end",
+            "passed": true
+          },
+          {
+            "name": "tabs: target=_blank and window.open become tabs; switch and close; never zero tabs",
+            "passed": true
+          },
+          {
+            "name": "wait: selector, @id, text, url (substring, glob, regex), load, function, time, timeout",
+            "passed": true
+          },
+          {
+            "name": "dialogs: accept by default, prompt text, dismiss policy, records and logs",
+            "passed": true
+          },
+          {
+            "name": "emulate: viewport, device, locale, timezone, geolocation, color scheme, offline; new tabs inherit",
+            "passed": true
+          },
+          {
+            "name": "constructor emulation applies on launch",
+            "passed": true
+          },
+          {
+            "name": "download: by URL (Content-Disposition, no overwrite) and by clicking a link; plain clicks are captured",
+            "passed": true
+          },
+          {
+            "name": "pdf: print an HTML page (default path), save the original of a shown PDF",
+            "passed": true
+          },
+          {
+            "name": "output paths: escapes are refused, existing files are never replaced",
+            "passed": true
+          },
+          {
+            "name": "tab changes forget @ids of the previous tab; shown documents survive switching away and back",
+            "passed": true
+          },
+          {
+            "name": "firewall: redirect hops of download/document fetches and popups are checked; recycle keeps one browser",
+            "passed": true
+          },
+          {
+            "name": "screenshot: fullPage taller than the viewport, element target, jpeg",
+            "passed": true
+          },
+          {
+            "name": "userDataDir: a persistent profile keeps cookies across restarts",
+            "passed": true
+          },
+          {
+            "name": "cdpUrl: attach to a running Chrome; the user's tabs are untouched; close() leaves it running",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/phase1-chrome.log"
+      },
+      {
+        "id": "phase1-e2e",
+        "category": "phases",
+        "file": "tests/test-phase1-e2e.ts",
+        "description": "Phase 1 E2E tests",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 135674,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "[native] tools/list exposes every Phase 1 tool",
+            "passed": true
+          },
+          {
+            "name": "[native] login: fill user/pass, press Enter in password submits the form",
+            "passed": true
+          },
+          {
+            "name": "[native] login: action IDs from the browse Action Map drive the flow",
+            "passed": true
+          },
+          {
+            "name": "[native] wizard: select/check/uncheck, next, back, forward, upload, finish",
+            "passed": true
+          },
+          {
+            "name": "[native] navigate: back at the start of history says so; reload works",
+            "passed": true
+          },
+          {
+            "name": "[native] tabs: popup from click opens a tab; switch, act, close, keep working in the opener",
+            "passed": true
+          },
+          {
+            "name": "[native] tabs: switch reply shows the popup page loaded (not about:blank)",
+            "passed": true
+          },
+          {
+            "name": "[native] tabs: switching to a missing id and closing a missing id are clear errors",
+            "passed": true
+          },
+          {
+            "name": "[native] tabs: closing the last tab leaves one blank tab that still works",
+            "passed": true
+          },
+          {
+            "name": "[native] wait: SPA content after 1.5s via text, selector and url; act right after",
+            "passed": true
+          },
+          {
+            "name": "[native] wait: timeouts are tool errors and return in time",
+            "passed": true
+          },
+          {
+            "name": "[native] dialogs: default accept; confirm/prompt return values seen by the page",
+            "passed": true
+          },
+          {
+            "name": "[native] dialogs: dismiss policy -> confirm false, prompt null; promptText with dismiss refused",
+            "passed": true
+          },
+          {
+            "name": "[native] dialogs: a dialog raised by memora_eval is answered too (no hang)",
+            "passed": true
+          },
+          {
+            "name": "[native] download by URL and by link click land in ORBIS_OUTPUT_DIR",
+            "passed": true
+          },
+          {
+            "name": "[native] download: hostile Content-Disposition and filename stay inside the output dir",
+            "passed": true
+          },
+          {
+            "name": "[native] download/pdf: ../ and absolute paths outside the output dir are refused",
+            "passed": true
+          },
+          {
+            "name": "[native] pdf of an HTML page and full-page screenshot",
+            "passed": true
+          },
+          {
+            "name": "[native] drag & drop (HTML5 DataTransfer)",
+            "passed": true
+          },
+          {
+            "name": "[native] hover menu (JS mouseenter) then click the revealed item",
+            "passed": true
+          },
+          {
+            "name": "[native] keyboard: Control+A then Backspace clears; Tab / Shift+Tab focus order; Control+K shortcut",
+            "passed": true
+          },
+          {
+            "name": "[native] type vs fill: type appends? fill replaces; unicode text round-trips",
+            "passed": true
+          },
+          {
+            "name": "[native] scroll: page scroll down loads more infinite-list items",
+            "passed": true
+          },
+          {
+            "name": "[native] JS-driven form submit (form.submit / requestSubmit / document.forms)",
+            "passed": true
+          },
+          {
+            "name": "[native] errors: unknown actionId, bad type combos, missing params",
+            "passed": true
+          },
+          {
+            "name": "[native] errors: unknown actionId fails fast (< 10s), names the id",
+            "passed": true
+          },
+          {
+            "name": "[native] errors: invalid wait / emulate / navigate args",
+            "passed": true
+          },
+          {
+            "name": "[native] adversarial: weird URLs are refused or handled without crashing the server",
+            "passed": true
+          },
+          {
+            "name": "[native] browse right after a failed navigation works",
+            "passed": true
+          },
+          {
+            "name": "[native] adversarial: file:// URL must not expose local files to the agent",
+            "passed": true
+          },
+          {
+            "name": "[native] adversarial: huge page (20k rows) browses in time with the full content and every action",
+            "passed": true
+          },
+          {
+            "name": "[native] adversarial: 12 tool calls sent at once all answer with the right ids, in order",
+            "passed": true
+          },
+          {
+            "name": "[native] adversarial: malformed JSON-RPC lines get errors, server survives",
+            "passed": true
+          },
+          {
+            "name": "[native] emulate via tool: locale/timezone/viewport/colorScheme/headers seen by page JS and server",
+            "passed": true
+          },
+          {
+            "name": "[native] emulate via tool: geolocation visible to the page",
+            "passed": true
+          },
+          {
+            "name": "[native] emulate via tool: device iPhone 15 -> UA in page and request headers, touch",
+            "passed": true
+          },
+          {
+            "name": "[native] emulate via tool: offline blocks navigation, back online works",
+            "passed": true
+          },
+          {
+            "name": "[native] emulate: new tabs inherit the emulation",
+            "passed": true
+          },
+          {
+            "name": "[native] emulate listDevices returns device names",
+            "passed": true
+          },
+          {
+            "name": "[native] emulation flags: page JS and Accept-Language reflect --locale/--timezone/--viewport/--color-scheme/--geolocation",
+            "passed": true
+          },
+          {
+            "name": "[native] emulation flags: tool can override a flag value later",
+            "passed": true
+          },
+          {
+            "name": "[native] emulation flags: --device Pixel 7 UA in request headers and page",
+            "passed": true
+          },
+          {
+            "name": "[native] mask-pii: email/phone/card masked in browse, html, extract, eval, inspect",
+            "passed": true
+          },
+          {
+            "name": "[native] mask-pii: agent types a placeholder back; the page and server get the real value",
+            "passed": true
+          },
+          {
+            "name": "[native] mask-pii: placeholder embedded in text and in memora_fill_form is restored",
+            "passed": true
+          },
+          {
+            "name": "[native] mask-pii: memora_wait text with a placeholder matches the real text",
+            "passed": true
+          },
+          {
+            "name": "[native] mask-pii: dialog messages and console logs are masked",
+            "passed": true
+          },
+          {
+            "name": "[native] firewall standard (no elicitation): fill is allowed, Enter-submit is refused, no POST sent",
+            "passed": true
+          },
+          {
+            "name": "[native] firewall standard: click submit / dblclick submit / type \"\\n\" / press Enter without target / upload / download / eval / pdf are gated",
+            "passed": true
+          },
+          {
+            "name": "[native] firewall standard: harmless actions still run (hover, focus, Tab, scroll, select, navigate back, tabs, wait text, dialog status)",
+            "passed": true
+          },
+          {
+            "name": "[native] firewall standard: a select whose onchange posts the form is held by the submit gate",
+            "passed": true
+          },
+          {
+            "name": "[native] firewall standard: firewall status and audit list the refused submit",
+            "passed": true
+          },
+          {
+            "name": "[native] firewall standard (elicitation accept): Enter-submit runs and the user saw a summary",
+            "passed": true
+          },
+          {
+            "name": "[native] firewall standard (elicitation decline): Enter-submit is refused and the user saw a summary",
+            "passed": true
+          },
+          {
+            "name": "[native] bad CLI flags exit non-zero with a message",
+            "passed": true
+          },
+          {
+            "name": "[chrome] tools/list exposes every Phase 1 tool",
+            "passed": true
+          },
+          {
+            "name": "[chrome] login: fill user/pass, press Enter in password submits the form",
+            "passed": true
+          },
+          {
+            "name": "[chrome] login: action IDs from the browse Action Map drive the flow",
+            "passed": true
+          },
+          {
+            "name": "[chrome] wizard: select/check/uncheck, next, back, forward, upload, finish",
+            "passed": true
+          },
+          {
+            "name": "[chrome] navigate: back at the start of history says so; reload works",
+            "passed": true
+          },
+          {
+            "name": "[chrome] tabs: popup from click opens a tab; switch, act, close, keep working in the opener",
+            "passed": true
+          },
+          {
+            "name": "[chrome] tabs: switch reply shows the popup page loaded (not about:blank)",
+            "passed": true
+          },
+          {
+            "name": "[chrome] tabs: switching to a missing id and closing a missing id are clear errors",
+            "passed": true
+          },
+          {
+            "name": "[chrome] tabs: closing the last tab leaves one blank tab that still works",
+            "passed": true
+          },
+          {
+            "name": "[chrome] wait: SPA content after 1.5s via text, selector and url; act right after",
+            "passed": true
+          },
+          {
+            "name": "[chrome] wait: timeouts are tool errors and return in time",
+            "passed": true
+          },
+          {
+            "name": "[chrome] dialogs: default accept; confirm/prompt return values seen by the page",
+            "passed": true
+          },
+          {
+            "name": "[chrome] dialogs: dismiss policy -> confirm false, prompt null; promptText with dismiss refused",
+            "passed": true
+          },
+          {
+            "name": "[chrome] dialogs: a dialog raised by memora_eval is answered too (no hang)",
+            "passed": true
+          },
+          {
+            "name": "[chrome] download by URL and by link click land in ORBIS_OUTPUT_DIR",
+            "passed": true
+          },
+          {
+            "name": "[chrome] download: hostile Content-Disposition and filename stay inside the output dir",
+            "passed": true
+          },
+          {
+            "name": "[chrome] download/pdf: ../ and absolute paths outside the output dir are refused",
+            "passed": true
+          },
+          {
+            "name": "[chrome] pdf of an HTML page and full-page screenshot",
+            "passed": true
+          },
+          {
+            "name": "[chrome] drag & drop (HTML5 DataTransfer)",
+            "passed": true
+          },
+          {
+            "name": "[chrome] hover menu (JS mouseenter) then click the revealed item",
+            "passed": true
+          },
+          {
+            "name": "[chrome] keyboard: Control+A then Backspace clears; Tab / Shift+Tab focus order; Control+K shortcut",
+            "passed": true
+          },
+          {
+            "name": "[chrome] type vs fill: type appends? fill replaces; unicode text round-trips",
+            "passed": true
+          },
+          {
+            "name": "[chrome] scroll: page scroll down loads more infinite-list items",
+            "passed": true
+          },
+          {
+            "name": "[chrome] JS-driven form submit (form.submit / requestSubmit / document.forms)",
+            "passed": true
+          },
+          {
+            "name": "[chrome] errors: unknown actionId, bad type combos, missing params",
+            "passed": true
+          },
+          {
+            "name": "[chrome] errors: unknown actionId fails fast (< 10s), names the id",
+            "passed": true
+          },
+          {
+            "name": "[chrome] errors: invalid wait / emulate / navigate args",
+            "passed": true
+          },
+          {
+            "name": "[chrome] adversarial: weird URLs are refused or handled without crashing the server",
+            "passed": true
+          },
+          {
+            "name": "[chrome] browse right after a failed navigation works",
+            "passed": true
+          },
+          {
+            "name": "[chrome] adversarial: file:// URL must not expose local files to the agent",
+            "passed": true
+          },
+          {
+            "name": "[chrome] adversarial: huge page (20k rows) browses in time with the full content and every action",
+            "passed": true
+          },
+          {
+            "name": "[chrome] adversarial: 12 tool calls sent at once all answer with the right ids, in order",
+            "passed": true
+          },
+          {
+            "name": "[chrome] adversarial: malformed JSON-RPC lines get errors, server survives",
+            "passed": true
+          },
+          {
+            "name": "[chrome] emulate via tool: locale/timezone/viewport/colorScheme/headers seen by page JS and server",
+            "passed": true
+          },
+          {
+            "name": "[chrome] emulate via tool: geolocation visible to the page",
+            "passed": true
+          },
+          {
+            "name": "[chrome] emulate via tool: device iPhone 15 -> UA in page and request headers, touch",
+            "passed": true
+          },
+          {
+            "name": "[chrome] emulate via tool: offline blocks navigation, back online works",
+            "passed": true
+          },
+          {
+            "name": "[chrome] emulate: new tabs inherit the emulation",
+            "passed": true
+          },
+          {
+            "name": "[chrome] emulate listDevices returns device names",
+            "passed": true
+          },
+          {
+            "name": "[chrome] server exits when the client closes stdin",
+            "passed": true
+          },
+          {
+            "name": "[chrome] emulation flags: page JS and Accept-Language reflect --locale/--timezone/--viewport/--color-scheme/--geolocation",
+            "passed": true
+          },
+          {
+            "name": "[chrome] emulation flags: tool can override a flag value later",
+            "passed": true
+          },
+          {
+            "name": "[chrome] emulation flags: --device Pixel 7 UA in request headers and page",
+            "passed": true
+          },
+          {
+            "name": "[chrome] mask-pii: email/phone/card masked in browse, html, extract, eval, inspect",
+            "passed": true
+          },
+          {
+            "name": "[chrome] mask-pii: agent types a placeholder back; the page and server get the real value",
+            "passed": true
+          },
+          {
+            "name": "[chrome] mask-pii: placeholder embedded in text and in memora_fill_form is restored",
+            "passed": true
+          },
+          {
+            "name": "[chrome] mask-pii: memora_wait text with a placeholder matches the real text",
+            "passed": true
+          },
+          {
+            "name": "[chrome] mask-pii: dialog messages and console logs are masked",
+            "passed": true
+          },
+          {
+            "name": "[chrome] firewall standard (no elicitation): fill is allowed, Enter-submit is refused, no POST sent",
+            "passed": true
+          },
+          {
+            "name": "[chrome] firewall standard: click submit / dblclick submit / type \"\\n\" / press Enter without target / upload / download / eval / pdf are gated",
+            "passed": true
+          },
+          {
+            "name": "[chrome] firewall standard: harmless actions still run (hover, focus, Tab, scroll, select, navigate back, tabs, wait text, dialog status)",
+            "passed": true
+          },
+          {
+            "name": "[chrome] firewall standard: a select whose onchange posts the form is held by the submit gate",
+            "passed": true
+          },
+          {
+            "name": "[chrome] firewall standard: firewall status and audit list the refused submit",
+            "passed": true
+          },
+          {
+            "name": "[chrome] firewall standard (elicitation accept): Enter-submit runs and the user saw a summary",
+            "passed": true
+          },
+          {
+            "name": "[chrome] firewall standard (elicitation decline): Enter-submit is refused and the user saw a summary",
+            "passed": true
+          },
+          {
+            "name": "[chrome] bad CLI flags exit non-zero with a message",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/phase1-e2e.log"
+      },
+      {
+        "id": "phase2-units",
+        "category": "phases",
+        "file": "tests/test-phase2-units.ts",
+        "description": "Phase 2 unit tests",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 906,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "RefRegistry keeps ids for the same nodes and for re-parsed equivalent elements",
+            "passed": true
+          },
+          {
+            "name": "SnapshotView: full first, then delta (added / changed / removed / content), full again on a new document",
+            "passed": true
+          },
+          {
+            "name": "NetworkMonitor: filters, latest mock wins, method filter, regex / glob / substring patterns",
+            "passed": true
+          },
+          {
+            "name": "redaction and HAR 1.2: credential headers hidden unless asked; request bodies only with bodies",
+            "passed": true
+          },
+          {
+            "name": "action cache: fingerprints match moved elements, parameters, secrets, names",
+            "passed": true
+          },
+          {
+            "name": "engine fallback: structural app-shell signals, challenges, registrable domains",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/phase2-units.log"
+      },
+      {
+        "id": "phase2-mcp-native",
+        "category": "phases",
+        "file": "tests/test-phase2-mcp.ts",
+        "description": "Phase 2 MCP native tests",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 6771,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "tools/list has the Phase 2 tools and snapshot options",
+            "passed": true
+          },
+          {
+            "name": "browse returns a full view with iframe content (same- and cross-origin) and a token footer",
+            "passed": true
+          },
+          {
+            "name": "memora_frames lists both iframes with parent and cross-origin flag",
+            "passed": true
+          },
+          {
+            "name": "@ids are stable across snapshots and when elements are inserted before them",
+            "passed": true
+          },
+          {
+            "name": "memora_act replies with a delta (changed content, savings in the footer); earlier ids still work",
+            "passed": true
+          },
+          {
+            "name": "memora_act works inside a same-origin iframe and a cross-origin iframe by @id",
+            "passed": true
+          },
+          {
+            "name": "snapshot options: interactiveOnly, selector, compact, maxDepth",
+            "passed": true
+          },
+          {
+            "name": "network log lists the page fetch with status, type, size and timing; secrets are redacted",
+            "passed": true
+          },
+          {
+            "name": "mock fulfils matching requests, abort fails them, unmock restores the network",
+            "passed": true
+          },
+          {
+            "name": "har writes a HAR 1.2 file in the output folder, redacted, and refuses paths outside it",
+            "passed": true
+          },
+          {
+            "name": "memora_cache records a login with fingerprints; password values are never stored",
+            "passed": true
+          },
+          {
+            "name": "replay needs the secret parameter, then runs without the model",
+            "passed": true
+          },
+          {
+            "name": "replay self-heals when elements moved and got other @ids",
+            "passed": true
+          },
+          {
+            "name": "replay stops with the page snapshot when an element cannot be found",
+            "passed": true
+          },
+          {
+            "name": "compile writes a parameterised TypeScript and JSON skill without the password",
+            "passed": true
+          },
+          {
+            "name": "classification: network log/clear read, mock/unmock script, har download; cache stop session, compile download",
+            "passed": true
+          },
+          {
+            "name": "replay steps are gated by the firewall like live calls",
+            "passed": true
+          },
+          {
+            "name": "a ToolModule that changes the page (no page content output) gets the page rescanned",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/phase2-mcp-native.log"
+      },
+      {
+        "id": "phase2-mcp-chrome",
+        "category": "phases",
+        "file": "tests/test-phase2-mcp.ts",
+        "description": "Phase 2 MCP chrome tests",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 21435,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "tools/list has the Phase 2 tools and snapshot options",
+            "passed": true
+          },
+          {
+            "name": "browse returns a full view with iframe content (same- and cross-origin) and a token footer",
+            "passed": true
+          },
+          {
+            "name": "memora_frames lists both iframes with parent and cross-origin flag",
+            "passed": true
+          },
+          {
+            "name": "@ids are stable across snapshots and when elements are inserted before them",
+            "passed": true
+          },
+          {
+            "name": "memora_act replies with a delta (changed content, savings in the footer); earlier ids still work",
+            "passed": true
+          },
+          {
+            "name": "memora_act works inside a same-origin iframe and a cross-origin iframe by @id",
+            "passed": true
+          },
+          {
+            "name": "snapshot options: interactiveOnly, selector, compact, maxDepth",
+            "passed": true
+          },
+          {
+            "name": "network log lists the page fetch with status, type, size and timing; secrets are redacted",
+            "passed": true
+          },
+          {
+            "name": "mock fulfils matching requests, abort fails them, unmock restores the network",
+            "passed": true
+          },
+          {
+            "name": "har writes a HAR 1.2 file in the output folder, redacted, and refuses paths outside it",
+            "passed": true
+          },
+          {
+            "name": "memora_cache records a login with fingerprints; password values are never stored",
+            "passed": true
+          },
+          {
+            "name": "replay needs the secret parameter, then runs without the model",
+            "passed": true
+          },
+          {
+            "name": "replay self-heals when elements moved and got other @ids",
+            "passed": true
+          },
+          {
+            "name": "replay stops with the page snapshot when an element cannot be found",
+            "passed": true
+          },
+          {
+            "name": "compile writes a parameterised TypeScript and JSON skill without the password",
+            "passed": true
+          },
+          {
+            "name": "classification: network log/clear read, mock/unmock script, har download; cache stop session, compile download",
+            "passed": true
+          },
+          {
+            "name": "replay steps are gated by the firewall like live calls",
+            "passed": true
+          },
+          {
+            "name": "a ToolModule that changes the page (no page content output) gets the page rescanned",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/phase2-mcp-chrome.log"
+      },
+      {
+        "id": "phase2-fallback",
+        "category": "phases",
+        "file": "tests/test-phase2-fallback.ts",
+        "description": "Phase 2 engine fallback tests",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 3410,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "auto starts native; a server-rendered page stays native and is remembered",
+            "passed": true
+          },
+          {
+            "name": "an app shell is re-run in Chrome with the cookies, and Chrome is remembered for the domain",
+            "passed": true
+          },
+          {
+            "name": "a new domain starts native again; actions work on whichever engine is active",
+            "passed": true
+          },
+          {
+            "name": "memora_engine use switches now, reloads the page and remembers the choice",
+            "passed": true
+          },
+          {
+            "name": "the remembered engine is used directly by a new server (engine-cache.json)",
+            "passed": true
+          },
+          {
+            "name": "with a fixed engine, memora_engine reports it and refuses to switch",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/phase2-fallback.log"
+      },
+      {
+        "id": "phase3-webbotauth",
+        "category": "phases",
+        "file": "tests/test-phase3-webbotauth.ts",
+        "description": "Phase 3 Web Bot Auth tests",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 333,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "JWK thumbprint of the RFC 9421 key matches the draft keyid (RFC 8037 A.3)",
+            "passed": true
+          },
+          {
+            "name": "RFC 7638 §3.1 RSA thumbprint example",
+            "passed": true
+          },
+          {
+            "name": "draft Appendix E.2.1 vector: signature base and signature reproduce exactly",
+            "passed": true
+          },
+          {
+            "name": "draft Appendix E.2.1 vector verifies; tampering is rejected",
+            "passed": true
+          },
+          {
+            "name": "draft Appendix E.2.2 legacy sf-string Signature-Agent verifies",
+            "passed": true
+          },
+          {
+            "name": "draft Appendix E.2.3 signed directory response reproduces exactly",
+            "passed": true
+          },
+          {
+            "name": "signer: expiry, nonce, extra components, price headers covered, foreign Signature-Agent members kept",
+            "passed": true
+          },
+          {
+            "name": "key rotation: directory publishes old and new, signer uses newest valid",
+            "passed": true
+          },
+          {
+            "name": "directory handler over node:http, fetched and proof-checked",
+            "passed": true
+          },
+          {
+            "name": "verifier ignores signatures with another tag and rejects unknown keys",
+            "passed": true
+          },
+          {
+            "name": "structured-field dictionary round-trip",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/phase3-webbotauth.log"
+      },
+      {
+        "id": "phase3-webmcp",
+        "category": "phases",
+        "file": "tests/test-phase3-webmcp.ts",
+        "description": "Phase 3 WebMCP tests",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 2877,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "native: before the shim the page sees no WebMCP",
+            "passed": true
+          },
+          {
+            "name": "native: shim installs spec-shaped APIs once",
+            "passed": true
+          },
+          {
+            "name": "native: duplicate names are rejected, toolchange fires, abort unregisters",
+            "passed": true
+          },
+          {
+            "name": "native: discovery lists exposed tools with schemas and annotations",
+            "passed": true
+          },
+          {
+            "name": "native: calls run the page's code and return parsed JSON",
+            "passed": true
+          },
+          {
+            "name": "native: memora_webmcp tool module (list → read, call → interact/submit)",
+            "passed": true
+          },
+          {
+            "name": "native: addInitScript puts the shim in the page and its iframe before their scripts",
+            "passed": true
+          },
+          {
+            "name": "chrome: before the shim the page sees no WebMCP",
+            "passed": true
+          },
+          {
+            "name": "chrome: shim installs spec-shaped APIs once",
+            "passed": true
+          },
+          {
+            "name": "chrome: duplicate names are rejected, toolchange fires, abort unregisters",
+            "passed": true
+          },
+          {
+            "name": "chrome: discovery lists exposed tools with schemas and annotations",
+            "passed": true
+          },
+          {
+            "name": "chrome: calls run the page's code and return parsed JSON",
+            "passed": true
+          },
+          {
+            "name": "chrome: memora_webmcp tool module (list → read, call → interact/submit)",
+            "passed": true
+          },
+          {
+            "name": "chrome: addInitScript puts the shim in the page and its iframe before their scripts",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/phase3-webmcp.log"
+      },
+      {
+        "id": "phase3-login",
+        "category": "phases",
+        "file": "tests/test-phase3-login.ts",
+        "description": "Phase 3 login flow tests",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 6435,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "RFC 4226 Appendix D HOTP vectors",
+            "passed": true
+          },
+          {
+            "name": "RFC 6238 Appendix B TOTP vectors (SHA1, SHA256, SHA512, 8 digits)",
+            "passed": true
+          },
+          {
+            "name": "base32 round trip and otpauth:// parsing",
+            "passed": true
+          },
+          {
+            "name": "AES-256-GCM + scrypt file: round trip, wrong passphrase and tampering rejected",
+            "passed": true
+          },
+          {
+            "name": "file provider stores entries encrypted, with origin bindings",
+            "passed": true
+          },
+          {
+            "name": "env provider only reaches prefixed variables",
+            "passed": true
+          },
+          {
+            "name": "command provider runs without a shell and hides CLI output on failure",
+            "passed": true
+          },
+          {
+            "name": "origin binding is enforced, unbound refs refused by default",
+            "passed": true
+          },
+          {
+            "name": "redactor scrubs raw, URL-encoded, JSON-escaped and base64 forms",
+            "passed": true
+          },
+          {
+            "name": "code extraction: default digits, custom pattern, sender filter",
+            "passed": true
+          },
+          {
+            "name": "file inbox ignores codes already in the file and picks up the appended one",
+            "passed": true
+          },
+          {
+            "name": "HTTP inbox polls JSON messages and honours \"from\"",
+            "passed": true
+          },
+          {
+            "name": "memora_vault_fill fills username/password; output is masked",
+            "passed": true
+          },
+          {
+            "name": "page content echoing the secret comes back redacted (WebMCP output)",
+            "passed": true
+          },
+          {
+            "name": "memora_totp fills the current code; without actionId no code is returned",
+            "passed": true
+          },
+          {
+            "name": "memora_otp waits for the inbox and fills the code",
+            "passed": true
+          },
+          {
+            "name": "listing refs shows names and bindings only; unbound / foreign refs fail without leaking",
+            "passed": true
+          },
+          {
+            "name": "fillSecret hook is preferred when the engine has it",
+            "passed": true
+          },
+          {
+            "name": "classification: fills are interact + session; listing is read",
+            "passed": true
+          },
+          {
+            "name": "no secret in any output or log line",
+            "passed": true
+          },
+          {
+            "name": "memora_passkey on the native engine explains it needs Chrome",
+            "passed": true
+          },
+          {
+            "name": "enable → site registers a discoverable passkey → list → sign in → remove",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/phase3-login.log"
+      },
+      {
+        "id": "phase3-live",
+        "category": "phases",
+        "file": "tests/test-phase3-live.ts",
+        "description": "Phase 3 live view tests",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 35404,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "token required, wrong Host refused, viewer + status + frame + MJPEG served",
+            "passed": true
+          },
+          {
+            "name": "viewer input maps to CDP Input events",
+            "passed": true
+          },
+          {
+            "name": "frames saved under <output>/video/<name>/, HTML replay without ffmpeg",
+            "passed": true
+          },
+          {
+            "name": "a failing ffmpeg falls back to the HTML replay",
+            "passed": true
+          },
+          {
+            "name": "memora_live start (take-over) → frames stream → clicks and keys reach the page",
+            "passed": true
+          },
+          {
+            "name": "memora_record_video on Chrome while live view runs, then both stop",
+            "passed": true
+          },
+          {
+            "name": "memora_live on native streams screenshots; take-over is reported as unavailable",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/phase3-live.log"
+      },
+      {
+        "id": "phase3-payments",
+        "category": "phases",
+        "file": "tests/test-phase3-payments.ts",
+        "description": "Phase 3 payments guard tests",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 534,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "x402 v2 spec example header → structured PaymentRequired",
+            "passed": true
+          },
+          {
+            "name": "x402 v1 body (maxAmountRequired) and non-402 responses",
+            "passed": true
+          },
+          {
+            "name": "Cloudflare pay-per-crawl headers, errors and settlement",
+            "passed": true
+          },
+          {
+            "name": "disabled / missing policy refuses everything",
+            "passed": true
+          },
+          {
+            "name": "per-request, per-day, payee, network and scheme rules",
+            "passed": true
+          },
+          {
+            "name": "x402: quote, approval, PAYMENT-SIGNATURE retry, settlement and receipt",
+            "passed": true
+          },
+          {
+            "name": "declined approval pays nothing; no approver configured refuses",
+            "passed": true
+          },
+          {
+            "name": "pay per crawl: signed request, crawler-exact-price covered by the signature, daily cap",
+            "passed": true
+          },
+          {
+            "name": "fake signer never sends crawl prices to non-local hosts",
+            "passed": true
+          },
+          {
+            "name": "intent mandate shape, checks and JWS signing",
+            "passed": true
+          },
+          {
+            "name": "open payment mandate constraints gate the pay flow",
+            "passed": true
+          },
+          {
+            "name": "classification: quote → read; pay → submit + a second submit gate naming amount and payee",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/phase3-payments.log"
+      },
+      {
+        "id": "phase3-mcp",
+        "category": "phases",
+        "file": "tests/test-phase3-mcp.ts",
+        "description": "Phase 3 MCP tests",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 1156,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "tools/list includes the Phase 3 tools",
+            "passed": true
+          },
+          {
+            "name": "WebMCP list runs without confirmation; a state-changing call is confirmed",
+            "passed": true
+          },
+          {
+            "name": "vault fill asks for the credential use and never shows the value",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/phase3-mcp.log"
+      },
+      {
+        "id": "phase3-e2e",
+        "category": "phases",
+        "file": "tests/test-phase3-e2e.ts",
+        "description": "Phase 3 E2E tests",
+        "status": "passed",
+        "exitCode": 0,
+        "durationMs": 5310,
+        "metrics": [],
+        "cases": [
+          {
+            "name": "native: every request is signed (redirect hop, subresources, fetch(), cross-site iframe) and verifies",
+            "passed": true
+          },
+          {
+            "name": "native: signing coexists with network mocks (mocked requests never leave; the rest still verify)",
+            "passed": true
+          },
+          {
+            "name": "native: WebMCP tools registered at page load are listed and called via tools/call",
+            "passed": true
+          },
+          {
+            "name": "native: vault fill puts the secret in the page, never in output, trace, HAR or cache",
+            "passed": true
+          },
+          {
+            "name": "native: 402 → quote → pay needs a person's approval; paid page comes back wrapped",
+            "passed": true
+          },
+          {
+            "name": "chrome: every request is signed (redirect hop, subresources, fetch(), cross-site iframe) and verifies",
+            "passed": true
+          },
+          {
+            "name": "chrome: signing coexists with network mocks (mocked requests never leave; the rest still verify)",
+            "passed": true
+          },
+          {
+            "name": "chrome: WebMCP tools registered at page load are listed and called via tools/call",
+            "passed": true
+          },
+          {
+            "name": "chrome: vault fill puts the secret in the page, never in output, trace, HAR or cache",
+            "passed": true
+          },
+          {
+            "name": "chrome: 402 → quote → pay needs a person's approval; paid page comes back wrapped",
+            "passed": true
+          },
+          {
+            "name": "auto: after the switch, module tools act on the active (Chrome) engine with the shim installed",
+            "passed": true
+          }
+        ],
+        "errorSummary": "",
+        "logFile": "logs/phase3-e2e.log"
+      }
+    ]
+  }
+}

@@ -35,7 +35,7 @@ Because it skips layout and painting, it starts quickly and uses little memory. 
 | :--- | :--- |
 | Parse HTML into a standards-style DOM | Compute live CSS layout, positions or sizes during navigation (bounding boxes are synthetic) |
 | Run classic and module `<script>`s, including external ones | Apply CSS stylesheets during `goto()` (only inline `style` and the `hidden` attribute affect visibility) |
-| Support `fetch()`, `WebSocket`, `document.cookie`, `FormData`/`File`/`DataTransfer`, timers, `localStorage`, `sessionStorage` | Provide `Worker`, `crypto`, `indexedDB`, `customElements`, `EventSource`, or live `MutationObserver` callbacks (see [JavaScript compatibility](#javascript-compatibility)) |
+| Support `fetch()`, `WebSocket`, `document.cookie`, `FormData`/`File`/`DataTransfer`, timers, `localStorage`, `sessionStorage` | Provide `Worker`, `indexedDB`, `EventSource`, or live `MutationObserver` callbacks (see [JavaScript compatibility](#javascript-compatibility)) |
 | Work very well on server-rendered and moderate-JS pages | Reliably run heavy client-rendered single-page apps that depend on missing browser APIs |
 | Render real PNG/JPEG screenshots lazily via Chrome/Edge (with JS off) when requested, and capture script-free HTML+CSS failure snapshots | Run a 60 FPS compositor, print PDFs, or draw Canvas/WebGL |
 | Follow redirects, upload files (`<input type="file">`, `multipart/form-data`), submit forms, follow links, keep history | Load iframes or shadow DOM, or download binary files |
@@ -75,7 +75,7 @@ When you call `goto(url)` (or a server receives a navigation), Orbis does the fo
 3. **Run scripts.** It runs scripts in the same order a browser parser would:
    - Classic scripts run in document order. External ones are downloaded in parallel but executed in order.
    - `defer` scripts run after them, then `async` scripts.
-   - Module scripts (`type="module"`) are bundled with esbuild, then run like deferred or async scripts.
+   - Module scripts (`type="module"`) are loaded as one module graph per page (each module once), then run like deferred or async scripts.
    - Data blocks (`type="application/json"`, templates and so on) never run.
    - Each batch of scripts has a 5-second watchdog. A script that runs longer is stopped and an error is logged to the page console.
    - Pages without scripts never create a JavaScript context.
@@ -93,7 +93,7 @@ Page scripts run in a Node.js `vm` context with a DOM that implements the most c
 | :--- | :--- |
 | `document` (`cookie`, `baseURI`, `URL`, `doctype`), `window` (`self`, `top`, `parent`), `location`, `navigator`, `screen`, `console` | `Worker`, `EventSource` |
 | `WebSocket` (text & binary, subprotocols, proxy/cookie/firewall-aware) | `alert`, `confirm`, `prompt` |
-| `fetch`, `Headers`, `Request`, `Response`, `FormData`, `File`, `DataTransfer`, `Blob`, `AbortController` | `crypto`, `indexedDB`, `customElements` |
+| `fetch`, `Headers`, `Request`, `Response`, `FormData`, `File`, `DataTransfer`, `Blob`, `AbortController` | `indexedDB` |
 | `XMLHttpRequest` (built on `fetch`, async only), `history` (`pushState`, `replaceState`, `back`, `forward`) | |
 | `Event`, `CustomEvent`, `MouseEvent`, `KeyboardEvent` and other event constructors, `EventTarget`, `XMLSerializer` | |
 | `setTimeout`, `setInterval`, `clearTimeout`, `clearInterval`, `queueMicrotask`, `requestAnimationFrame`, `requestIdleCallback` | |

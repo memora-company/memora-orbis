@@ -41,7 +41,7 @@ Useful extra arguments (add them to `args`):
 
 ## The 47 tools
 
-The core tools are listed below. Orbis 0.5.0 has 47 in total: also `memora_handoff`, `memora_firewall`, `memora_extract_schema`, `memora_smart_search`, `memora_smart_wait`, `memora_screenshot`, `memora_vault`, `memora_blackboard`, and the 24 tools added in 0.5.0 (tabs, waits, dialogs, emulation, downloads, PDF, network log, login helpers, QA and banner cleanup). See [MCP server](../../docs/mcp.md#tool-reference) for every tool and flag.
+The core tools are listed below. Orbis 0.5.2 has 47 in total: also `memora_handoff`, `memora_firewall`, `memora_extract_schema`, `memora_smart_search`, `memora_smart_wait`, `memora_screenshot`, `memora_vault`, `memora_blackboard`, and the 24 tools added in 0.5.2 (tabs, waits, dialogs, emulation, downloads, PDF, network log, login helpers, QA and banner cleanup). See [MCP server](../../docs/mcp.md#tool-reference) for every tool and flag.
 
 | Tool | Purpose |
 | :--- | :--- |

@@ -458,10 +458,21 @@ interface NavigateOptions {
   headers?: Record<string, string>;
   history?: 'push' | 'replace' | 'none'; // default 'push'
   settleTimeoutMs?: number;      // default page.settleTimeoutMs (5000); 0 disables
+  waitUntil?: 'load' | 'domcontentloaded' | 'commit'; // default 'load' (0.5.2+)
 }
 ```
 
-Loading sequence: request with manual redirect following (up to 20 hops, cookies captured on every hop, 303 and POST→301/302 become GET) → parse HTML → run classic scripts in document order (external ones downloaded in parallel), then `defer`, then `async`; module scripts are bundled → wait until fetch/XHR/short timers are idle (bounded by `settleTimeoutMs` and the timeout) → follow `window.location` assignments made by scripts (up to 5). Pages without scripts never create a JS context.
+Loading sequence: request with manual redirect following (up to 20 hops, cookies captured on every hop, 303 and POST→301/302 become GET) → parse HTML → run classic scripts in document order (external ones downloaded in parallel), then `defer`, then `async`; module scripts run with the `defer`/`async` ones → wait until fetch/XHR/short timers are idle (bounded by `settleTimeoutMs` and the timeout) → follow `window.location` assignments made by scripts (up to 5). Pages without scripts never create a JS context.
+
+`waitUntil` (0.5.2+) decides how much of that sequence `goto()` waits for:
+
+| Value | What has happened when `goto()` returns |
+| :--- | :--- |
+| `'load'` (default) | All scripts ran, `async` ones too, and the page settled |
+| `'domcontentloaded'` | Inline, blocking, `defer` and module scripts ran. `async` scripts keep loading in the background |
+| `'commit'` | The HTML is parsed. No scripts run, so use it only for server-rendered pages |
+
+`<script nomodule>` is skipped (0.5.2+).
 
 ```ts
 await page.goto('https://api.example.com/search', {

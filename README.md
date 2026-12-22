@@ -10,7 +10,7 @@
 
 [![npm version](https://img.shields.io/npm/v/@memoracompany/memora-orbis.svg?style=flat-square&color=blue)](https://www.npmjs.com/package/@memoracompany/memora-orbis)
 [![PyPI](https://img.shields.io/pypi/v/memora-orbis.svg?style=flat-square&color=brightgreen)](https://pypi.org/project/memora-orbis/)
-[![Changelog](https://img.shields.io/badge/Changelog-v0.5.1-blue.svg?style=flat-square)](./CHANGELOG.md)
+[![Changelog](https://img.shields.io/badge/Changelog-v0.5.2-blue.svg?style=flat-square)](./CHANGELOG.md)
 [![License: Evaluation & Commercial](https://img.shields.io/badge/License-Community%20Evaluation-orange.svg?style=flat-square)](./LICENSE.md)
 [![CDP](https://img.shields.io/badge/CDP-Supported-blueviolet.svg?style=flat-square)](./docs/playwright-puppeteer.md)
 [![WebDriver](https://img.shields.io/badge/WebDriver-Supported-orange.svg?style=flat-square)](./docs/selenium-webdriver.md)
@@ -30,7 +30,26 @@
 
 ---
 
-Version 0.5.0 is out. The MCP server has 47 tools, and there is a session daemon for shell use, an A2A server and a firewall check for data copied between sites. Changes are listed in the [changelog](./CHANGELOG.md#050---2026-12-22). Read the [upgrade guide](./docs/upgrading.md#upgrading-from-040-to-050) if you are on 0.4.0.
+**Version 0.5.2** loads real pages faster (HTTP/2, one ES module graph per page) and gives every page its own prototypes, so pages cannot affect each other. Changes are listed in the [changelog](./CHANGELOG.md). Read the [upgrade guide](./docs/upgrading.md) before you move from an older version.
+
+## Benchmarks
+
+| | Orbis | Chrome | Edge |
+| :--- | ---: | ---: | ---: |
+| Load: MDN article | **232 ms** | 250 ms | 252 ms |
+| Load: Wikipedia article | **616 ms** | 794 ms | 892 ms |
+| Load: Hacker News | **1,125 ms** | 1,373 ms | 1,272 ms |
+| Load: GitHub repository | 831 ms | **640 ms** | 718 ms |
+| Load: memora.company/orbis | **307 ms** | 412 ms | 404 ms |
+| Load: example.com | **80 ms** | 97 ms | 89 ms |
+| 100 local pages, one tab | **353 ms** | 2,472 ms | 3,051 ms |
+| Memory, 10 tabs open | **144 MB** | 1,069 MB | 1,030 MB |
+
+Orbis 0.5.2 was faster on 5 of the 6 live sites. JavaScript was on and every page finished with 0 script errors. Orbis does not load images or draw the page, which Chrome and Edge do, so part of the difference is work it skips. "Load" is the page's load event. By default `goto()` also waits for requests the page starts afterwards, which takes 1.5 to 2 more seconds on MDN, GitHub and memora.company.
+
+One Windows 11 laptop, December 2026, median of 3 runs. Network times change from day to day.
+
+**Full reports:** [live websites](./reports/real-world-benchmark.md) · [speed and memory](./reports/benchmark-comparison.md) · [743 test cases in 44 suites](./reports/latest-report.md) · [how to run them yourself](./docs/testing-and-benchmarks.md)
 
 ## What is Orbis?
 
@@ -65,18 +84,11 @@ Your agent reads the map and acts with `@1`, `@2`, `label:Email`, `text=Sign in`
 - **Prompt injection firewall.** Off by default. When on, risky actions wait for approval, the agent is limited to sites you allow, text copied between sites is checked, and actions are written to a signed log. See [Firewall](./docs/prompt-injection-firewall.md).
 - **Stealth profile.** A consistent Chrome-on-Windows header profile and common automation-signal patches, on by default. See [Stealth](./docs/stealth.md) for exactly what it does and does not do.
 
-**Know the trade-offs.** Orbis skips live layout and painting during navigation—there is no live compositor and no shadow DOM, and page scripts run in a Node.js `vm` subset (without `Worker`, `crypto`, `indexedDB`, `customElements`, or `EventSource`). Screenshots and PDFs render on demand through an installed Chrome/Edge with JS off (falling back to a 1×1 placeholder over CDP/WebDriver if Chrome/Edge is absent or `ORBIS_SCREENSHOTS=0`). It is excellent on server-rendered and moderate-JS pages and may not work on heavy client-rendered apps. Read [Limitations and known issues](./docs/limitations.md) before you commit.
+**Know the trade-offs.** Orbis skips live layout and painting during navigation—there is no live compositor and no shadow DOM, and page scripts run in a Node.js `vm` subset (without `Worker`, `indexedDB`, or `EventSource`). Screenshots and PDFs render on demand through an installed Chrome/Edge with JS off (falling back to a 1×1 placeholder over CDP/WebDriver if Chrome/Edge is absent or `ORBIS_SCREENSHOTS=0`). It is excellent on server-rendered and moderate-JS pages and may not work on heavy client-rendered apps. Read [Limitations and known issues](./docs/limitations.md) before you commit.
 
 ---
 
-## Measured performance
-
-Measured by the Orbis team on one Windows 11 laptop (Node.js 22), October 2026. Measure on your own pages before you size anything.
-
-| Measurement | Headless Chrome | Orbis |
-| :--- | :--- | :--- |
-| Time to load 200 local test pages in one tab (median of 3, after start-up) | 3.4 s | **0.31 s** |
-| Memory with 10 tabs open | 1,154 MB | **107 MB** |
+## Token footprint
 
 On the four HTML fixtures in the Orbis benchmark, the distilled output used 33–40% fewer tokens than the raw HTML (37% on average), and parsing plus building the action map and Markdown took about 4 ms per page.
 
@@ -85,6 +97,33 @@ Token savings are not automatic on real sites. Each action line includes a CSS s
 ---
 
 ## Quickstart
+
+### Test, QA & Benchmark Reports (Real System Runs)
+
+Orbis ships with an enterprise test runner and an authentic multi-browser benchmark harness (`Orbis` vs. installed `Google Chrome`, `Microsoft Edge`, and `Mozilla Firefox` — zero fake data, PID-isolated memory scaling):
+
+- **Enterprise QA & Complex Test Case Catalog:** [docs/testing-and-benchmarks.md](./docs/testing-and-benchmarks.md)
+- **Authentic Multi-Browser Benchmark Report (local deterministic):** [Markdown](./reports/benchmark-comparison.md) · [Interactive HTML](./reports/benchmark-comparison.html) · [JSON](./reports/benchmark-comparison.json)
+- **Real-World Live Website Benchmark (public URLs):** [Markdown](./reports/real-world-benchmark.md) · [Interactive HTML](./reports/real-world-benchmark.html) · [JSON](./reports/real-world-benchmark.json)
+- **LLM Token ROI, 500-Page Soak (p50/p95/p99) & Security Evidence:** [Markdown](./reports/value-and-roi-report.md) · [Interactive HTML](./reports/value-and-roi-report.html) · [JSON](./reports/value-and-roi-report.json)
+- **All 44 test suites, with every test case:** [Markdown](./reports/latest-report.md) · [Interactive HTML](./reports/latest-report.html) · [JSON](./reports/latest-report.json)
+
+```bash
+npm run test:suite:list       # List all 44 suites by category
+npm run test:suite:perf       # Benchmarks, concurrency & RAM scaling
+npm run test:suite:core       # Engine, scripts, agents, declutter & docs
+npm run test:suite:security   # Firewall, data-flow, submit-guard, challenge, robots, proxy
+npm run test:suite:protocols  # CDP, WebDriver, Selenium, MCP, daemon & A2A
+npm run test:suite:qa         # Accessibility, Web Vitals, screenshots, uploads & WS
+npm run test:suite:phases     # Phase 1-3 end-to-end suites
+npm run test:suite:all        # Everything
+npm run benchmark:real        # Live websites: Orbis vs installed Chrome/Edge
+npm run benchmark:compare     # Authentic head-to-head benchmark (Orbis vs installed Chrome/Edge/Firefox)
+```
+
+The benchmarks need only `npm install` in this repository: they measure the published package, or the build in `ORBIS_TARGET`. The test suites need the engine source.
+
+Pass `--only <id>`, `--build`, `--timeout <ms>`, or `--target <path>` (defaults to `../memora-browser` or `ORBIS_TARGET`). `benchmark:compare` writes `reports/benchmark-comparison.{json,md,html}` with exact hardware specs, binary versions, PID-isolated memory scaling (1/5/10/20 tabs), multi-step workflows, link-dense token audit, and an honest browser decision matrix.
 
 ### Install
 
@@ -221,7 +260,7 @@ driver.quit()
 }
 ```
 
-Claude Code: `claude mcp add orbis -- npx -y @memoracompany/memora-orbis --mcp`. The full tool list is in [MCP server](./docs/mcp.md). To upgrade an existing setup, pin `@memoracompany/memora-orbis@0.5.0` and restart the client (see the [upgrade guide](./docs/upgrading.md#upgrading-from-040-to-050)).
+Claude Code: `claude mcp add orbis -- npx -y @memoracompany/memora-orbis --mcp`. The full tool list is in [MCP server](./docs/mcp.md). To upgrade an existing setup, pin `@memoracompany/memora-orbis@0.5.2` and restart the client (see the [upgrade guide](./docs/upgrading.md)).
 
 ---
 

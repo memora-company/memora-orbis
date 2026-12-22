@@ -100,11 +100,11 @@ async function main() {
 
     // 5. Fill the rest with stable locators
     const stateOk = agent.selectOption('label:State / Province', 'Maharashtra');
-    const nameOk = agent.act('placeholder:Enter full name', 'Priya Sharma');
+    const nameOk = await agent.act('placeholder:Enter full name', 'Priya Sharma');
     console.log(`5. state selected=${stateOk}, name typed=${nameOk}`);
 
     // 6. A type="button" with an onclick handler: a click event is all it needs
-    agent.act('text=Complete Registration');
+    await agent.act('text=Complete Registration');
     console.log(`6. Status: ${agent.page.querySelector('#status')?.textContent}`);
 
     // Page script errors never throw into your code; check the page console

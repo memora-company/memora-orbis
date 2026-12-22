@@ -77,7 +77,7 @@ The robots token cannot contain digits, spaces, `/` or dots. Use something like 
 
 Work through these causes in order:
 
-1. **The content is rendered by client-side JavaScript that Orbis cannot run.** Orbis executes page scripts in a lightweight DOM, not a full browser. While `document.cookie`, `WebSocket`, `FormData`, `File`, `DataTransfer`, `XMLHttpRequest` (async only), `history`, event constructors, `getComputedStyle`, `requestAnimationFrame`, and `element.style` are available, heavy modern bundles (React, Vue and Angular apps using `Worker`, `crypto`, `indexedDB`, `customElements`, or live `MutationObserver` callbacks) can throw or never render. See the [compatibility table](./limitations.md#2-javascript-and-dom-compatibility).
+1. **The content is rendered by client-side JavaScript that Orbis cannot run.** Orbis executes page scripts in a lightweight DOM, not a full browser. While `document.cookie`, `WebSocket`, `FormData`, `File`, `DataTransfer`, `XMLHttpRequest` (async only), `history`, event constructors, `getComputedStyle`, `requestAnimationFrame`, and `element.style` are available, heavy modern bundles (React, Vue and Angular apps using `Worker`, `indexedDB`, or live `MutationObserver` callbacks) can throw or never render. See the [compatibility table](./limitations.md#2-javascript-and-dom-compatibility).
    - Check the page console: `page.getLogs()` (SDK) or `memora_console` (MCP). Look for `TypeError`, `ReferenceError` and `[MemoraDOM] Error in ... handler`.
    - **Fix:** prefer server-rendered pages or the site's JSON API. For JavaScript-heavy pages in MCP, use the Chrome engine (`--engine chrome`) or enable `--chrome-retry` with `--engine native` to automatically diagnose whether an action works in real Chrome.
 2. **The data arrives after load.** `goto()` waits up to 5 seconds (the *settle* phase) for `fetch()` calls, their promise chains, and timers of 1 second or less. It ignores `setInterval` and longer timers.
@@ -117,7 +117,7 @@ Over CDP, register the stub with `Page.addScriptToEvaluateOnNewDocument` (Playwr
 
 ### `TypeError` or `ReferenceError` in a page event handler
 
-**Cause:** the page uses a browser API the native engine does not provide, such as `Worker`, `crypto`, `indexedDB`, `customElements`, `EventSource`, or `insertAdjacentHTML` (see [limitations.md](./limitations.md#2-javascript-and-dom-compatibility)). The error is logged as `[MemoraDOM] Error in <event> handler`, and the rest of that handler does not run. For example, a dependent dropdown might not be populated. **Fix:** often the reliable route is to set the final field values directly with `fillForm`, or to call the site's API. For JavaScript-heavy pages in MCP, use the Chrome engine (`--engine chrome`).
+**Cause:** the page uses a browser API the native engine does not provide, such as `Worker`, `indexedDB`, `EventSource` (see [limitations.md](./limitations.md#2-javascript-and-dom-compatibility)). The error is logged as `[MemoraDOM] Error in <event> handler`, and the rest of that handler does not run. For example, a dependent dropdown might not be populated. **Fix:** often the reliable route is to set the final field values directly with `fillForm`, or to call the site's API. For JavaScript-heavy pages in MCP, use the Chrome engine (`--engine chrome`).
 
 ### Prompts are huge, or the model context overflows
 
@@ -225,7 +225,7 @@ printf '%s\n' '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' '{"js
 ```
 
 6. **Stray stdout output.** Orbis writes its own notices (including the update notice) to stderr, so stdout carries only the MCP protocol. If something else in your launch command prints to stdout (for example a wrapper script), remove that output.
-7. **Tool names.** Tools are listed as `memora_*` (47 tools in 0.5.0). `orbis_*` names are accepted as aliases when called, but they are not listed. See [mcp.md](./mcp.md).
+7. **Tool names.** Tools are listed as `memora_*` (47 tools since 0.5.0). `orbis_*` names are accepted as aliases when called, but they are not listed. See [mcp.md](./mcp.md).
 
 ### MCP pages behave differently on my laptop and in CI
 
@@ -291,7 +291,7 @@ From 0.3.0+, `element.tagName` returns uppercase for HTML elements (`"BUTTON"`, 
 
 ### Content inside an `<iframe>` or a web component's shadow DOM is missing
 
-Iframes are not loaded. WebDriver `switch_to.frame()` raises `no such frame: Frames are not supported yet`. Shadow DOM is not supported (`element.shadowRoot` is `null`, and WebDriver raises `no such shadow root`). **Fix:** navigate directly to the iframe's `src` URL. There is no workaround for shadow DOM content.
+Iframes are not loaded. WebDriver `switch_to.frame()` raises `no such frame: Frames are not supported yet`. Page scripts can create shadow roots, but snapshots, Markdown and selectors do not look inside them, and WebDriver raises `no such shadow root`. **Fix:** navigate directly to the iframe's `src` URL. There is no workaround for shadow DOM content.
 
 ### Selenium `driver.get()` returns before the page's data has loaded
 
