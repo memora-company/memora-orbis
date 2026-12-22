@@ -27,7 +27,7 @@ All clients use the same command: `npx -y @memoracompany/memora-orbis --mcp`. (`
 }
 ```
 
-`ORBIS_NO_TELEMETRY=1` turns off the start-up version check. Keep it in MCP configs: the update notice is printed to stdout, which is the MCP message channel.
+`ORBIS_NO_TELEMETRY=1` turns off the start-up version check. It is optional: the notice goes to stderr, so it never mixes with MCP messages on stdout.
 
 Useful extra arguments (add them to `args`):
 
@@ -35,13 +35,13 @@ Useful extra arguments (add them to `args`):
 | :--- | :--- |
 | `--engine native` | Always use the built-in engine (fast, no Chrome needed) |
 | `--engine chrome` | Use the installed Chrome or Edge; better for JavaScript-heavy apps and local SPA dev servers. Fails at start-up if neither is installed |
-| (default `--engine auto`) | Chrome or Edge if found in a standard location, otherwise the built-in engine |
+| (default `--engine auto`) | Starts with the built-in engine and switches a site to an installed Chrome or Edge only when its pages need one |
 | `--obey-robots` | Respect robots.txt |
 | `--use-env-proxy` | Route through `HTTP_PROXY` / `HTTPS_PROXY` |
 
 ## The 47 tools
 
-The core tools are listed below. Orbis 0.5.2 has 47 in total: also `memora_handoff`, `memora_firewall`, `memora_extract_schema`, `memora_smart_search`, `memora_smart_wait`, `memora_screenshot`, `memora_vault`, `memora_blackboard`, and the 24 tools added in 0.5.2 (tabs, waits, dialogs, emulation, downloads, PDF, network log, login helpers, QA and banner cleanup). See [MCP server](../../docs/mcp.md#tool-reference) for every tool and flag.
+The core tools are listed below. Orbis 0.5.2 has 47 in total: also `memora_handoff`, `memora_firewall`, `memora_extract_schema`, `memora_smart_search`, `memora_smart_wait`, `memora_screenshot`, `memora_vault`, `memora_blackboard`, and the 24 tools added in 0.5.0 (tabs, waits, dialogs, emulation, downloads, PDF, network log, login helpers, QA and banner cleanup). See [MCP server](../../docs/mcp.md#tool-reference) for every tool and flag.
 
 | Tool | Purpose |
 | :--- | :--- |
@@ -73,16 +73,16 @@ npm start
 The client serves a small search page locally, starts `orbis --mcp --engine native`, and calls `initialize`, `tools/list`, `memora_browse`, `memora_fill_form` and `memora_extract`. Expected output (abridged):
 
 ```text
-Server: Orbis by Memora 0.1.2 (protocol 2024-11-05)
-Tools (15): memora_browse, memora_act, memora_diff, memora_fill_form, memora_session, ...
+Server: Orbis by Memora 0.5.2 (protocol 2024-11-05)
+Tools (47): memora_browse, memora_act, memora_diff, memora_fill_form, memora_session, ...
 
-# Page Loaded: Docs search (32.6ms)
+# Page Loaded: Docs search (31.6ms)
 URL: http://127.0.0.1:18095 [HTTP 200]
-Token Estimate: ~74 tokens | Interactive Elements: 2
+Token Estimate: ~42 tokens | Interactive Elements: 2
 
 === INTERACTIVE ACTION MAP (2 elements) ===
-[@1] [input] "Search docs" placeholder="Search docs" (selector: input[name="q"])
-[@2] [button] "Search" type="submit" (selector: ...)
+[@1] [input] "Search docs" placeholder="Search docs"
+[@2] [button] "Search" type="submit"
 ...
 Form fill completed! Filled 1 field(s), submitted form.
 Current URL: http://127.0.0.1:18095/search?q=mcp
@@ -97,5 +97,5 @@ Page Title: "Results for mcp"
 
 - Messages are newline-delimited JSON-RPC 2.0 on stdin/stdout. The server handles requests concurrently, so a client must wait for one tool call to finish before sending the next.
 - `memora_eval` runs arbitrary JavaScript, and `memora_session` reads and writes files on your machine. Only connect Orbis to assistants you trust, and review tool calls that touch files.
-- Typed values, including passwords, appear in later action maps and diffs, which the assistant reads. Prefer `memora_session` with a saved login over typing credentials.
+- Typed values do not appear in action maps or diffs (fields show `[FILLED]`), but the assistant that types a password has already read it. Prefer `memora_session` with a saved login over typing credentials.
 - Large pages produce large action maps. Ask the assistant to pass `focus` (for example `main`) and `exclude` (for example `["nav", "footer"]`).

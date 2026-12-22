@@ -61,7 +61,7 @@ interface LangChainToolLike {
 | `orbis_diff` | `{}` | Added, removed and changed counts, plus the summary. |
 | `orbis_fill_form` | `{ fields, submit? }` | `submit` defaults to `false` (fill only); pass `true` or a submit button locator to submit. Returns the count, URL and new action map. |
 
-The built-in tools return the full `actionMapText`, which includes a CSS selector per element and is not truncated. On large, link-dense pages that output can exceed the page's raw HTML in size. For production agents, write your own navigate/snapshot tool that formats `snap.actions` without selectors and caps the count (see `compact_actions` in the [Claude example](#anthropic-claude-tool-use)). Pass `focusSelector: 'main'` and `excludeSelectors: ['nav', 'footer']` where the page structure allows.
+The built-in tools return `actionMapText`: the first 80 actions, without CSS selectors. Large pages can still produce a lot of Markdown. For full control, write your own navigate/snapshot tool that formats `snap.actions` and sets your own cap (see `compact_actions` in the [Claude example](#anthropic-claude-tool-use)). Pass `focusSelector: 'main'` and `excludeSelectors: ['nav', 'footer']` where the page structure allows.
 
 Because these objects have no input schema, wrap them in `DynamicStructuredTool` so tool-calling models receive proper JSON schemas:
 
@@ -301,7 +301,7 @@ Notes for production:
 
 - All `tool_result` blocks for one assistant turn go back in a **single** user message, and failures are returned with `is_error: True` instead of being dropped.
 - The Orbis Python SDK talks to one shared page. Tool calls inside one turn run sequentially here, which is required. Do not parallelize them against the same daemon.
-- Bound what you send back. The raw `action_map_text` repeats a CSS selector on every line, often a long `nth-of-type` path. On link-dense pages a full snapshot can be **larger than the page's raw HTML** (measured on Hacker News: about 17,800 estimated tokens for the snapshot versus about 8,700 for the HTML). The `compact_actions` helper drops selectors and caps the list. Also trim with `browser.snapshot(focus_selector=..., exclude_selectors=[...])`, and send `diff()` summaries after in-page actions instead of whole snapshots ([best-practices.md](./best-practices.md)).
+- Bound what you send back. `action_map_text` lists the first 80 actions, but the Markdown of a large page can still be long (measured with 0.5.2: about 39,100 estimated tokens for a long Wikipedia article, 5,700 for the Hacker News front page). The `compact_actions` helper lets you set your own format and cap. Also trim with `browser.snapshot(focus_selector=..., exclude_selectors=[...])`, and send `diff()` summaries after in-page actions instead of whole snapshots ([best-practices.md](./best-practices.md)).
 - Typed values are hidden in later action maps (`[FILLED]`) and diffs, and password values are never included. Still, avoid letting the model type real secrets: load a saved session instead ([sessions-and-auth.md](./sessions-and-auth.md)).
 - `claude-opus-5-5` is the default model. `claude-sonnet-5-5` is a lower-cost alternative for high-volume browsing loops.
 - For Claude Opus 5.5 and Sonnet 5.5, the Anthropic API offers server-side refusal fallbacks (`fallbacks`, a beta parameter). See Anthropic's documentation on refusals and fallbacks if you need automatic rerouting rather than the simple stop shown above.
@@ -405,7 +405,7 @@ const config = getStagehandConfig(agent);
 
 Map `localBrowserUrl` to the CDP URL option of your Stagehand version (for example `localBrowserLaunchOptions: { cdpUrl }` in Stagehand v2). The helper's shape does not track Stagehand's API.
 
-> **Warning: Stagehand on Orbis is not verified for 0.1.0.** Stagehand's `observe`/`act`/`extract` rely on Chrome's accessibility tree and on Playwright features that Orbis does not implement (the CDP `Accessibility` domain returns nothing, and layout is synthetic). Expect failures. For LLM-driven actions on Orbis, use the built-in action map (`agent.snapshot()`, `agent.act()`), which covers the same need natively.
+> **Warning: Stagehand on Orbis is not verified.** Stagehand's `observe`/`act`/`extract` rely on Chrome's accessibility tree and on Playwright features that Orbis does not implement (the CDP `Accessibility` domain returns nothing, and layout is synthetic). Expect failures. For LLM-driven actions on Orbis, use the built-in action map (`agent.snapshot()`, `agent.act()`), which covers the same need natively.
 
 ## MCP-capable frameworks
 
@@ -422,7 +422,7 @@ You get 47 tools with descriptions and schemas, link-following clicks (`memora_a
 ## Design guidance for agent tools
 
 - **Navigate with URLs or clicks.** Give the model a navigation tool that takes a URL; clicks through `act()` also follow links and submit forms.
-- **Prefer stable locators in deterministic flows.** `@N` IDs are recomputed on every resolution. For scripted steps, use `label:`, `testid:` or CSS ([locators.md](./locators.md)).
+- **Prefer stable locators in deterministic flows.** `@N` IDs are valid only until the page navigates. For scripted steps, use `label:`, `testid:` or CSS ([locators.md](./locators.md)).
 - **Return diffs, not full pages, after in-page actions.** That keeps context small over long sessions.
 - **Bound every tool output.** Truncate Markdown, focus snapshots on `main`, exclude navigation and footers.
 - **Treat page text as untrusted.** Put an instruction in the system prompt and never give browsing agents tools with side effects outside the browser without human approval ([security.md](./security.md)).

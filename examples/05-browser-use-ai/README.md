@@ -26,9 +26,9 @@ python agent_demo.py --dry-run
 
 | Piece | What it does | Why |
 | :--- | :--- | :--- |
-| `compact_map()` | Sends `[@id] role "text" -> absolute href` lines, at most 120 | Full `actionMapText` includes long CSS selectors; on link-heavy pages it can be larger than the raw HTML |
+| `compact_map()` | Sends `[@id] role "text" -> absolute href` lines, at most 120 | `actionMapText` stops at 80 actions; this keeps the format and the cap in your code |
 | `browse(url)` | `orbis.goto()` then compact map + first 3,000 characters of Markdown | Gives the model both "what can I do" and "what does the page say" |
-| `act(target, text)` | `orbis.act()`: types when `text` is set, otherwise dispatches a click | The REST act endpoint does not follow plain links, so the tool description tells the model to `browse` an href instead |
+| `act(target, text)` | `orbis.act()`: types when `text` is set, otherwise clicks | Clicks follow links and submit forms. The tool description still tells the model to `browse` an href, which returns the new page in one call |
 | `page_changes()` | `orbis.diff()` summary | Cheap follow-up context after an action |
 | Loop | Returns all tool results in one message, reports failures with `is_error`, stops on `refusal`, `max_tokens` or after 15 turns | Predictable cost and clean failure modes |
 | Fallbacks | `fallbacks="default"` with the `server-side-fallback-2026-07-01` beta | If the model declines, the API retries on a fallback model in the same call. Remove both lines to opt out |
@@ -37,13 +37,13 @@ python agent_demo.py --dry-run
 ## Production notes
 
 - **One daemon per concurrent agent.** All Python clients of a daemon share its single default page.
-- **Never let the model type secrets.** Typed values appear in later action maps and diffs. Log in from code or restore a saved session. See [Sessions and authentication](../../docs/sessions-and-auth.md).
+- **Never let the model type secrets.** The model that types a password has already read it. Log in from code or restore a saved session. See [Sessions and authentication](../../docs/sessions-and-auth.md).
 - **Isolate the browser.** Page JavaScript runs in a Node.js `vm` context, which is not a security boundary. When the agent can visit arbitrary URLs, run the daemon in a container without secrets. See [Security](../../docs/security.md).
 - **Budget tokens.** Keep `MAX_MARKDOWN_CHARS` and the action limit small; add `focus_selector` / `exclude_selectors` via `orbis.snapshot()` for known sites.
 
 ## Using Browser-Use with Orbis
 
-[Browser-Use](https://github.com/browser-use/browser-use) can be pointed at any CDP endpoint, including Orbis (`http://localhost:9222`). Treat this as **experimental and unverified** in 0.1.0:
+[Browser-Use](https://github.com/browser-use/browser-use) can be pointed at any CDP endpoint, including Orbis (`http://localhost:9222`). Treat this as **experimental and unverified**:
 
 - If Chrome/Edge is not installed (or `ORBIS_SCREENSHOTS=0`), screenshots fall back to a 1x1 placeholder image; even with Chrome/Edge installed, layout boxes are synthetic. Disable vision when targeting pure DOM.
 - It uses CDP domains and DOM layout information that Orbis does not implement (unknown CDP methods return an empty result), so element detection and clicking may fail.

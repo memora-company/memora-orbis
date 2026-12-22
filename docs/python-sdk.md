@@ -358,9 +358,9 @@ Optional keys are omitted when empty, so use `.get()`.
 
 ```
 === INTERACTIVE ACTION MAP (3 elements) ===
-[@1] [link] "Go next" href="/next" (selector: html:nth-of-type(1) > body:nth-of-type(1) > nav:nth-of-type(1) > a:nth-of-type(1))
-[@2] [input] "Email" (selector: #email)
-[@3] [button] "Send" type="submit" (selector: ...)
+[@1] [link] "Go next" href="/next"
+[@2] [input] "Email"
+[@3] [button] "Send" type="submit"
 ```
 
 Values you type are not shown: a filled text field appears as `[FILLED]` in later action maps, diff summaries show `[filled]` or `[empty]`, and password values are never included.
@@ -543,7 +543,7 @@ for step in range(8):
         observation = agent.diff()["diff"]["summary"]
 ```
 
-Send the action map only after navigation, and send only the diff summary after in-page actions. Note that `action_map_text` repeats a CSS selector on every line. On link-dense pages a full snapshot can be larger than the raw HTML (measured on Hacker News: about 17,800 estimated tokens versus about 8,700). For production prompts, format `snap.actions` yourself without selectors and cap the count (see `compact_actions` in [integrations.md](./integrations.md#anthropic-claude-tool-use)), and use `snapshot(focus_selector="main", exclude_selectors=["nav", "footer"])` where possible.
+Send the action map only after navigation, and send only the diff summary after in-page actions. `action_map_text` lists the first 80 actions, without CSS selectors; `snap.actions` has all of them. The Markdown of a large page can still be long (measured with 0.5.2: about 39,100 estimated tokens for a long Wikipedia article). To control the size, format `snap.actions` yourself and cap the count (see `compact_actions` in [integrations.md](./integrations.md#anthropic-claude-tool-use)), and use `snapshot(focus_selector="main", exclude_selectors=["nav", "footer"])` where possible.
 
 ### 2. Log in once, reuse the session
 
@@ -628,7 +628,7 @@ res = agent.fill_form({"label:Full name": "Priya Sharma"}, submit="text=Continue
 - [ ] Pass `submit=True` (or a button locator) to `fill_form()` when the form should be submitted. The default only fills.
 - [ ] Store session files as secrets, and remember the paths are on the daemon host, inside its session folder.
 - [ ] Re-snapshot before acting if page scripts may have changed the DOM.
-- [ ] Pin both versions: `memora-orbis==0.5.2` in Python and `@memoracompany/memora-orbis@0.5.2` for the daemon.
+- [ ] Pin the same version on both sides: `memora-orbis==<version>` in Python and `@memoracompany/memora-orbis@<version>` for the daemon.
 
 ## Known issues
 

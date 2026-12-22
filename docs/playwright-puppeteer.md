@@ -232,7 +232,7 @@ From `src/cdp/dispatcher.ts`. Any method in an unlisted domain returns `{}` with
 
 Events emitted: `Target.targetCreated`, `Target.targetDestroyed`, `Target.attachedToTarget`, `Target.detachedFromTarget`, `Page.frameNavigated`, `Page.frameStartedLoading`, `Page.frameStoppedLoading`, `Page.frameRequestedNavigation`, `Page.domContentEventFired`, `Page.loadEventFired`, `Page.lifecycleEvent`, `Runtime.executionContextCreated`, `Runtime.executionContextsCleared`, `Network.requestWillBeSent`, `Network.responseReceived`, `Network.loadingFinished`.
 
-`Browser.getVersion` reports `product: "MemoraEngine/<version>"` (for example `MemoraEngine/0.2.0`), while `/json/version` reports `Browser: "Chrome/130.0.0.0"` for client compatibility.
+`Browser.getVersion` reports `product: "MemoraEngine/<version>"` (for example `MemoraEngine/0.5.2`), while `/json/version` reports `Browser: "Chrome/130.0.0.0"` for client compatibility.
 
 ## Discovery endpoints
 

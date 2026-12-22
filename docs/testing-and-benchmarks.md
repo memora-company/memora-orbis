@@ -44,7 +44,7 @@ This guide documents every test category, complex real-world website scenario, Q
 
 ### D. Link-Dense News/Index Stress Test (`linkDense` — Honest Token Audit)
 - **Complexity:** 100+ outbound links with nested metadata spans (mirrors Hacker News / GitHub Explore front pages).
-- **Why included:** Intentionally exposes where **full CSS selector maps** inflate token counts above raw HTML so teams know to switch to **compact action maps** or `focusSelector` / `excludeSelectors`.
+- **Why included:** Shows how **CSS selectors in the map** (`compactSelectors: false`) push token counts above raw HTML, compared with the default compact lines.
 
 ### E. Auth, Sessions, Cookies, File Uploads & WebSockets
 - **Complexity:** `HttpOnly`/`Secure`/`Path` `document.cookie` enforcement, session save/restore JSON, `<input type="file">` uploads across SDK/Playwright/CDP/Selenium/`FormData`, proxy-aware WebSocket connections.

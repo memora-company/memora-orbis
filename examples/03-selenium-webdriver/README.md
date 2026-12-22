@@ -64,4 +64,4 @@ Navigation through WebDriver does not wait for the page's asynchronous work to s
 
 - Each session gets its own page. The default limit is 16 concurrent sessions (`--max-sessions`). Sessions idle for 5 minutes are closed automatically.
 - Always call `driver.quit()`, ideally in a `finally` block or test fixture.
-- The server listens on all network interfaces and has no authentication in 0.1.0. Keep the port private. See [Security](../../docs/security.md).
+- The server listens on `127.0.0.1` only, without authentication unless you set `ORBIS_API_KEY`. Keep the port private. See [Security](../../docs/security.md).

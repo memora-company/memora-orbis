@@ -668,7 +668,7 @@ await page.waitForFunction(() => page.querySelector('#results li') !== null, { t
 
 ```text
 === INTERACTIVE ACTION MAP (<count> elements) ===
-[@<n>] [<role>] "<text>"[ type="..."][ placeholder="..."][ value="..." or [FILLED]][ href="..."][ [DISABLED]][ [CHECKED]][ [EXPANDED]][ [SELECTED]] (selector: <unique CSS selector>)
+[@<n>] [<role>] "<text>"[ type="..."][ placeholder="..."][ value="..." or [FILLED]][ href="..."][ [DISABLED]][ [CHECKED]][ [EXPANDED]][ [SELECTED]]
 ```
 
 Text fields you filled show `[FILLED]` instead of their value, and password values are never included.
@@ -677,10 +677,10 @@ Real output for a small signup page (verified):
 
 ```text
 === INTERACTIVE ACTION MAP (4 elements) ===
-[@1] [input] "Work email" placeholder="Work email" (selector: #email)
-[@2] [select] "--India" type="select" (selector: #country)
-[@3] [input] "[Untitled input]" type="checkbox" (selector: input[name="terms"])
-[@4] [button] "Create account" type="submit" (selector: [data-testid="go"])
+[@1] [input] "Work email" placeholder="Work email"
+[@2] [select] "--India" type="select"
+[@3] [input] "I agree" type="checkbox"
+[@4] [button] "Create account" type="submit"
 ```
 
 When there are none: `=== NO INTERACTIVE ELEMENTS FOUND ===`.
@@ -691,11 +691,12 @@ Rules:
 - `<text>` is the element's name: `aria-label`, an associated `<label>` (`for=` or wrapping), `placeholder`, `title` or text content; whitespace collapsed, max 80 characters, `[Untitled <tag>]` if empty. Text you type never becomes the name. `<select>` shows its options' text run together.
 - `role` is the explicit `role` attribute, else `link` for `a`, `button` for `button`, else the tag name.
 - Hidden elements (`hidden`, `aria-hidden="true"`, `type="hidden"`, inline `display:none`/`visibility:hidden`, on the element or an ancestor) are skipped unless `filterHidden: false`. CSS from stylesheets is not evaluated.
-- The selector is the first unique one of: `#id`, `[id="..."]`, `[data-testid|data-test-id|data-qa|data-cy="..."]`, `tag[name="..."]`, `tag[aria-label="..."]`, `tag[placeholder="..."]`, `tag.class`, else an `:nth-of-type` path.
+- The text lists the first 80 actions (change it with `maxActions`); `snapshot.actions` holds all of them.
+- Selectors are in `snapshot.actions[].selector`. `compactSelectors: false` also prints them in the text. The selector is the first unique one of: `#id`, `[id="..."]`, `[data-testid|data-test-id|data-qa|data-cy="..."]`, `tag[name="..."]`, `tag[aria-label="..."]`, `tag[placeholder="..."]`, `tag.class`, else an `:nth-of-type` path.
 - `tokenEstimate` = `ceil(characters of title + actionMapText + markdown / 4)`. It is a rough estimate, not a tokenizer count.
-- The snapshot is **not always smaller than the raw HTML**. Each action line carries a full CSS selector, and elements without ids get long `:nth-of-type` paths, so link-dense pages can produce more text than their HTML. Measured examples (October 2026): the Hacker News front page gave a `tokenEstimate` of about 17,800 with 228 actions (raw HTML about 35 KB, roughly 8,700 tokens at 4 characters per token); the Wikipedia "Web browser" article gave about 120,000 with 1,230 actions (raw HTML about 416 KB). On small form-like pages the snapshot is typically smaller (the project's four benchmark fixtures averaged 37% fewer tokens than their raw HTML). Use `focusSelector`/`excludeSelectors`, send `markdown` and the action map separately only when needed, and build a compact map from `snapshot.actions` for large pages; see [best-practices.md](./best-practices.md).
+- The snapshot is **not always smaller than the raw HTML**. With `compactSelectors: false`, elements without ids print long `:nth-of-type` paths, so link-dense pages can produce more text than their HTML. Measured with 0.5.2 (December 2026): the Hacker News front page gave a `tokenEstimate` of about 5,700 by default and 15,100 with all 197 actions and selectors (raw HTML about 8,000); the Wikipedia "Web browser" article gave about 39,100 and 116,400 (raw HTML about 104,600). On small form-like pages the snapshot is typically smaller (the project's four benchmark fixtures averaged 50% fewer tokens than their raw HTML). Use `focusSelector`/`excludeSelectors`, send `markdown` and the action map separately only when needed, and set `maxActions` for large pages; see [best-practices.md](./best-practices.md).
 
-`@IDs` are positional and refer to the latest snapshot of the page (focused or not). Read [locators.md](./locators.md#action-ids-n) before relying on them across turns.
+`@IDs` stay with their element until the page navigates. Read [locators.md](./locators.md#action-ids-n) before relying on them across turns.
 
 ### Diff summary
 

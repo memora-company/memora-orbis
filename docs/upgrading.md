@@ -30,35 +30,35 @@ This page explains how to move to a newer Orbis version and what changes between
 
 ## How to upgrade
 
-**MCP clients** (Claude Desktop, Claude Code, Cursor, Windsurf, …): put the version in the package name, then restart your AI tool.
+**MCP clients** (Claude Desktop, Claude Code, Cursor, Windsurf, …): add `@latest` to the package name, then restart your AI tool.
 
 ```json
-"args": ["-y", "@memoracompany/memora-orbis@0.5.2", "--mcp"]
+"args": ["-y", "@memoracompany/memora-orbis@latest", "--mcp"]
 ```
 
-Without a version, `npx` can keep running an older copy it saved earlier. Writing the version (or `@latest`) makes sure you get the one you expect. A fixed version is the safer choice: you decide when to move to the next one.
+Without a version, `npx` can keep running an older copy it saved earlier. `@latest` always gets the newest release. In production, a fixed version (`@memoracompany/memora-orbis@<version>`) is safer: you decide when to move to the next one.
 
 **npm project:**
 
 ```bash
-npm install @memoracompany/memora-orbis@0.5.2
+npm install @memoracompany/memora-orbis@latest
 ```
 
 **Global install:**
 
 ```bash
-npm install -g @memoracompany/memora-orbis@0.5.2
+npm install -g @memoracompany/memora-orbis@latest
 ```
 
 **Python:**
 
 ```bash
-pip install --upgrade memora-orbis==0.5.2
+pip install --upgrade memora-orbis
 ```
 
 **Python and the server go together.** The Python package talks to a running Orbis server. Upgrade both to the same version. An older Python package still works with a newer server, but it won't recognise the firewall's error (it raises a plain `HTTPError` instead of `FirewallBlockedError`).
 
-After upgrading, run `npx @memoracompany/memora-orbis@0.5.2 --eval https://example.com` once. If you see the page title and the action map, you're done.
+After upgrading, run `npx @memoracompany/memora-orbis@latest --eval https://example.com` once. If you see the page title and the action map, you're done.
 
 ---
 
@@ -130,16 +130,16 @@ The other new tools (`memora_tabs`, `memora_wait`, `memora_pdf`, `memora_network
 1. Put the version in your MCP config. Without it, `npx` may keep using a copy it cached earlier.
 
    ```json
-   "args": ["-y", "@memoracompany/memora-orbis@0.5.2", "--mcp"]
+   "args": ["-y", "@memoracompany/memora-orbis@latest", "--mcp"]
    ```
 
-   For a global install: `npm install -g @memoracompany/memora-orbis@0.5.2`.
-2. Restart the client (Claude Desktop, Cursor, Windsurf and so on). In Claude Code: `claude mcp remove orbis`, then `claude mcp add orbis -- npx -y @memoracompany/memora-orbis@0.5.2 --mcp`.
+   For a global install: `npm install -g @memoracompany/memora-orbis@latest`.
+2. Restart the client (Claude Desktop, Cursor, Windsurf and so on). In Claude Code: `claude mcp remove orbis`, then `claude mcp add orbis -- npx -y @memoracompany/memora-orbis@latest --mcp`.
 3. The client should list 47 tools, including `memora_tabs`, `memora_wait` and `memora_declutter`. To check without a client, see [Testing the server by hand](./mcp.md#testing-the-server-by-hand).
 
 ### Python
 
-Run `pip install --upgrade memora-orbis==0.5.2`. The Python API has not changed, so existing code keeps working. The new tools are not Python methods. You can call them through the A2A server:
+Run `pip install --upgrade memora-orbis`. The Python API has not changed, so existing code keeps working. The new tools are not Python methods. You can call them through the A2A server:
 
 ```python
 import json, urllib.request
@@ -163,7 +163,7 @@ Or call the session daemon with `subprocess.run(["orbis", "do", "tabs", '{"actio
 ### Checklist
 
 - [ ] `0.5.2` pinned in MCP configs, `package.json`, Dockerfiles and `requirements.txt`.
-- [ ] `npx @memoracompany/memora-orbis@0.5.2 --version` prints `0.5.2`.
+- [ ] `npx @memoracompany/memora-orbis@latest --version` prints `0.5.2` or newer.
 - [ ] Agents that open `file:` URLs have `--allow-file-urls`, or the files are served over HTTP.
 - [ ] If you use the firewall, `dataFlow.crossSite` is set the way you want (default `confirm`).
 - [ ] Prompts that relied on short `memora_browse` replies now pass `maxActions` or use `"mode": "delta"`.
@@ -250,7 +250,7 @@ Versions up to 0.1.1 were published on npm as `@memoracompany/orbis`. From 0.1.2
 
 ```bash
 npm uninstall @memoracompany/orbis
-npm install @memoracompany/memora-orbis@0.5.2
+npm install @memoracompany/memora-orbis@latest
 ```
 
 Then change your imports:
@@ -260,7 +260,7 @@ Then change your imports:
 + import { OrbisAgent } from '@memoracompany/memora-orbis';
 ```
 
-…and the MCP configuration: `"@memoracompany/orbis"` → `"@memoracompany/memora-orbis@0.5.2"`. The Python package was always `memora-orbis`.
+…and the MCP configuration: `"@memoracompany/orbis"` → `"@memoracompany/memora-orbis@latest"`. The Python package was always `memora-orbis`.
 
 ## Renamed and deprecated names
 
@@ -281,4 +281,4 @@ Orbis follows [Semantic Versioning](https://semver.org) for versions below 1.0:
 - **Minor** (0.1.x → 0.2.0): new features, and default behaviour may change. Each minor version gets a section on this page.
 - Anything removed is first marked deprecated, with a warning, in an earlier version.
 
-Fix the version you use (`@0.2.0`, `memora-orbis==0.5.2`), read this page before moving to the next minor version, and watch the [changelog](../CHANGELOG.md).
+Fix the version you use (`@memoracompany/memora-orbis@<version>`, `memora-orbis==<version>`), read this page before moving to the next minor version, and watch the [changelog](../CHANGELOG.md).

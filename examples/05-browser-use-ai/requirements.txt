@@ -1,2 +1,2 @@
-memora-orbis>=0.1.2
+memora-orbis>=0.5.2
 anthropic>=2.3.0

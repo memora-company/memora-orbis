@@ -82,7 +82,7 @@ Understanding these facts prevents most production incidents.
 | Playwright/Puppeteer fleet | One daemon per worker, or a small pool of daemons with sticky assignment. `browser.close()` only closes the pages that client created. |
 | Selenium grid replacement | WebDriver daemons behind a load balancer that reads `/status` `ready`, with `--max-sessions` sized to the CPU you give each process |
 
-**Memory.** Measured on a Windows 11 laptop (Node 22, 30 Oct 2026), an Orbis process with 10 local test pages open used about 107 MB resident memory. In the same test, headless Chrome used 1,154 MB (see the [benchmark notes](../README.md)). Real-world memory depends on page size, script count and how many pages you keep open. Measure with your own workload, and size limits from that measurement, not from these figures.
+**Memory.** Measured on a Windows 11 laptop (Node 22, 0.5.2, 23 Dec 2026), an Orbis process with 10 local test pages open used about 144 MB resident memory. In the same test, headless Chrome used 1,069 MB (see the [benchmark report](../reports/benchmark-comparison.md)). Real-world memory depends on page size, script count and how many pages you keep open. Measure with your own workload, and size limits from that measurement, not from these figures.
 
 ## 3. Docker
 
@@ -96,7 +96,7 @@ ENV NODE_ENV=production \
     ORBIS_NO_TELEMETRY=1
 
 # Install the published package globally (registers the `orbis` binary)
-RUN npm install -g @memoracompany/memora-orbis@0.5.2 && npm cache clean --force
+RUN npm install -g @memoracompany/memora-orbis@latest && npm cache clean --force
 
 # Writable directory for session files only (session files must live in the start folder or ORBIS_SESSION_DIR)
 RUN mkdir -p /data/sessions && chown -R node:node /data
@@ -492,7 +492,7 @@ jobs:
         with: { node-version: 22 }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: npm install -g @memoracompany/memora-orbis@0.5.2
+      - run: npm install -g @memoracompany/memora-orbis@latest
       - name: Start Orbis WebDriver
         run: |
           orbis serve --protocol webdriver --port 9515 > orbis.log 2>&1 &
@@ -544,5 +544,5 @@ Compliance and operations
 - [ ] `--obey-robots` is enabled for crawling, with a `--robots-agent` token that identifies you (see [network-and-proxies.md](./network-and-proxies.md#robotstxt)).
 - [ ] The target sites' terms of service permit automated access.
 - [ ] `ORBIS_NO_TELEMETRY=1` is set where outbound calls are not allowed, and in MCP configs.
-- [ ] The package version is pinned (`@memoracompany/memora-orbis@0.5.2`).
+- [ ] The package version is pinned (`@memoracompany/memora-orbis@<version>`), so a rebuild never changes it by surprise.
 - [ ] You have reviewed [limitations.md](./limitations.md) for features your workflow depends on (iframes, shadow DOM, PDF output, file downloads, or `ORBIS_SCREENSHOTS=0`).

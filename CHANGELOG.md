@@ -10,7 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 
 ### Added
 - Native `waitUntil: 'load' | 'domcontentloaded' | 'commit'` option in `page.goto()` for fast SSR/docs/RAG extraction without waiting for remote scripts.
-- Reproducible multi-browser benchmark harness (`npm run benchmark:compare`), real-world live site benchmark (`npm run benchmark:real`), 44-suite test runner that lists every test case (`npm run test:suite:all`), and ROI/soak/security scorecard (`npm run report:roi`) writing JSON, Markdown, and HTML reports to `reports/`.
+- Reproducible multi-browser benchmark harness (`npm run benchmark:compare`), real-world live site benchmark (`npm run benchmark:real`), 44-suite test runner that lists every test case (`npm run test:suite:all`, `--jobs <n>` runs suites in parallel), and ROI/soak/security scorecard (`npm run report:roi`) writing JSON, Markdown, and HTML reports to `reports/`.
 - The benchmark scripts also run against the published npm package: `npm install`, then `npm run benchmark:real`.
 - Enterprise QA & complex test-case documentation in `docs/testing-and-benchmarks.md`.
 
@@ -33,6 +33,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 - Snapshots of long lists of similar elements no longer count siblings again for every element.
 - DOM members frameworks need: custom elements, `attachShadow` and slots, `<template>.content`, document fragments, `TreeWalker`/`NodeIterator`, `insertAdjacentHTML`, `before`/`after`/`replaceWith`/`replaceChildren`, a full `classList`, `HTML*Element` classes, `crypto`, `DOMParser`, streams, `navigator.sendBeacon` and `location.origin`. Shadow trees are not part of snapshots, Markdown or selectors yet.
 - Exposed `AbortSignal` global in `v8-sandbox.ts` alongside `AbortController` (fixed `ReferenceError: AbortSignal is not defined` on GitHub).
+- An action ID never acts on another element. When the element behind `@3` had left the page, `act('@3')` could click a different one and report success. It now returns `false` (an error in MCP). An element that moved, or that a framework re-rendered, keeps its ID.
+- Docs, READMEs and examples describe the current action map: stable IDs, field labels as names, the first 80 actions, no CSS selectors by default.
+- Install commands use `@latest`.
 - `benchmark:compare` checks that a workflow reached its final state in every run, and compares only workflows that did.
 - Examples use the current package (they were pinned to `^0.1.2`), and the dropdown example awaits `agent.act()`.
 - Aligned MCP native screenshot assertion in `tests/test-screenshots-all.ts` to `DEFAULT_VIEWPORT` (`1280×800`).

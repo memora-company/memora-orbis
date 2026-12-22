@@ -326,7 +326,7 @@ function buildMarkdown(report) {
       ``,
       `## 2. Orbis Real-Site Token Footprint & Extraction Audit`,
       ``,
-      `> Token estimate = \`ceil(chars / 4)\`. Full action maps include CSS selectors, which can exceed raw HTML tokens on link-dense sites (see \`hn\` / \`github\`). Compact mode removes selector noise while preserving \`@id\` interactability.`,
+      `> Token estimate = \`ceil(chars / 4)\`. The full map prints every action with its CSS selector (\`compactSelectors: false\`), which can exceed raw HTML tokens on link-dense sites (see \`hn\` / \`github\`). The compact map leaves selectors out, as Orbis does by default.`,
       ``,
       `| Site | HTTP | HTML KB | Actions | Extracted Chars | Raw HTML Tokens | Full Map Tokens (Δ) | Compact Map Tokens (Δ) | Challenge |`,
       `| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |`

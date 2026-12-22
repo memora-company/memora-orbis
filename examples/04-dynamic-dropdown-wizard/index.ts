@@ -1,12 +1,12 @@
 ﻿/**
  * Example 04: Dependent dropdowns (Country -> State) without broken locators
  *
- * The problem: selecting a country reveals a State dropdown. Action IDs are positional,
- * so every element after the new dropdown gets a new number (@3 -> @4).
+ * The problem: selecting a country reveals a State dropdown. Scripts that count positions
+ * ("the third control is the submit button") now hit the wrong element.
  *
  * The solution shown here:
  *   1. Use stable locators (label:, text=, #id) for scripted steps.
- *   2. Use diff() to discover what appeared, with the new action IDs.
+ *   2. Use diff() to discover what appeared. Elements already on the page keep their action ID.
  *   3. Use selectOption() for <select> elements.
  *
  * The form is loaded with page.setContent(), so the example runs offline.
@@ -14,10 +14,7 @@
  */
 import { OrbisAgent } from '@memoracompany/memora-orbis';
 
-// Two Orbis 0.1.0 limitations shape this demo page (see docs/limitations.md):
-//  - page scripts have no element.style, so visibility is toggled with the `hidden` attribute;
-//  - select.value returns '' inside page scripts, so the handler reads the selected <option>.
-// Real sites that rely on either will not reveal the dependent dropdown in 0.1.0.
+// The page reads this.value and toggles style.display, as many real sites do
 const WIZARD_HTML = `<!DOCTYPE html>
 <html>
   <head><title>Registration</title></head>
@@ -27,13 +24,13 @@ const WIZARD_HTML = `<!DOCTYPE html>
     <input id="fullName" name="fullName" placeholder="Enter full name" />
 
     <label for="country">Country</label>
-    <select id="country" name="country" onchange="updateStates(selectedValue(this))">
+    <select id="country" name="country" onchange="updateStates(this.value)">
       <option value="">-- Choose country --</option>
       <option value="IN">India</option>
       <option value="US">United States</option>
     </select>
 
-    <div id="stateContainer" hidden>
+    <div id="stateContainer" style="display: none">
       <label for="state">State / Province</label>
       <select id="state" name="state"></select>
     </div>
@@ -46,22 +43,16 @@ const WIZARD_HTML = `<!DOCTYPE html>
         IN: [['DL', 'Delhi'], ['MH', 'Maharashtra'], ['KA', 'Karnataka']],
         US: [['CA', 'California'], ['NY', 'New York'], ['TX', 'Texas']],
       };
-      // Works in real browsers and in Orbis (where select.value is not implemented)
-      function selectedValue(select) {
-        const option = select.querySelector('option[selected]');
-        return option ? option.getAttribute('value') : '';
-      }
       function updateStates(country) {
         const box = document.getElementById('stateContainer');
         const select = document.getElementById('state');
         const options = STATES[country] || [];
         select.innerHTML = options.map(([v, t]) => '<option value="' + v + '">' + t + '</option>').join('');
-        if (options.length) box.removeAttribute('hidden');
-        else box.setAttribute('hidden', '');
+        box.style.display = options.length ? 'block' : 'none';
       }
       function submitForm() {
         const name = document.getElementById('fullName').value;
-        const state = selectedValue(document.getElementById('state'));
+        const state = document.getElementById('state').value;
         document.getElementById('status').textContent = 'Submitted: ' + name + ' / ' + state;
       }
     </script>
@@ -84,7 +75,7 @@ async function main() {
     const countryOk = agent.selectOption('label:Country', 'India');
     console.log(`2. selectOption('label:Country', 'India') -> ${countryOk}\n`);
 
-    // 3. Ask Orbis what changed. New elements come with their new action IDs.
+    // 3. Ask Orbis what changed. New elements get the next free action ID.
     const delta = agent.diff();
     console.log('3. Diff after choosing a country:');
     console.log(delta.summary);
@@ -93,7 +84,7 @@ async function main() {
     }
     console.log();
 
-    // 4. The button moved from @3 to @4. Stable locators do not care.
+    // 4. The button is now the fourth control on the page, but it kept its ID
     const after = agent.snapshot();
     const button = after.actions.find((a) => a.text === 'Complete Registration');
     console.log(`4. "Complete Registration" was ${before.actions.find((a) => a.tag === 'button')?.actionId}, now ${button?.actionId}\n`);

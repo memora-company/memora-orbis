@@ -92,6 +92,7 @@ function parseArgs(argv) {
     list: false,
     build: false,
     timeoutMs: 120_000,
+    jobs: 1,
     target: process.env.ORBIS_TARGET || path.resolve(ORBIS_ROOT, '..', 'memora-browser'),
   };
   for (let i = 0; i < argv.length; i++) {
@@ -107,6 +108,8 @@ function parseArgs(argv) {
       opts.only.push(...val.split(',').map((s) => s.trim()).filter(Boolean));
     } else if (a === '--timeout' || a === '-t') {
       opts.timeoutMs = Number(argv[++i]) || 120_000;
+    } else if (a === '--jobs' || a === '-j') {
+      opts.jobs = Math.max(1, Number(argv[++i]) || 1);
     } else if (a === '--target') {
       opts.target = path.resolve(argv[++i] || opts.target);
     } else if (a === '--help' || a === '-h') {
@@ -130,6 +133,7 @@ Options:
       --target <path>    Path to memora-browser repo (default: ../memora-browser)
       --build            Run npm run build in memora-browser before tests
   -t, --timeout <ms>     Per-suite timeout in ms (default: 120000)
+  -j, --jobs <n>         Suites to run at the same time (default 1; performance suites always run alone)
       --render           Rebuild the report from the last run's JSON and logs, without running tests
       --list             List all available suites and exit
   -h, --help             Show this help message
@@ -525,13 +529,18 @@ async function main() {
   const overallStart = Date.now();
   const results = [];
 
-  for (const suite of selected) {
-    process.stdout.write(`  [${suite.category}] ${suite.id}... `);
+  const run = async (suite) => {
     const res = await runSuite(suite, opts.target, tsxCli, suite.timeoutMs || opts.timeoutMs);
-    results.push(res);
+    results[selected.indexOf(suite)] = res;
     const label = res.status === 'passed' ? 'PASS' : res.status.toUpperCase();
-    console.log(`${label} (${(res.durationMs / 1000).toFixed(2)}s)`);
-  }
+    console.log(`  [${suite.category}] ${suite.id}... ${label} (${(res.durationMs / 1000).toFixed(2)}s)`);
+  };
+  // Performance suites measure time and memory, so each of them runs alone, before the parallel ones
+  for (const suite of selected.filter((s) => s.category === 'perf')) await run(suite);
+  const queue = selected.filter((s) => s.category !== 'perf').sort((x, y) => (y.timeoutMs || 0) - (x.timeoutMs || 0));
+  await Promise.all(Array.from({ length: opts.jobs }, async () => {
+    while (queue.length) await run(queue.shift());
+  }));
 
   const durationMs = Date.now() - overallStart;
   const passed = results.filter((r) => r.status === 'passed').length;

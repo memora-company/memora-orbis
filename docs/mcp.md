@@ -33,7 +33,7 @@ npx -y @memoracompany/memora-orbis --mcp
 - For faster start-up and pinned versions, install once and point the client at the binary:
 
 ```bash
-npm install -g @memoracompany/memora-orbis@0.5.2
+npm install -g @memoracompany/memora-orbis@latest
 orbis --mcp        # what the client will run
 ```
 
@@ -306,7 +306,7 @@ URL: <final url> [HTTP <status>]
 Token Estimate: ~<n> tokens | Interactive Elements: <n>
 
 === INTERACTIVE ACTION MAP (<n> elements) ===
-[@1] [link] "..." href="..." (selector: ...)
+[@1] [link] "..." href="..."
 ...
 
 --- Distilled Content ---
@@ -338,7 +338,7 @@ Since 0.5.0 an element keeps its `@id` across snapshots of the same document, ev
 
 When `focus` or `exclude` is set, the action IDs in that output are numbered within the filtered view, and `memora_act` and `memora_fill_form` resolve `@N` to the element shown with that number in the filtered output.
 
-The tool descriptions returned by `tools/list` say that the output usually uses far fewer tokens than raw HTML. On the project's four benchmark pages the reduction was 33–40%; on link-dense pages it can be smaller or negative, as shown above.
+The tool descriptions returned by `tools/list` say that the output usually uses far fewer tokens than raw HTML. On the project's four benchmark pages the reduction was 46–52% (0.5.2); on link-dense pages it can be smaller.
 
 ### `memora_act`
 

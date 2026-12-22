@@ -146,7 +146,7 @@ Response `200`:
         "disabled": false
       }
     ],
-    "actionMapText": "=== INTERACTIVE ACTION MAP (2 elements) ===\n[@1] [input] \"User\" placeholder=\"User\" (selector: input[name=\"user\"])\n[@2] [button] \"Go\" type=\"submit\" (selector: ...)",
+    "actionMapText": "=== INTERACTIVE ACTION MAP (2 elements) ===\n[@1] [input] \"User\" placeholder=\"User\"\n[@2] [button] \"Go\" type=\"submit\"",
     "markdown": "Go"
   }
 }
@@ -411,7 +411,7 @@ These mirror Chrome's `/json` endpoints so CDP clients can discover the server. 
   "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0.0.0 Safari/537.36",
   "V8-Version": "12.8.0",
   "WebKit-Version": "537.36",
-  "product": "Orbis/0.2.0",
+  "product": "Orbis/0.5.2",
   "engine": "Memora Browser Engine (MBE)",
   "website": "https://orbis.memora.company",
   "company": "https://memora.company",

@@ -27,12 +27,12 @@ Optional: set `DEMO_PASSWORD` to see that credentials come from your environment
 ## Expected output (abridged)
 
 ```text
-1. Loaded "Sign in" — 4 actions, ~130 tokens
+1. Loaded "Sign in" — 4 actions, ~82 tokens
 === INTERACTIVE ACTION MAP (4 elements) ===
-[@1] [input] "you@company.com" type="email" placeholder="you@company.com" (selector: #email)
-[@2] [input] "Password" type="password" placeholder="Password" (selector: #password)
-[@3] [input] "[Untitled input]" type="checkbox" (selector: #remember)
-[@4] [button] "Sign In" type="submit" (selector: html:nth-of-type(1) > body:nth-of-type(1) > main:nth-of-type(1) > form:nth-of-type(1) > button:nth-of-type(1))
+[@1] [input] "Email Address" type="email" placeholder="you@company.com"
+[@2] [input] "Password" type="password" placeholder="Password"
+[@3] [input] "Remember me" type="checkbox"
+[@4] [button] "Sign In" type="submit"
 
 3. Filled 3 fields, skipped [], submitted=true
    Now at http://127.0.0.1:18091/dashboard ("Dashboard")
@@ -57,11 +57,11 @@ Added (2 elements):
 
 ## Things this example teaches on purpose
 
-- **The checkbox shows as `[Untitled input]`.** The action map does not use `<label>` text. The `label:` and `#id` locators still find the field. See [Locators](../../docs/locators.md).
-- **`act()` does not follow links.** Step 5 uses `page.activate()`, which follows links and submits forms. `agent.act(target)` without text only dispatches a click event.
-- **`fillForm()` submits by default.** Here the submit target is given explicitly (`'text=Sign In'`). Pass `false` to fill without submitting.
-- **Forks are disposed with `fork.page.close()`.** Calling `close()` on a forked agent would also shut down the parent's server and browser in 0.1.0.
-- **Only cookies survive a session restore.** `localStorage` is reset on every navigation in 0.1.0, so this demo app uses a cookie login. See [Sessions and authentication](../../docs/sessions-and-auth.md).
+- **Fields are named by their label.** The checkbox shows as "Remember me", so the model can tell what it does, and `label:Remember me` finds it. See [Locators](../../docs/locators.md).
+- **`act()` clicks like a person.** It follows links and submits forms. Step 5 uses `page.activate()`, which does the same and returns whether the page navigated.
+- **`fillForm()` only submits when you ask.** Here the submit target is given (`'text=Sign In'`). Without it the fields are filled and nothing is sent.
+- **Forks are disposed with `fork.page.close()`.** Closing a fork leaves the parent agent running.
+- **Cookies are the simplest login to restore.** `localStorage` belongs to one origin, so load a page of that site before restoring it. This demo app uses a cookie login. See [Sessions and authentication](../../docs/sessions-and-auth.md).
 - **The session file contains live cookies.** Keep `sessions/` out of version control (it is in `.gitignore`).
 
 ## Ports

@@ -151,7 +151,7 @@ All [network options](#network-options) are also accepted.
 | `markdown` | `md` | Token-efficient Markdown of the visible content. |
 | `html` | | The serialized DOM **after** scripts ran (not the raw HTTP response body), starting with `<!DOCTYPE html>`. |
 | `structured_data` | `metadata` | Pretty-printed JSON: `url`, `title`, `description`, `canonical`, `openGraph`, `twitter`, `meta`, `jsonLd`. |
-| `action_map` | `semantic_tree` | A header with title, URL, token estimate and action count, followed by the numbered action map. Both names produce identical output. The token estimate is `ceil(characters / 4)` over title, action map and Markdown, not a tokenizer count, and on link-dense pages it can exceed the raw HTML (each line carries a full CSS selector). See [best-practices.md](./best-practices.md) for keeping prompts small. |
+| `action_map` | `semantic_tree` | A header with title, URL, token estimate and action count, followed by the numbered action map. Both names produce identical output. The token estimate is `ceil(characters / 4)` over title, action map and Markdown, not a tokenizer count, and on link-dense pages it can still be large. The map prints the first 80 actions, without CSS selectors. See [best-practices.md](./best-practices.md) for keeping prompts small. |
 
 > **Changed in 0.2.0:** in 0.1.x, `--dump html` output was wrapped in `<#document>` ... `</#document>` tags. It is now plain HTML that starts with `<!DOCTYPE html>`, so remove any code that strips the wrapper.
 
@@ -509,10 +509,10 @@ Prints the fetch-and-distill time, title, interactive element count, estimated p
 🧠 Estimated Prompt Tokens: 97
 
 === INTERACTIVE ACTION MAP (4 elements) ===
-[@1] [input] "Work email" placeholder="Work email" (selector: #email)
-[@2] [select] "--India" type="select" (selector: #country)
-[@3] [input] "[Untitled input]" type="checkbox" (selector: input[name="terms"])
-[@4] [button] "Create account" type="submit" (selector: [data-testid="go"])
+[@1] [input] "Work email" placeholder="Work email"
+[@2] [select] "--India" type="select"
+[@3] [input] "I agree" type="checkbox"
+[@4] [button] "Create account" type="submit"
 
 --- Distilled Content ---
 # Create your account
@@ -527,7 +527,7 @@ URL: http://127.0.0.1:18090/
 Tokens: ~97 | Actions: 4
 
 === INTERACTIVE ACTION MAP (4 elements) ===
-[@1] [input] "Work email" placeholder="Work email" (selector: #email)
+[@1] [input] "Work email" placeholder="Work email"
 ...
 ```
 
@@ -585,7 +585,7 @@ Process managers (systemd, Docker, Kubernetes) can rely on `SIGTERM` for gracefu
 When the root command or `serve` starts (all modes, including `--mcp` and `--eval`; never `fetch`), Orbis sends one HTTPS request:
 
 ```text
-GET https://orbis.memora.company/api/v1/version-check?v=0.2.0
+GET https://orbis.memora.company/api/v1/version-check?v=0.5.2
 ```
 
 The request is aborted after 1.5 s and all failures are ignored, so it never blocks startup. The response can print an upgrade notice or a deprecation advisory. The notice is written to stderr, so it never mixes with the MCP protocol on stdout. Disable the check with `ORBIS_NO_TELEMETRY=1` (or `NODE_ENV=test`), which you should do in air-gapped, regulated or CI environments.

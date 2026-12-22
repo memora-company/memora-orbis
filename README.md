@@ -57,10 +57,10 @@ Orbis is a headless browser that skips layout and painting. It downloads a page,
 
 ```text
 === INTERACTIVE ACTION MAP (4 elements) ===
-[@1] [input] "Work email" type="email" placeholder="Work email" (selector: input[name="email"])
-[@2] [input] "Password" type="password" placeholder="Password" (selector: input[name="password"])
-[@3] [button] "Sign in" type="submit" (selector: html:nth-of-type(1) > body:nth-of-type(1) > form:nth-of-type(1) > button:nth-of-type(1))
-[@4] [link] "Forgot password?" href="/forgot" (selector: html:nth-of-type(1) > body:nth-of-type(1) > a:nth-of-type(1))
+[@1] [input] "Work email" type="email" placeholder="Work email"
+[@2] [input] "Password" type="password" placeholder="Password"
+[@3] [button] "Sign in" type="submit"
+[@4] [link] "Forgot password?" href="/forgot"
 ```
 
 Your agent reads the map and acts with `@1`, `@2`, `label:Email`, `text=Sign in` or any CSS/XPath selector. Orbis then tells it exactly what changed.
@@ -90,9 +90,9 @@ Your agent reads the map and acts with `@1`, `@2`, `label:Email`, `text=Sign in`
 
 ## Token footprint
 
-On the four HTML fixtures in the Orbis benchmark, the distilled output used 33–40% fewer tokens than the raw HTML (37% on average), and parsing plus building the action map and Markdown took about 4 ms per page.
+On the four HTML fixtures in the Orbis benchmark, the distilled output used 46–52% fewer tokens than the raw HTML (50% on average), and parsing plus building the action map and Markdown took about 4 ms per page.
 
-Token savings are not automatic on real sites. Each action line includes a CSS selector, and on link-dense pages those selectors can make the full snapshot larger than the HTML (for example, about 17,800 estimated tokens for the Hacker News front page, which is about 35 KB of HTML). Use `focusSelector`, `excludeSelectors`, or a compact map built from `snapshot.actions`, as described in [Best practices](./docs/best-practices.md).
+The saving depends on the page. With 0.5.2 the Hacker News front page gives about 5,700 estimated tokens against 8,000 for its HTML, and a long Wikipedia article 39,100 against 104,600. The action map prints the first 80 actions (`snapshot.actions` has all of them). To send less, use `focusSelector`, `excludeSelectors` or `maxActions`, as described in [Best practices](./docs/best-practices.md).
 
 ---
 
@@ -260,7 +260,7 @@ driver.quit()
 }
 ```
 
-Claude Code: `claude mcp add orbis -- npx -y @memoracompany/memora-orbis --mcp`. The full tool list is in [MCP server](./docs/mcp.md). To upgrade an existing setup, pin `@memoracompany/memora-orbis@0.5.2` and restart the client (see the [upgrade guide](./docs/upgrading.md)).
+Claude Code: `claude mcp add orbis -- npx -y @memoracompany/memora-orbis --mcp`. The full tool list is in [MCP server](./docs/mcp.md). To upgrade an existing setup, use `@memoracompany/memora-orbis@latest` and restart the client (see the [upgrade guide](./docs/upgrading.md)).
 
 ---
 
@@ -268,7 +268,7 @@ Claude Code: `claude mcp add orbis -- npx -y @memoracompany/memora-orbis --mcp`.
 
 | Strategy | Example | Best for |
 | :--- | :--- | :--- |
-| Action ID | `@1`, `@42` | LLM agent loops. Positional: take a fresh snapshot before using one |
+| Action ID | `@1`, `@42` | LLM agent loops. An element keeps its ID until the page navigates |
 | Semantic alias | `@email`, `@submit` | Readable shorthand matched against name, placeholder, text or selector |
 | Text | `text=Sign In`, `text="Add to cart"` | Buttons and links by visible text (case-insensitive) |
 | Label | `label:Email Address` | Form fields with a `<label>` or `aria-label` |

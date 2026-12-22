@@ -1,75 +1,129 @@
 # Orbis Test & Performance Report
 
-- **Generated:** 2026-12-22T18:59:34.662Z
-- **Orbis version:** `0.5.2` (main @ `b731c40` plus uncommitted changes)
+- **Generated:** 2026-12-22T19:40:43.539Z
+- **Orbis version:** `0.5.2` (main @ `83b8882` plus uncommitted changes)
 - **Runtime:** Node v22.23.2 · win32 x64 · 8 CPUs
-- **Total Duration:** 449.64s
+- **Total Duration:** 212.45s
 
 ## Summary
 
 | Suites | Passed | Failed | Timeout | Skipped | Pass Rate | Test cases passed |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 44 | 44 | 0 | 0 | 0 | 100% | 743 / 743 |
+| 44 | 41 | 3 | 0 | 0 | 93.2% | 737 / 741 |
 
 ## Category Breakdown
 
 | Category | Passed | Failed | Skipped | Duration |
 | :--- | :---: | :---: | :---: | :---: |
-| perf | 3 | 0 | 0 | 4.38s |
-| core | 9 | 0 | 0 | 36.62s |
-| security | 6 | 0 | 0 | 55.76s |
-| protocols | 6 | 0 | 0 | 73.40s |
-| qa | 5 | 0 | 0 | 18.13s |
-| phases | 15 | 0 | 0 | 261.31s |
+| perf | 3 | 0 | 0 | 3.70s |
+| core | 9 | 0 | 0 | 59.50s |
+| security | 5 | 1 | 0 | 80.95s |
+| protocols | 6 | 0 | 0 | 148.75s |
+| qa | 5 | 0 | 0 | 34.33s |
+| phases | 13 | 2 | 0 | 413.75s |
 
 ## Suite Results
 
 | Suite | What it checks | Status | Test cases | Duration |
 | :--- | :--- | :---: | :---: | :---: |
-| `benchmark` | Core distillation, latency, token compression & RSS benchmark | **PASS** | 20 / 20 | 1.70s |
-| `concurrency` | Multi-tab & isolated context concurrency load test | **PASS** | 6 / 6 | 1.42s |
-| `ram-levels` | Memory scaling across tab/page counts | **PASS** | 4 / 4 | 1.26s |
-| `scripts` | V8 sandbox JS execution & DOM mutation | **PASS** | 10 / 10 | 3.95s |
-| `page-loading` | HTTP/2 scheduling, ES module graph, DOM members & page error isolation | **PASS** | 14 / 14 | 4.89s |
-| `page-isolation` | Per-page prototypes: pages, engine and host do not see each other's patches | **PASS** | 9 / 9 | 1.51s |
-| `agents` | Agent action maps, locators, state diffs & forks | **PASS** | 17 / 17 | 2.03s |
-| `declutter` | Consent banner & overlay declutter shield | **PASS** | 13 / 13 | 7.57s |
-| `documents` | PDF/DOCX/XLSX/CSV/JSON document extraction | **PASS** | 24 / 24 | 1.49s |
-| `known-issues` | Regression suite for known engine edge cases | **PASS** | 41 / 41 | 9.86s |
-| `review-fixes` | Regression suite for review fixes | **PASS** | 9 / 9 | 3.46s |
-| `open-engine` | Open engine regression suite | **PASS** | 6 / 6 | 1.87s |
-| `firewall` | Prompt-injection firewall policy enforcement | **PASS** | 47 / 47 | 11.04s |
-| `submit-guard` | Form submission & write-action guardrails | **PASS** | 13 / 13 | 28.07s |
-| `dataflow` | Cross-site taint & data-flow guard | **PASS** | 21 / 21 | 1.64s |
-| `challenge` | CAPTCHA/WAF/429 challenge detection | **PASS** | 33 / 33 | 9.23s |
-| `robots` | RFC 9309 robots.txt compliance | **PASS** | 14 / 14 | 1.93s |
-| `proxy` | HTTP/HTTPS/SOCKS5 proxy routing | **PASS** | 28 / 28 | 3.85s |
-| `open-cdp` | Chrome DevTools Protocol compliance | **PASS** | 3 / 3 | 1.55s |
-| `open-webdriver` | W3C WebDriver protocol compliance | **PASS** | 8 / 8 | 4.86s |
-| `selenium` | Selenium WebDriver end-to-end checks | **PASS** | 25 / 25 | 3.81s |
-| `open-mcp` | MCP tool discovery & invocation checks | **PASS** | 8 / 8 | 11.60s |
-| `daemon` | Persistent shell session daemon | **PASS** | 9 / 9 | 46.76s |
-| `a2a` | A2A 1.0 agent server protocol | **PASS** | 10 / 10 | 4.82s |
-| `qa` | Accessibility audit, Web Vitals & visual regression | **PASS** | 13 / 13 | 3.98s |
-| `screenshots` | On-demand screenshot rendering across surfaces | **PASS** | 4 / 4 | 3.66s |
-| `uploads` | File upload via SDK/CDP/Selenium/FormData | **PASS** | 10 / 10 | 1.88s |
-| `failure-snapshot` | Script-free HTML+CSS failure snapshot artifacts | **PASS** | 8 / 8 | 7.08s |
-| `cookie-ws` | document.cookie & WebSocket support | **PASS** | 11 / 11 | 1.53s |
-| `phase1-mcp` | Phase 1 MCP tests | **PASS** | 24 / 24 | 1.32s |
-| `phase1-native` | Phase 1 native engine tests | **PASS** | 26 / 26 | 5.94s |
-| `phase1-chrome` | Phase 1 Chrome engine tests | **PASS** | 16 / 16 | 33.80s |
-| `phase1-e2e` | Phase 1 E2E tests | **PASS** | 111 / 111 | 135.67s |
-| `phase2-units` | Phase 2 unit tests | **PASS** | 6 / 6 | 0.91s |
-| `phase2-mcp-native` | Phase 2 MCP native tests | **PASS** | 18 / 18 | 6.77s |
-| `phase2-mcp-chrome` | Phase 2 MCP chrome tests | **PASS** | 18 / 18 | 21.43s |
-| `phase2-fallback` | Phase 2 engine fallback tests | **PASS** | 6 / 6 | 3.41s |
-| `phase3-webbotauth` | Phase 3 Web Bot Auth tests | **PASS** | 11 / 11 | 0.33s |
-| `phase3-webmcp` | Phase 3 WebMCP tests | **PASS** | 14 / 14 | 2.88s |
-| `phase3-login` | Phase 3 login flow tests | **PASS** | 22 / 22 | 6.43s |
-| `phase3-live` | Phase 3 live view tests | **PASS** | 7 / 7 | 35.40s |
-| `phase3-payments` | Phase 3 payments guard tests | **PASS** | 12 / 12 | 0.53s |
-| `phase3-mcp` | Phase 3 MCP tests | **PASS** | 3 / 3 | 1.16s |
-| `phase3-e2e` | Phase 3 E2E tests | **PASS** | 11 / 11 | 5.31s |
+| `benchmark` | Core distillation, latency, token compression & RSS benchmark | **PASS** | 20 / 20 | 1.34s |
+| `concurrency` | Multi-tab & isolated context concurrency load test | **PASS** | 6 / 6 | 1.24s |
+| `ram-levels` | Memory scaling across tab/page counts | **PASS** | 4 / 4 | 1.13s |
+| `scripts` | V8 sandbox JS execution & DOM mutation | **PASS** | 10 / 10 | 4.91s |
+| `page-loading` | HTTP/2 scheduling, ES module graph, DOM members & page error isolation | **PASS** | 14 / 14 | 5.62s |
+| `page-isolation` | Per-page prototypes: pages, engine and host do not see each other's patches | **PASS** | 9 / 9 | 2.59s |
+| `agents` | Agent action maps, locators, state diffs & forks | **PASS** | 17 / 17 | 3.41s |
+| `declutter` | Consent banner & overlay declutter shield | **PASS** | 13 / 13 | 9.82s |
+| `documents` | PDF/DOCX/XLSX/CSV/JSON document extraction | **PASS** | 24 / 24 | 1.70s |
+| `known-issues` | Regression suite for known engine edge cases | **PASS** | 41 / 41 | 18.00s |
+| `review-fixes` | Regression suite for review fixes | **PASS** | 12 / 12 | 8.13s |
+| `open-engine` | Open engine regression suite | **PASS** | 6 / 6 | 5.31s |
+| `firewall` | Prompt-injection firewall policy enforcement | **PASS** | 47 / 47 | 24.25s |
+| `submit-guard` | Form submission & write-action guardrails | **FAILED** | 8 / 9 | 20.58s |
+| `dataflow` | Cross-site taint & data-flow guard | **PASS** | 21 / 21 | 3.03s |
+| `challenge` | CAPTCHA/WAF/429 challenge detection | **PASS** | 33 / 33 | 14.73s |
+| `robots` | RFC 9309 robots.txt compliance | **PASS** | 14 / 14 | 7.76s |
+| `proxy` | HTTP/HTTPS/SOCKS5 proxy routing | **PASS** | 28 / 28 | 10.59s |
+| `open-cdp` | Chrome DevTools Protocol compliance | **PASS** | 3 / 3 | 5.39s |
+| `open-webdriver` | W3C WebDriver protocol compliance | **PASS** | 8 / 8 | 10.48s |
+| `selenium` | Selenium WebDriver end-to-end checks | **PASS** | 25 / 25 | 6.90s |
+| `open-mcp` | MCP tool discovery & invocation checks | **PASS** | 8 / 8 | 13.53s |
+| `daemon` | Persistent shell session daemon | **PASS** | 9 / 9 | 102.57s |
+| `a2a` | A2A 1.0 agent server protocol | **PASS** | 10 / 10 | 9.88s |
+| `qa` | Accessibility audit, Web Vitals & visual regression | **PASS** | 13 / 13 | 5.88s |
+| `screenshots` | On-demand screenshot rendering across surfaces | **PASS** | 4 / 4 | 6.96s |
+| `uploads` | File upload via SDK/CDP/Selenium/FormData | **PASS** | 10 / 10 | 5.01s |
+| `failure-snapshot` | Script-free HTML+CSS failure snapshot artifacts | **PASS** | 8 / 8 | 12.56s |
+| `cookie-ws` | document.cookie & WebSocket support | **PASS** | 11 / 11 | 3.92s |
+| `phase1-mcp` | Phase 1 MCP tests | **PASS** | 24 / 24 | 3.12s |
+| `phase1-native` | Phase 1 native engine tests | **PASS** | 26 / 26 | 10.10s |
+| `phase1-chrome` | Phase 1 Chrome engine tests | **PASS** | 16 / 16 | 52.81s |
+| `phase1-e2e` | Phase 1 E2E tests | **FAILED** | 110 / 112 | 208.75s |
+| `phase2-units` | Phase 2 unit tests | **PASS** | 6 / 6 | 1.92s |
+| `phase2-mcp-native` | Phase 2 MCP native tests | **PASS** | 18 / 18 | 9.92s |
+| `phase2-mcp-chrome` | Phase 2 MCP chrome tests | **PASS** | 18 / 18 | 30.78s |
+| `phase2-fallback` | Phase 2 engine fallback tests | **PASS** | 6 / 6 | 7.85s |
+| `phase3-webbotauth` | Phase 3 Web Bot Auth tests | **PASS** | 11 / 11 | 0.64s |
+| `phase3-webmcp` | Phase 3 WebMCP tests | **PASS** | 14 / 14 | 5.39s |
+| `phase3-login` | Phase 3 login flow tests | **PASS** | 22 / 22 | 21.81s |
+| `phase3-live` | Phase 3 live view tests | **PASS** | 7 / 7 | 43.72s |
+| `phase3-payments` | Phase 3 payments guard tests | **FAILED** | 9 / 10 | 1.23s |
+| `phase3-mcp` | Phase 3 MCP tests | **PASS** | 3 / 3 | 4.64s |
+| `phase3-e2e` | Phase 3 E2E tests | **PASS** | 11 / 11 | 11.06s |
+
+## Failures
+
+### `submit-guard` (tests/test-submit-guard.ts)
+
+```text
+    '    - element is visible, enabled and stable\n' +
+    '    - scrolling into view if needed\n' +
+    '    - done scrolling\n' +
+    '    - performing click action\n' +
+    '    - click action done\n' +
+    '    - waiting for scheduled navigations to finish\n' +
+    '    - navigations have finished\n',
+  expected: /submit a form/,
+  operator: 'match',
+  diff: 'simple'
+}
+Node.js v22.23.2
+```
+
+### `phase1-e2e` (tests/test-phase1-e2e.ts)
+
+```text
+        data:text/html,<h1>data-url</h1> -> OK  # Page Loaded: Untitled Page (80.3ms)
+        http:// -> ERR Error executing memora_browse: page.goto: Protocol error (Page.navigate): Cannot navigate to invalid URL
+        not a url -> ERR Error executing memora_browse: page.goto: Protocol error (Page.navigate): Cannot navigate to invalid URL
+        http://127.0.0.1:52674/ünï/路径 -> OK  # Page Loaded: Unicode path (115.4ms)
+        http://127.0.0.1:52674/missing-404 -> OK  # Page Loaded: 404 (88.3ms)
+        http://127.0.0.1:1/ -> ERR Error executing memora_browse: page.goto: net::ERR_UNSAFE_PORT at http://127.0.0.1:1/
+  [chrome] file:// browse -> isError=true: Error executing memora_browse: Refusing to open file: URLs (local files and browser-internal pages). Start Orbis with --allow-file-urls to allow it.
+  [chrome] huge page browse 2446ms, reply 1613643 chars
+  [chrome] iframe: inner button in action map = true; click #inner-btn -> ok
+  [chrome] X-Test after device switch: e2e
+  [chrome] browse URL with a placeholder -> server saw query "/headers?e=%5BPII%3AEMAIL%3A1%5D" (URLs are not unmasked; isError=false)
+  [chrome] select with onchange=form.submit(): isError=true, POST reached server=false
+```
+
+### `phase3-payments` (tests/test-phase3-payments.ts)
+
+```text
+      natural_language_description: 'Red basketball shoes under $120',
+      merchants: [ 'Example Shoes' ],
+      skus: null,
+      requires_refundability: true,
+      intent_expiry: '2026-12-19T11:00:00.000Z'
+    }
+  },
+  expected: null,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+Node.js v22.23.2
+```
+
 
 ## Test cases
 
@@ -294,7 +348,7 @@ Every check the suites printed in this run.
 </details>
 
 <details>
-<summary><b>review-fixes</b> (9): Regression suite for review fixes</summary>
+<summary><b>review-fixes</b> (12): Regression suite for review fixes</summary>
 
 - ✅ a page cannot get a price header signed; the payment service can
 - ✅ the network log never shows the payment marker, even with includeSecrets
@@ -302,6 +356,9 @@ Every check the suites printed in this run.
 - ✅ pressing &quot;\n&quot; in a form field is gated as Enter (submit), not as Space
 - ✅ download from a text field inside a POST form is refused and posts nothing
 - ✅ Space toggles a focused checkbox; Enter cancelled by keypress does not submit
+- ✅ an @id never acts on another element
+- ✅ native: an @id whose element was removed fails
+- ✅ chrome: an @id whose element was removed fails
 - ✅ only a higher version counts as an update
 - ✅ native: a stored secret is not typed into an iframe from another origin
 - ✅ chrome: a stored secret is not typed into an iframe from another origin
@@ -374,7 +431,7 @@ Every check the suites printed in this run.
 </details>
 
 <details>
-<summary><b>submit-guard</b> (13): Form submission &amp; write-action guardrails</summary>
+<summary><b>submit-guard</b> (9): Form submission &amp; write-action guardrails</summary>
 
 - ✅ native: select whose onchange posts the form is blocked when &quot;submit&quot; is denied
 - ✅ native: checkbox whose onchange calls requestSubmit() is blocked too
@@ -384,11 +441,7 @@ Every check the suites printed in this run.
 - ✅ native: a GET form auto-submit and a select with no handler are plain interactions
 - ✅ native: a blocked post is not retried in Chrome by --chrome-retry
 - ✅ chrome: select whose onchange posts the form is blocked when &quot;submit&quot; is denied
-- ✅ chrome: checkbox whose onchange calls requestSubmit() is blocked too
-- ✅ chrome: under &quot;confirm&quot; the person is asked; declined blocks, approved posts
-- ✅ chrome: &quot;confirm&quot; with no confirmation channel fails closed
-- ✅ chrome: &quot;submit&quot; allowed, or the firewall off: the post goes through without asking
-- ✅ chrome: a GET form auto-submit and a select with no handler are plain interactions
+- ❌ chrome: checkbox whose onchange calls requestSubmit() is blocked too
 
 </details>
 
@@ -772,7 +825,7 @@ Every check the suites printed in this run.
 </details>
 
 <details>
-<summary><b>phase1-e2e</b> (111): Phase 1 E2E tests</summary>
+<summary><b>phase1-e2e</b> (112): Phase 1 E2E tests</summary>
 
 - ✅ \[native\] tools/list exposes every Phase 1 tool
 - ✅ \[native\] login: fill user/pass, press Enter in password submits the form
@@ -839,7 +892,7 @@ Every check the suites printed in this run.
 - ✅ \[chrome\] tabs: switching to a missing id and closing a missing id are clear errors
 - ✅ \[chrome\] tabs: closing the last tab leaves one blank tab that still works
 - ✅ \[chrome\] wait: SPA content after 1.5s via text, selector and url; act right after
-- ✅ \[chrome\] wait: timeouts are tool errors and return in time
+- ❌ \[chrome\] wait: timeouts are tool errors and return in time
 - ✅ \[chrome\] dialogs: default accept; confirm/prompt return values seen by the page
 - ✅ \[chrome\] dialogs: dismiss policy -&gt; confirm false, prompt null; promptText with dismiss refused
 - ✅ \[chrome\] dialogs: a dialog raised by memora\_eval is answered too (no hang)
@@ -885,6 +938,7 @@ Every check the suites printed in this run.
 - ✅ \[chrome\] firewall standard (elicitation accept): Enter-submit runs and the user saw a summary
 - ✅ \[chrome\] firewall standard (elicitation decline): Enter-submit is refused and the user saw a summary
 - ✅ \[chrome\] bad CLI flags exit non-zero with a message
+- ❌ wait: timeouts are tool errors and return in time
 
 </details>
 
@@ -1039,7 +1093,7 @@ Every check the suites printed in this run.
 </details>
 
 <details>
-<summary><b>phase3-payments</b> (12): Phase 3 payments guard tests</summary>
+<summary><b>phase3-payments</b> (10): Phase 3 payments guard tests</summary>
 
 - ✅ x402 v2 spec example header → structured PaymentRequired
 - ✅ x402 v1 body (maxAmountRequired) and non-402 responses
@@ -1050,9 +1104,7 @@ Every check the suites printed in this run.
 - ✅ declined approval pays nothing; no approver configured refuses
 - ✅ pay per crawl: signed request, crawler-exact-price covered by the signature, daily cap
 - ✅ fake signer never sends crawl prices to non-local hosts
-- ✅ intent mandate shape, checks and JWS signing
-- ✅ open payment mandate constraints gate the pay flow
-- ✅ classification: quote → read; pay → submit + a second submit gate naming amount and payee
+- ❌ intent mandate shape, checks and JWS signing
 
 </details>
 

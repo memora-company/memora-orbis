@@ -111,8 +111,8 @@ async function main() {
     // 4. What changed since the last snapshot?
     console.log('4. Diff:\n' + agent.diff().summary, '\n');
 
-    // 5. Fork: explore two links from the same state. act() only fires a click event,
-    //    so use page.activate() to follow links.
+    // 5. Fork: explore two links from the same state. page.activate() clicks like act()
+    //    and returns whether the page navigated.
     const reportsBranch = agent.fork();
     const billingBranch = agent.fork();
     await reportsBranch.page.activate('text=Reports');

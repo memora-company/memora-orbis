@@ -71,9 +71,9 @@ A robust loop has four steps per turn:
 
 Rules that prevent most agent failures:
 
-- **Re-snapshot after every action that can change the page.** Action IDs are reassigned on every snapshot. They are positions in document order of the elements that are currently visible and interactive. When a banner appears or a field is revealed, every ID after it shifts.
-- **Never reuse `@IDs` across turns.** Tell the model in the system prompt that IDs are only valid for the latest list. The [use-case 1](use-cases.md#1-llm-research-agent-with-claude-tool-use) prompt shows wording that works.
-- **Filtered snapshots are safe to act on.** `snapshot({ focusSelector: 'main' })` numbers elements starting from 1 *inside* `main`, and `excludeSelectors` removes elements from the numbering. `act('@3')` resolves `@3` to the element shown as `@3` in that filtered snapshot, so you can give the model a focused action list.
+- **Look at the page again after every action that can change it.** An element keeps its `@ID` while it stays on the page, even when a banner is inserted before it; new elements get the next free number. The model still needs a new snapshot or `diff()` to learn about them.
+- **Never reuse `@IDs` after a navigation.** Numbering starts again at `@1` on every new document. Telling the model in the system prompt to use only the latest list is the simplest safe rule. The [use-case 1](use-cases.md#1-llm-research-agent-with-claude-tool-use) prompt shows wording that works.
+- **Filtered snapshots are safe to act on.** `snapshot({ focusSelector: 'main' })` lists only the elements inside `main`, and `excludeSelectors` leaves elements out. An element has the same `@ID` in a filtered snapshot as in a full one, so you can give the model a focused action list.
 - **Clicks behave like a real click.** `await agent.act('@4')` (and `await page.click()`) follows links and submits forms, as do Python `act()` and REST `/orbis/act`. `act()` is async and returns a `Promise<boolean>`, so always `await` it. `await agent.page.activate('@4')` also performs the default action and returns `true` when it navigated.
 - **Verify instead of assuming.** `activate()` returns `false` when nothing navigated. That's correct for a JS-only button, so check the result:
 
@@ -93,18 +93,18 @@ Rules that prevent most agent failures:
 
 `snapshot.tokenEstimate` is `ceil(characters / 4)` over the title, the full `actionMapText` and the Markdown. It's an estimate, not a tokenizer count.
 
-The full `actionMapText` includes a CSS selector on every line, and on link-dense pages those selectors dominate. Measured on 31 Oct 2026 on real pages:
+By default `actionMapText` lists the first 80 actions, without CSS selectors; `snapshot.actions` always holds all of them. Selectors (`compactSelectors: false`) can make a link-dense page larger than its HTML. Measured with 0.5.2 on 23 Dec 2026:
 
-| Page | Raw HTML | Orbis full snapshot |
-| :--- | :--- | :--- |
-| Hacker News front page | ~35 KB (~8.7k tokens) | ~17,800 tokens (228 actions) |
-| Wikipedia "Web browser" | ~416 KB | ~120,000 tokens (1,230 actions) |
+| Page | Raw HTML | Default snapshot (first 80 actions) | All actions (`maxActions: Infinity`) | All actions with selectors |
+| :--- | :--- | :--- | :--- | :--- |
+| Hacker News front page (197 actions) | ~31 KB, ~8,000 tokens | ~5,700 tokens | ~7,600 tokens | ~15,100 tokens |
+| Wikipedia "Web browser" (1,233 actions) | ~408 KB, ~104,600 tokens | ~39,100 tokens | ~63,800 tokens | ~116,400 tokens |
 
-The only published reduction figures (33–40 % fewer tokens than raw HTML, 37 % on average) come from the four small benchmark fixtures in `tests/benchmark.ts`, measured on one Windows 11 laptop on 30 Oct 2026. Don't assume a fixed saving for real sites. Measure your own pages.
+On the four small benchmark fixtures in `tests/benchmark.ts` the default snapshot uses 46–52% fewer tokens than the raw HTML (50% on average, 0.5.2, one Windows 11 laptop, 23 Dec 2026). Don't assume a fixed saving for real sites. Measure your own pages.
 
 To keep prompts small:
 
-1. **Send a compact action list, not `actionMapText`.** `compactActionMap()` (above) drops selectors and disabled controls and caps the list length. The model only needs the ID, role, label and link target.
+1. **Choose how many actions to send.** `actionMapText` stops at 80 unless you set `maxActions`. `compactActionMap()` (above) also drops disabled controls. The model only needs the ID, role, label and link target, so leave `compactSelectors` on.
 2. **Scope the content.** `agent.markdown({ focusSelector: 'main', excludeSelectors: ['nav', 'footer', 'aside', '.cookie-banner'] })` trims the page text. The same options on `snapshot()` also trim the action list, and its `@IDs` can be used with `act()` directly. You can also filter `snapshot.actions` in code, or cap the list as `compactActionMap()` does.
 3. **Truncate Markdown** to a per-turn budget (for example 8–12k characters) and tell the model it was truncated.
 4. **Send `diff().summary` after small actions** (typing, toggling, revealing a field) instead of a new snapshot. It lists only added, removed and changed controls. Send a full view only after navigation.
@@ -136,7 +136,7 @@ Also keep session files, `memora_session` paths and debug logs that contain acti
 | 3 | `#id`, `input[name="email"]` | Plain CSS. Stable when the app uses semantic IDs and names |
 | 4 | `text=Sign in`, `role:button[name="Save"]` | Readable, but copy changes break them |
 | 5 | `xpath=//table//tr[2]/td[3]` | For structures with no better hook |
-| Avoid in scripts | `@3`, `@email` | Positional, or fuzzy (see below) |
+| Avoid in scripts | `@3`, `@email` | Valid only for the current document, or fuzzy (see below) |
 
 Things to keep in mind (full rules in [locators.md](locators.md)):
 
@@ -305,7 +305,7 @@ Run it with `npx tsx --test agent.test.ts`.
 Tips:
 
 - Save real pages (`orbis fetch <url> --dump html > fixture.html`) as fixtures, and refresh them when the site changes.
-- Assert on `snapshot.actions` fields (`text`, `role`, `disabled`, `href`), not on the full `actionMapText`, which embeds generated selectors.
+- Assert on `snapshot.actions` fields (`text`, `role`, `disabled`, `href`), not on the full `actionMapText`, whose format can change between versions.
 - `setContent` runs **inline** scripts (classic and module) only. External `<script src>` isn't fetched.
 - To test the network layer, start a local `http.createServer` fixture server, as the [use-case](use-cases.md) recipes were tested.
 
@@ -345,7 +345,7 @@ console.log(JSON.stringify({
 | :--- | :--- |
 | Re-snapshot after every action that can change the page | Reuse `@IDs` from an earlier turn |
 | `await` every `act()` and `click()` call | Read the page before an `act()` call has finished |
-| Send a compact action list plus truncated Markdown | Send `actionMapText` from link-heavy pages |
+| Send the default action map (or a compact list) plus truncated Markdown | Turn selectors on (`compactSelectors: false`) for link-heavy pages |
 | Send `diff().summary` after small actions | Send a full snapshot every turn |
 | Fill credentials in code, or reuse a saved session | Let the model type passwords |
 | Use `testid:`, `label:` or CSS IDs in scripts | Use `@alias` in scripts |

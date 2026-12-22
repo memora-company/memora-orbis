@@ -3,7 +3,7 @@ Example 05: A Python AI browsing agent on Orbis (Claude tool use + the Orbis Pyt
 
 The model gets three tools backed by an Orbis daemon:
   browse(url)            load a page, return a compact action map + Markdown excerpt
-  act(target, text?)     dispatch a click event, or type into an element (links: use browse(href))
+  act(target, text?)     click, or type into an element (links: use browse(href))
   page_changes()         what changed since the last snapshot
 
 Start the Orbis daemon first (separate terminal):
@@ -59,7 +59,7 @@ def tool_browse(url: str) -> str:
 
 def tool_act(target: str, text: Optional[str] = None) -> str:
     result = orbis.act(target, text)
-    # The REST act endpoint dispatches a click event; it does not follow plain links.
+    # A click also follows links; browse(href) returns the new page in one call.
     # For navigation the model should call browse() with the link's href.
     snap = result.get("snapshot", {})
     return (f"success={result.get('success')} url={snap.get('url')} title={snap.get('title')}\n"

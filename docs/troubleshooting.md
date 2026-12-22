@@ -121,10 +121,10 @@ Over CDP, register the stub with `Page.addScriptToEvaluateOnNewDocument` (Playwr
 
 ### Prompts are huge, or the model context overflows
 
-**Cause:** full snapshots of link-dense pages carry one line per interactive element, often with a long positional selector. In October 2026 a Hacker News front page produced 228 actions and about 17,800 estimated tokens, against about 8,700 for its raw HTML. A Wikipedia article produced 1,230 actions and about 120,000 tokens. MCP `memora_browse` also returns up to 4,000 characters of Markdown on top of the action map.
+**Cause:** large pages have long Markdown and many actions. SDK and CLI maps stop at 80 actions, but MCP `memora_browse` returns every action and the whole Markdown (since 0.5.0). Measured with 0.5.2, all actions included: about 7,600 estimated tokens for the Hacker News front page and about 63,800 for a long Wikipedia article. Printing selectors (`compactSelectors: false`) doubles that.
 
 **Fix:**
-- Snapshot only the region you need: `agent.snapshot({ focusSelector: 'main', excludeSelectors: ['nav', 'footer', 'aside'] })`, or MCP `focus`/`exclude`. Action IDs from a focused snapshot refer to the elements shown in it, so the model can act on them.
+- Snapshot only the region you need: `agent.snapshot({ focusSelector: 'main', excludeSelectors: ['nav', 'footer', 'aside'] })`, or MCP `focus`/`exclude`, `maxActions` and `interactiveOnly`. Action IDs from a focused snapshot refer to the elements shown in it, so the model can act on them.
 - Send a compact list built from `snapshot.actions` (for example `@id role "text"`, without selectors), and keep the selectors in your code.
 - After the first turn, send only `diff().summary`.
 - Cap the Markdown length, and check `snapshot.tokenEstimate` before every model call.
@@ -147,13 +147,12 @@ Clicks through `agent.act(target)`, `page.click(target)`, REST `POST /orbis/act`
 
 > **Changed in 0.2.0:** earlier versions of `act()`, `page.click()`, REST `/orbis/act` and Python `act()` only dispatched a click event and did not follow links or submit forms.
 
-### `@3` clicked the wrong element
+### `@3` clicked the wrong element, or `act('@3')` returns `false`
 
-The action ID was resolved against a different element list than the one the model saw:
+From 0.5.2 an ID only ever acts on the element it was shown for. `act()` returns `false` when that element has left the page. Up to 0.5.1, a stale ID could click a different element, so upgrade if you see that. Other causes:
 
-- **Another snapshot was taken in between.** IDs refer to the latest snapshot of the page. If your code took a second snapshot (for example with different `focusSelector` options) after the model saw the first, the IDs now refer to the second one.
-- **The page changed or navigated** between the snapshot and the action (async rendering, a previous action).
-- **The element is hidden,** and therefore not numbered.
+- **The page navigated** between the snapshot and the action. Numbering starts again at `@1` on a new document, so an old `@3` can name a new element.
+- **The page changed what the element does or says,** but kept the element.
 
 **Fix:**
 - Give the model the most recent snapshot, and act on its IDs before taking another one.
@@ -312,7 +311,7 @@ From 0.2.0, `browser.close()` in a CDP client (`Browser.close`) closes only the 
 | `Session file not found: <path>` | The path is resolved on the machine of the process that loads it (the daemon for Python/REST, the MCP server for MCP), relative to its session folder (the folder it was started in, or `ORBIS_SESSION_DIR`). |
 | `Session files must be inside ...` / `Session files must end in .json` (HTTP 403, `ERR_SESSION_PATH`) | The daemon and the MCP server only read and write `.json` files inside their session folder. Use a relative path such as `app.json`, or set `ORBIS_SESSION_DIR`. |
 | `Unsupported session version: X. Expected version 1` | The file is not an Orbis v1 session. See the format in [sessions-and-auth.md](./sessions-and-auth.md#2-session-file-format-version-1). |
-| Logged out after navigating although the session loaded | If the application keeps its token in `localStorage`, the storage was restored into a different origin. Load a page of the application before loading the session. See [sessions-and-auth.md](./sessions-and-auth.md#8-native-engine-behaviour-you-must-know). |
+| Logged out after navigating although the session loaded | If the application keeps its token in `localStorage`, the storage was restored into a different origin. Load a page of the application before loading the session. See [sessions-and-auth.md](./sessions-and-auth.md#10-native-engine-behaviour-you-must-know). |
 
 ## Diagnostic toolkit
 
@@ -361,7 +360,7 @@ Yes, from 0.2.0. When `ORBIS_API_KEY` is set, the CDP/REST server and the WebDri
 No. See [limitations.md](./limitations.md).
 
 **Which numbers can I quote for performance?**
-Only measured ones, with their context. On a Windows 11 laptop (Node 22, October 2026, 200 local test pages, median of three runs), Orbis loaded the pages in 0.31 s against 3.4 s for headless Chrome. With 10 tabs open it used 107 MB against 1,154 MB. On four test fixtures, distillation produced 33–40% fewer tokens than the raw HTML. Your results will differ; measure your own workload.
+Only measured ones, with their context. On a Windows 11 laptop (Node 22, 0.5.2, December 2026, 100 local test pages, median of three runs), Orbis loaded the pages in 0.35 s against 2.5 s for headless Chrome. With 10 tabs open it used 144 MB against 1,069 MB. On four test fixtures, distillation produced 46–52% fewer tokens than the raw HTML (0.5.2). Your results will differ; measure your own workload.
 
 **Is Orbis free to use in production?**
 No. The Community Evaluation License covers evaluation, development and proof-of-concept work. Production use requires a commercial license. See [LICENSE.md](../LICENSE.md) and [production-deployment.md](./production-deployment.md#licensing).

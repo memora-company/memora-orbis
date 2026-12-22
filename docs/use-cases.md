@@ -89,8 +89,7 @@ export function createBrowserTools() {
   // so the only post-processing needed is a size cap.
   const cap = (text: string) => text.slice(0, MAX_VIEW_CHARS);
 
-  // Compact action map without CSS selectors: on link-heavy pages the selectors
-  // in actionMapText can outweigh the page content itself
+  // Compact action map: every enabled control (actionMapText stops at 80)
   const compactMap = (snap: SemanticPageSnapshot) =>
     snap.actions
       .filter(a => !a.disabled)
@@ -320,8 +319,8 @@ if __name__ == "__main__":
 **Production notes.**
 
 - **Typed values stay out of snapshots.** Action maps show `[FILLED]` for text fields instead of their value, typed text never becomes an element's label, password values are never included, and diffs show `[filled]`/`[empty]`. Still fill credentials in code (recipe 5): a model that types a password has seen it.
-- **Token cost.** The full `actionMapText` includes a CSS selector on every line. On link-heavy real pages that can be larger than the raw HTML. Use a compact map as shown, apply `excludeSelectors`/`focusSelector` to the Markdown, and keep a hard character cap. See [best-practices.md](best-practices.md#2-token-budgeting).
-- **Use IDs from the latest snapshot.** IDs from a focused or filtered snapshot resolve to the elements in that snapshot, but IDs are renumbered when the page changes, so hand the model fresh IDs after each navigation.
+- **Token cost.** `actionMapText` lists the first 80 actions, but the Markdown of a large page can be long. Use a compact map as shown, apply `excludeSelectors`/`focusSelector` to the Markdown, and keep a hard character cap. See [best-practices.md](best-practices.md#2-token-budgeting).
+- **Use IDs from the latest snapshot.** An element keeps its ID while it stays on the page, but numbering starts again after a navigation, so hand the model fresh IDs then.
 - **Clicks.** `await agent.act('@3')` follows links and submits forms, like a browser click. `agent.page.activate('@3')` does the same and tells you whether the page navigated, which the sample uses to choose between a full view and a diff.
 - **Untrusted content.** Page text reaches the model, so treat it as prompt-injection input. Don't give the agent tools with side effects outside the browser without confirmation. Orbis also has an optional prompt injection firewall, off by default (see [prompt-injection-firewall.md](prompt-injection-firewall.md)).
 - **Isolation.** Page JavaScript is sandboxed and can't reach the host process through known routes, but the sandbox is hardened rather than perfect. Run agents that visit arbitrary sites in a container that holds no secrets (see [security.md](security.md)).
@@ -721,7 +720,7 @@ try {
 === PAGE STATE DELTA ===
 
 Added (1 elements):
-  + [@3] [select] "DelhiMaharashtra" (selector: #state)
+  + [@4] [select] "State" (selector: #state)
 ...
 {
   filled: [ 'label:Full name', 'label:Company', '#terms' ],
@@ -737,7 +736,7 @@ In page JavaScript, `select.value`, `selectedIndex`, `options` and each option's
 
 **Production notes.**
 
-- Target dependent fields by label (`label:State`), not by `@ID`. IDs are renumbered whenever elements appear or disappear.
+- Target dependent fields by label (`label:State`), not by `@ID`. IDs depend on the order in which elements appeared, so they can differ between runs.
 - `page.fillForm()` and `agent.fillForm()` only submit when you pass a submit target (or `true` for `agent.fillForm`).
 - For a `<select>`, `fillForm` matches an option by exact `value` or exact text. `selectOption` also accepts a substring of the text.
 - Checkboxes and radios take `'true' | '1' | 'yes' | 'checked' | 'on'` to check. Any other value unchecks.

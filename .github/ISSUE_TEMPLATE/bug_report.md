@@ -21,8 +21,8 @@ A clear and concise description of what you expected to happen.
 **Environment:**
 - OS: [e.g. macOS 14.5, Ubuntu 22.04, Windows 11]
 - Node.js Version: [e.g. 20.12.0]
-- Orbis Version (`orbis --version`): [e.g. 0.1.0]
-- Python SDK Version (`pip show memora-orbis`), if used: [e.g. 0.1.0]
+- Orbis Version (`orbis --version`): [e.g. 0.5.2]
+- Python SDK Version (`pip show memora-orbis`), if used: [e.g. 0.5.2]
 - Interface: [e.g. TypeScript SDK, Python SDK, REST, Playwright/CDP, Selenium/WebDriver, MCP (`--engine native|chrome|auto`)]
 - Exact command or flags used to start Orbis: [e.g. `orbis --port 9222 --obey-robots`]
 

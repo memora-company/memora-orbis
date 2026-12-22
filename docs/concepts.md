@@ -157,12 +157,12 @@ Elements matching `excludeSelectors` are skipped with their children. With `focu
 Each action line has this format:
 
 ```text
-[@<n>] [<role>] "<text>" type="..." placeholder="..." value="..." href="..." [DISABLED] [CHECKED] [EXPANDED] [SELECTED] (selector: <css>)
+[@<n>] [<role>] "<text>" type="..." placeholder="..." value="..." href="..." [DISABLED] [CHECKED] [EXPANDED] [SELECTED]
 ```
 
 - **role** is the `role` attribute if present, otherwise `link` for `a`, `button` for `button`, or the tag name.
 - **text** is the element's name, taken from `aria-label`, an associated `<label>` (`<label for>` or a wrapping label), `placeholder`, `title` or the element's text. Text you type into a field never becomes its name. Whitespace is collapsed and the text is cut at 80 characters. If all are empty, it is `[Untitled <tag>]`.
-- **selector** is a CSS selector unique in the document, chosen in this order: `#id`, test ID attributes (`data-testid`, `data-test-id`, `data-qa`, `data-cy`), `tag[name]`, `tag[aria-label]`, `tag[placeholder]`, a unique class, then a path with `:nth-of-type()`.
+- **selector** is not printed by default. It is in `snapshot.actions[].selector`, and `compactSelectors: false` adds `(selector: <css>)` to each line. It is a CSS selector unique in the document, chosen in this order: `#id`, test ID attributes (`data-testid`, `data-test-id`, `data-qa`, `data-cy`), `tag[name]`, `tag[aria-label]`, `tag[placeholder]`, a unique class, then a path with `:nth-of-type()`.
 - **value** is not shown for text fields you filled: they show `[FILLED]` instead, and password values are never included. See [Security](./security.md).
 
 ## Action IDs
@@ -171,14 +171,14 @@ Action IDs (`@1`, `@2`, ...) are short handles for the elements in a snapshot. T
 
 The rules:
 
-1. **They are positional.** IDs are assigned in document order, starting at `@1`, every time a snapshot is taken.
-2. **They refer to the latest snapshot.** When you act on `@3`, Orbis uses the element shown as `@3` in the latest snapshot of the page. If there is no snapshot for the current page (for example after a navigation), it takes a fresh one and uses its third element.
-3. **Focused or filtered snapshots use their own numbers.** A snapshot taken with `focusSelector` or `excludeSelectors` numbers only the elements it includes, and acting on an ID from that snapshot resolves to the element shown there.
+1. **They are stable within a document** (since 0.5.0). The first snapshot numbers elements in document order from `@1`. An element keeps its ID while it stays on the page, also when others are inserted before it; new elements get the next free number.
+2. **They belong to one element.** When you act on `@3`, Orbis uses the element it showed as `@3`. If that element has left the page, the action fails (`act()` returns `false`) instead of acting on another one. After a navigation numbering starts again at `@1`.
+3. **Focused or filtered snapshots use the same numbers.** A snapshot taken with `focusSelector` or `excludeSelectors` lists fewer elements, but an element already numbered keeps its ID.
 4. **Hidden elements are not numbered** (with the default `filterHidden`).
 
 Practical consequences:
 
-- Take a new snapshot (or a diff) after every action, and give the model only the latest map.
+- Take a new snapshot (or a diff) after every action, so the model learns about new and removed elements.
 - For scripted, deterministic automation, prefer stable locators (`label:`, `testid:`, `#id`, the action's `selector`).
 - Semantic aliases such as `@email` pick the best match by name, id, type, placeholder or text (exact matches and form fields first) and are less sensitive to position. See [Locators](./locators.md).
 
@@ -313,23 +313,23 @@ These numbers were measured by the Orbis team. They are not guarantees. Measure 
 
 | Measurement | Result | Context |
 | :--- | :--- | :--- |
-| Time to load 200 local test pages one after another | 0.31 s (headless Chrome: 3.4 s) | Windows 11 laptop, median of 3 runs, October 2026, timed after the browser started |
-| Memory with 10 tabs open | 107 MB (headless Chrome: 1,154 MB) | Same machine; Orbis = Node.js RSS, Chrome = Playwright headless shell working set |
-| Tokens of distilled output vs raw HTML | 33–40% fewer (37% average) | The four HTML fixtures in the Orbis benchmark |
+| Time to load 100 local test pages one after another | 0.35 s (headless Chrome: 2.5 s) | 0.5.2, Windows 11 laptop, median of 3 runs, December 2026, timed after the browser started |
+| Memory with 10 tabs open | 144 MB (headless Chrome: 1,069 MB) | Same machine; Orbis = Node.js RSS, Chrome = working set of all its processes |
+| Tokens of distilled output vs raw HTML | 46–52% fewer (50% average, 0.5.2) | The four HTML fixtures in the Orbis benchmark |
 | Parse page and build action map plus Markdown | About 4 ms average | Same four fixtures |
 | Fork a page | 4.9 ms | Orbis test fixture |
 
-Token savings on real pages are **not guaranteed**. Every line of `actionMapText` includes the element's CSS selector, and on pages with many links inside nested tables or lists those selectors are long `:nth-of-type()` paths. Measured on 31 October 2026 with `orbis fetch --dump action_map`:
+Token savings on real pages are **not guaranteed**. By default `actionMapText` lists the first 80 actions, without CSS selectors. Printing selectors can make a link-dense page larger than its HTML, because elements in nested tables or lists get long `:nth-of-type()` paths. Measured with 0.5.2 on 23 December 2026 (`tokenEstimate`, action map plus Markdown):
 
-| Page | Raw HTML | Orbis `tokenEstimate` (action map + Markdown) |
-| :--- | :--- | :--- |
-| Hacker News front page | about 35 KB (about 8,700 tokens at 4 characters per token) | about 17,800 tokens, 228 actions |
-| Wikipedia article "Web browser" | about 416 KB (about 104,000 tokens) | about 120,000 tokens, 1,230 actions |
+| Page | Raw HTML | Default snapshot (first 80 actions) | All actions (`maxActions: Infinity`) | All actions with selectors |
+| :--- | :--- | :--- | :--- | :--- |
+| Hacker News front page (197 actions) | ~31 KB, ~8,000 tokens | ~5,700 tokens | ~7,600 tokens | ~15,100 tokens |
+| Wikipedia "Web browser" (1,233 actions) | ~408 KB, ~104,600 tokens | ~39,100 tokens | ~63,800 tokens | ~116,400 tokens |
 
 To keep prompts small:
 
 - Pass `focusSelector` (for example `main`, `#content`) and `excludeSelectors` (for example `nav`, `footer`, `.sidebar`).
-- Send the model a compact map built from `snapshot.actions` (action ID, role, text) without selectors. See [Best practices](./best-practices.md).
+- Set `maxActions`, or send a compact map built from `snapshot.actions` (action ID, role, text). See [Best practices](./best-practices.md).
 - Send `markdown` only when the model needs to read content, and `diff().summary` after each step instead of a full snapshot.
 
 ## Glossary
@@ -337,7 +337,7 @@ To keep prompts small:
 | Term | Meaning |
 | :--- | :--- |
 | **Action** | An interactive element listed in a snapshot |
-| **Action ID** | A positional handle such as `@3`, recomputed on every snapshot |
+| **Action ID** | A handle such as `@3` for one element, stable until the page navigates |
 | **Action map** | The text list of actions (`actionMapText`) meant for an LLM prompt |
 | **Activate** | A click with browser default behaviour: follows links, submits forms, toggles checkboxes (`page.activate()`) |
 | **Daemon** | A long-running `orbis` server process (CDP/REST or WebDriver) |

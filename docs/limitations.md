@@ -173,19 +173,19 @@ See [production-deployment.md](./production-deployment.md#2-capacity-and-isolati
 
 ## Snapshot size on link-dense pages
 
-Distillation shrinks typical forms and content pages. On the four benchmark fixtures it produced 33–40% fewer tokens than the raw HTML. On **link-dense real pages**, however, a full snapshot can be **larger** than the raw HTML. Every interactive element gets its own action-map line, and elements without an id, test id, name, aria-label, placeholder or unique class get a long positional selector, for example `html:nth-of-type(1) > body:nth-of-type(1) > ... > a:nth-of-type(3)`.
+Distillation shrinks typical forms and content pages. On the four benchmark fixtures it produced 46–52% fewer tokens than the raw HTML. The default action map prints the first 80 actions, without CSS selectors, so on a page with more actions the rest are only in `snapshot.actions` (or use `maxActions`). With `compactSelectors: false` a **link-dense page** can be **larger** than its raw HTML: elements without an id, test id, name, aria-label, placeholder or unique class get a long positional selector, for example `html:nth-of-type(1) > body:nth-of-type(1) > ... > a:nth-of-type(3)`.
 
-Measured in October 2026 with `tokenEstimate` (characters ÷ 4):
+Measured with 0.5.2 on 23 December 2026 (`tokenEstimate`, characters ÷ 4):
 
-| Page | Actions | Snapshot estimate | Raw HTML estimate |
-| :--- | :--- | :--- | :--- |
-| Hacker News front page | 228 | ~17,800 tokens | ~8,700 tokens |
-| A Wikipedia article | 1,230 | ~120,000 tokens | ~104,000 tokens |
+| Page | Raw HTML | Default snapshot (first 80 actions) | All actions (`maxActions: Infinity`) | All actions with selectors |
+| :--- | :--- | :--- | :--- | :--- |
+| Hacker News front page (197 actions) | ~31 KB, ~8,000 tokens | ~5,700 tokens | ~7,600 tokens | ~15,100 tokens |
+| Wikipedia "Web browser" (1,233 actions) | ~408 KB, ~104,600 tokens | ~39,100 tokens | ~63,800 tokens | ~116,400 tokens |
 
 Mitigations:
 - Scope the snapshot with `focusSelector` (`main`, `article`, `#content`).
 - Strip chrome with `excludeSelectors` (`nav`, `footer`, `aside`, `.sidebar`).
-- Build a compact map from `snapshot.actions` (ID, role, text only) instead of sending `actionMapText`.
+- Lower `maxActions`, or build a compact map from `snapshot.actions` (ID, role, text only).
 - After the first turn, send `diff().summary`.
 - Truncate the Markdown.
 

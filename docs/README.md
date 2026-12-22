@@ -53,7 +53,7 @@ Every behaviour described in these pages was checked against the Orbis source co
 | [Sessions and authentication](./sessions-and-auth.md) | Saving and restoring logins, session file format, token injection |
 | [Best practices](./best-practices.md) | Agent loop design, locator choice, waiting, retries, concurrency, responsible automation |
 | [Troubleshooting and FAQ](./troubleshooting.md) | Symptom, cause and fix for common problems |
-| [Limitations and known issues](./limitations.md) | What Orbis 0.1.0 does not do, and every known issue with its workaround |
+| [Limitations and known issues](./limitations.md) | What Orbis does not do, and every known issue with its workaround |
 
 ---
 

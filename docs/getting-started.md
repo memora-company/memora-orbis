@@ -118,10 +118,10 @@ URL: https://app.example.test/login
 Tokens: ~136 | Actions: 4
 
 === INTERACTIVE ACTION MAP (4 elements) ===
-[@1] [input] "Work email" type="email" placeholder="Work email" (selector: input[name="email"])
-[@2] [input] "Password" type="password" placeholder="Password" (selector: input[name="password"])
-[@3] [button] "Sign in" type="submit" (selector: html:nth-of-type(1) > body:nth-of-type(1) > form:nth-of-type(1) > button:nth-of-type(1))
-[@4] [link] "Forgot password?" href="/forgot" (selector: html:nth-of-type(1) > body:nth-of-type(1) > a:nth-of-type(1))
+[@1] [input] "Work email" type="email" placeholder="Work email"
+[@2] [input] "Password" type="password" placeholder="Password"
+[@3] [button] "Sign in" type="submit"
+[@4] [link] "Forgot password?" href="/forgot"
 ```
 
 Each line is one element you can act on. `@1`, `@2` and so on are action IDs, explained in [Concepts](./concepts.md#action-ids). `Tokens` is an estimate (characters divided by 4), not an exact tokenizer count.

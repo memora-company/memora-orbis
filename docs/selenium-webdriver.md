@@ -35,7 +35,7 @@ Health check:
 
 ```bash
 curl http://localhost:9515/status
-# {"value":{"ready":true,"message":"Memora WebDriver is ready","build":{"version":"0.2.0","engine":"memora-native"}}}
+# {"value":{"ready":true,"message":"Memora WebDriver is ready","build":{"version":"0.5.2","engine":"memora-native"}}}
 ```
 
 `ready` turns `false` when the session limit is reached.

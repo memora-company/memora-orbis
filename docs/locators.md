@@ -29,7 +29,7 @@ Applies to: Orbis 0.2.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on
 
 | # | Strategy | Syntax | Matching | Best for |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Action ID | `@1`, `@42` | the element numbered n in the **latest snapshot** of the page (including focused or filtered snapshots) | LLM agent loops, right after a snapshot |
+| 1 | Action ID | `@1`, `@42` | the element Orbis showed as n in a snapshot of the **current document** (focused and filtered snapshots included) | LLM agent loops, right after a snapshot |
 | 2 | Semantic alias | `@email`, `@submit` | best-scoring action: exact name/id/type first, form fields before links | quick scripts; fuzzy for production |
 | 3 | XPath | `//button[@type="submit"]`, `xpath=...`, `xpath:...` | first node of the XPath result | migrating Selenium suites, ancestor queries |
 | 4 | Text | `text=Sign in`, `text:"Add to cart"` | case-insensitive; exact, then substring, on buttons/links/inputs/selects | buttons and links |
@@ -62,13 +62,14 @@ Consequences you should know:
 
 Syntax: `@` followed by digits only (`/^@\d+$/`).
 
-Every snapshot numbers the interactive elements of the page in **document order**, starting at `@1`. Interactive means `a`, `button`, `input`, `select`, `textarea`, `summary`, elements with role `button`/`link`/`checkbox`/`radio`/`tab`/`menuitem`/`switch`/`option`/`treeitem`, `tabindex="0"`, or an `onclick` attribute. Elements inside `script`, `style`, `noscript`, `svg`, `canvas` and `template` are ignored, and **hidden elements are skipped**: `hidden`, `aria-hidden="true"`, `input[type=hidden]`, inline `display:none` or `visibility:hidden`, on the element or any ancestor. Stylesheet rules are not evaluated, so elements hidden only by CSS classes still get numbers.
+The first snapshot of a document numbers its interactive elements in **document order**, starting at `@1`. After that an element keeps its number, and new elements get the next free one (stable IDs, since 0.5.0). Interactive means `a`, `button`, `input`, `select`, `textarea`, `summary`, elements with role `button`/`link`/`checkbox`/`radio`/`tab`/`menuitem`/`switch`/`option`/`treeitem`, `tabindex="0"`, or an `onclick` attribute. Elements inside `script`, `style`, `noscript`, `svg`, `canvas` and `template` are ignored, and **hidden elements are skipped**: `hidden`, `aria-hidden="true"`, `input[type=hidden]`, inline `display:none` or `visibility:hidden`, on the element or any ancestor. Stylesheet rules are not evaluated, so elements hidden only by CSS classes still get numbers.
 
-Resolution: when you pass `@n`, Orbis looks the number up in the **latest snapshot taken of the page** (as long as the page has not navigated since) and returns the element shown there. If there is no such snapshot, it takes a new snapshot of the full document and uses its n-th element. Consequences:
+Resolution: `@n` leads to the element it was given to. If you have not taken a snapshot of the current document yet, Orbis takes one and uses its n-th element. Consequences:
 
-1. **IDs from focused or filtered snapshots work.** `snapshot({ focusSelector: 'main' })` numbers only the elements inside `<main>`, and `act('@1')` then resolves to the first element of that focused snapshot. The same applies to `excludeSelectors` and `filterHidden: false`.
-2. **Use the latest snapshot.** IDs refer to the most recent snapshot or diff. If you take another snapshot (for example with different options) before acting, the IDs of the earlier one no longer apply.
-3. **IDs change when the DOM changes.** If a script inserts a banner, reveals a field or re-renders a list, the next snapshot numbers elements differently. Re-snapshot after each action (the `diff()` output already contains fresh numbers) and never cache `@IDs` across navigations or turns.
+1. **IDs from focused or filtered snapshots work.** `snapshot({ focusSelector: 'main' })` lists only the elements inside `<main>`, and each one has the same ID as in a full snapshot of the same document.
+2. **Earlier IDs stay valid** while their element is on the page. When a script inserts a banner or reveals a field, the other elements keep their numbers. An element that a framework re-renders keeps its ID when its role, name and attributes, or its place on the page, match.
+3. **An ID never moves on to another element.** If the element was removed, `act()` returns `false` (from 0.5.2; earlier versions could act on a different element).
+4. **Navigation starts again at `@1`.** Never cache `@IDs` across navigations or runs.
 
 ```ts
 const snap = await agent.goto('https://example.com/signup');
@@ -184,7 +185,7 @@ role:menuitem[name="Delete"]
 
 Any selector supported by css-select: ids, classes, attributes (`[name="q"]`, `[href^="https"]`), combinators, `:nth-of-type`, `:not(...)`, `:has(...)` (verified), etc. The first match in document order is returned. Pseudo-classes that need layout or interaction state (`:hover`, `:visible`, `:focus`) are not meaningful in Orbis, because there is no rendering engine. For the full list of DOM features the engine does and does not implement, see [limitations.md](./limitations.md).
 
-CSS is the default for strings without a recognised prefix. Every action map line includes a unique CSS selector you can reuse: `(selector: #email)`.
+CSS is the default for strings without a recognised prefix. Every entry of `snapshot.actions` has a unique CSS selector you can reuse in its `selector` field; diff summaries print it too: `(selector: #email)`.
 
 ### Fuzzy attribute (bare word)
 
@@ -196,14 +197,14 @@ A string made only of letters, digits, `_` and `-` (for example `username`, `q`,
 
 | Situation | Recommended locator | Why |
 | :--- | :--- | :--- |
-| LLM chooses an element it just saw in the action map | `@n` from the latest snapshot (focused or not) taken after the last action | Shortest, matches what the model saw |
+| LLM chooses an element it just saw in the action map | `@n` from the latest snapshot or diff | Shortest, matches what the model saw |
 | Your own app, deterministic tests | `testid:` | Exact, survives copy and layout changes |
 | Form fields on third-party sites | `label:` (unique text), `input[name="..."]`, `placeholder:` | Stable across layout changes |
 | Buttons and links | `text=` with the full label | Readable; check for hidden duplicates |
 | Elements found by structure | XPath with `xpath=` prefix | Ancestors, siblings, positions |
 | Custom ARIA widgets and native controls by role | `role:<role>[name="..."]` | Uses explicit and implicit roles |
 | Anything you can see in DevTools | CSS | Predictable, fast |
-| Persisting a target between runs | CSS or `testid:` | `@n` and aliases are positional/fuzzy |
+| Persisting a target between runs | CSS or `testid:` | `@n` is valid for one document only, and aliases are fuzzy |
 
 General production rules:
 

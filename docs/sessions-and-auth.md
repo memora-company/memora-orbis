@@ -15,8 +15,8 @@ Applies to: Orbis 0.3.0 (`@memoracompany/memora-orbis` on npm, `memora-orbis` on
 - [7. Storing session files securely](#7-storing-session-files-securely)
 - [8. Encrypted Session Vault (AES-256-GCM)](#8-encrypted-session-vault-aes-256-gcm)
 - [9. Zero-Login Host Cookie Importer (orbis import-cookies)](#9-zero-login-host-cookie-importer-orbis-import-cookies)
-- [8. Native engine behaviour you must know](#8-native-engine-behaviour-you-must-know)
-- [9. Chrome engine differences](#9-chrome-engine-differences)
+- [10. Native engine behaviour you must know](#10-native-engine-behaviour-you-must-know)
+- [11. Chrome engine differences](#11-chrome-engine-differences)
 
 ---
 
@@ -202,7 +202,7 @@ Notes:
 
 - `fillForm` with `submit: 'text=Sign in'` clicks the button with full browser default actions, so form submission and the resulting navigation happen. See [typescript-sdk.md](./typescript-sdk.md).
 - The `withSession` helper retries at most once per call in practice. Add a counter if your login can fail repeatedly.
-- This pattern is simplest with **cookie-based** authentication. For token-in-storage applications, see [section 8](#8-native-engine-behaviour-you-must-know).
+- This pattern is simplest with **cookie-based** authentication. For token-in-storage applications, see [section 10](#10-native-engine-behaviour-you-must-know).
 
 ## 5. Injecting tokens and cookies directly
 

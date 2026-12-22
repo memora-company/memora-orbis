@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-22T18:59:34.662Z",
+  "generatedAt": "2026-12-22T19:40:43.539Z",
   "version": "0.5.2",
   "git": {
-    "commit": "b731c40",
+    "commit": "83b8882",
     "branch": "main",
     "dirty": true
   },
@@ -15,14 +15,14 @@
   },
   "summary": {
     "total": 44,
-    "passed": 44,
-    "failed": 0,
+    "passed": 41,
+    "failed": 3,
     "timeout": 0,
     "skipped": 0,
-    "passRate": 100,
-    "cases": 743,
-    "casesPassed": 743,
-    "durationMs": 449637
+    "passRate": 93.2,
+    "durationMs": 212452,
+    "cases": 741,
+    "casesPassed": 737
   },
   "byCategory": {
     "perf": {
@@ -30,42 +30,42 @@
       "failed": 0,
       "timeout": 0,
       "skipped": 0,
-      "durationMs": 4377
+      "durationMs": 3699
     },
     "core": {
       "passed": 9,
       "failed": 0,
       "timeout": 0,
       "skipped": 0,
-      "durationMs": 36624
+      "durationMs": 59500
     },
     "security": {
-      "passed": 6,
-      "failed": 0,
+      "passed": 5,
+      "failed": 1,
       "timeout": 0,
       "skipped": 0,
-      "durationMs": 55759
+      "durationMs": 80952
     },
     "protocols": {
       "passed": 6,
       "failed": 0,
       "timeout": 0,
       "skipped": 0,
-      "durationMs": 73403
+      "durationMs": 148752
     },
     "qa": {
       "passed": 5,
       "failed": 0,
       "timeout": 0,
       "skipped": 0,
-      "durationMs": 18125
+      "durationMs": 34326
     },
     "phases": {
-      "passed": 15,
-      "failed": 0,
+      "passed": 13,
+      "failed": 2,
       "timeout": 0,
       "skipped": 0,
-      "durationMs": 261308
+      "durationMs": 413754
     }
   },
   "results": [
@@ -76,15 +76,15 @@
       "description": "Core distillation, latency, token compression & RSS benchmark",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 1697,
+      "durationMs": 1336,
       "metrics": [
         {
           "label": "RSS Memory",
-          "value": "156.92 MB"
+          "value": "153.83 MB"
         },
         {
           "label": "Heap Used",
-          "value": "76.36 MB"
+          "value": "76.52 MB"
         },
         {
           "label": "Token Reduction",
@@ -92,7 +92,7 @@
         },
         {
           "label": "Duration/Latency",
-          "value": "6.21 ms"
+          "value": "4.40 ms"
         }
       ],
       "cases": [
@@ -187,7 +187,7 @@
       "description": "Multi-tab & isolated context concurrency load test",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 1421,
+      "durationMs": 1236,
       "metrics": [],
       "cases": [
         {
@@ -225,11 +225,11 @@
       "description": "Memory scaling across tab/page counts",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 1259,
+      "durationMs": 1127,
       "metrics": [
         {
           "label": "RSS Memory",
-          "value": "150.6MB"
+          "value": "147.7MB"
         },
         {
           "label": "Heap Used",
@@ -264,7 +264,7 @@
       "description": "V8 sandbox JS execution & DOM mutation",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 3947,
+      "durationMs": 4914,
       "metrics": [],
       "cases": [
         {
@@ -318,7 +318,7 @@
       "description": "HTTP/2 scheduling, ES module graph, DOM members & page error isolation",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 4887,
+      "durationMs": 5620,
       "metrics": [],
       "cases": [
         {
@@ -388,7 +388,7 @@
       "description": "Per-page prototypes: pages, engine and host do not see each other's patches",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 1514,
+      "durationMs": 2593,
       "metrics": [],
       "cases": [
         {
@@ -438,7 +438,7 @@
       "description": "Agent action maps, locators, state diffs & forks",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 2027,
+      "durationMs": 3406,
       "metrics": [],
       "cases": [
         {
@@ -520,7 +520,7 @@
       "description": "Consent banner & overlay declutter shield",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 7570,
+      "durationMs": 9824,
       "metrics": [],
       "cases": [
         {
@@ -586,7 +586,7 @@
       "description": "PDF/DOCX/XLSX/CSV/JSON document extraction",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 1491,
+      "durationMs": 1701,
       "metrics": [],
       "cases": [
         {
@@ -696,7 +696,7 @@
       "description": "Regression suite for known engine edge cases",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 9860,
+      "durationMs": 17999,
       "metrics": [],
       "cases": [
         {
@@ -874,7 +874,7 @@
       "description": "Regression suite for review fixes",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 3458,
+      "durationMs": 8135,
       "metrics": [],
       "cases": [
         {
@@ -902,6 +902,18 @@
           "passed": true
         },
         {
+          "name": "an @id never acts on another element",
+          "passed": true
+        },
+        {
+          "name": "native: an @id whose element was removed fails",
+          "passed": true
+        },
+        {
+          "name": "chrome: an @id whose element was removed fails",
+          "passed": true
+        },
+        {
           "name": "only a higher version counts as an update",
           "passed": true
         },
@@ -924,7 +936,7 @@
       "description": "Open engine regression suite",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 1870,
+      "durationMs": 5308,
       "metrics": [],
       "cases": [
         {
@@ -962,7 +974,7 @@
       "description": "Prompt-injection firewall policy enforcement",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 11037,
+      "durationMs": 24253,
       "metrics": [],
       "cases": [
         {
@@ -1162,9 +1174,9 @@
       "category": "security",
       "file": "tests/test-submit-guard.ts",
       "description": "Form submission & write-action guardrails",
-      "status": "passed",
-      "exitCode": 0,
-      "durationMs": 28066,
+      "status": "failed",
+      "exitCode": 1,
+      "durationMs": 20582,
       "metrics": [],
       "cases": [
         {
@@ -1201,26 +1213,10 @@
         },
         {
           "name": "chrome: checkbox whose onchange calls requestSubmit() is blocked too",
-          "passed": true
-        },
-        {
-          "name": "chrome: under \"confirm\" the person is asked; declined blocks, approved posts",
-          "passed": true
-        },
-        {
-          "name": "chrome: \"confirm\" with no confirmation channel fails closed",
-          "passed": true
-        },
-        {
-          "name": "chrome: \"submit\" allowed, or the firewall off: the post goes through without asking",
-          "passed": true
-        },
-        {
-          "name": "chrome: a GET form auto-submit and a select with no handler are plain interactions",
-          "passed": true
+          "passed": false
         }
       ],
-      "errorSummary": "",
+      "errorSummary": "    '    - element is visible, enabled and stable\\n' +\n    '    - scrolling into view if needed\\n' +\n    '    - done scrolling\\n' +\n    '    - performing click action\\n' +\n    '    - click action done\\n' +\n    '    - waiting for scheduled navigations to finish\\n' +\n    '    - navigations have finished\\n',\n  expected: /submit a form/,\n  operator: 'match',\n  diff: 'simple'\n}\nNode.js v22.23.2",
       "logFile": "logs/submit-guard.log"
     },
     {
@@ -1230,7 +1226,7 @@
       "description": "Cross-site taint & data-flow guard",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 1643,
+      "durationMs": 3034,
       "metrics": [],
       "cases": [
         {
@@ -1328,7 +1324,7 @@
       "description": "CAPTCHA/WAF/429 challenge detection",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 9229,
+      "durationMs": 14735,
       "metrics": [],
       "cases": [
         {
@@ -1474,7 +1470,7 @@
       "description": "RFC 9309 robots.txt compliance",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 1929,
+      "durationMs": 7762,
       "metrics": [],
       "cases": [
         {
@@ -1544,7 +1540,7 @@
       "description": "HTTP/HTTPS/SOCKS5 proxy routing",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 3855,
+      "durationMs": 10586,
       "metrics": [],
       "cases": [
         {
@@ -1670,7 +1666,7 @@
       "description": "Chrome DevTools Protocol compliance",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 1553,
+      "durationMs": 5392,
       "metrics": [],
       "cases": [
         {
@@ -1696,7 +1692,7 @@
       "description": "W3C WebDriver protocol compliance",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 4862,
+      "durationMs": 10484,
       "metrics": [],
       "cases": [
         {
@@ -1742,7 +1738,7 @@
       "description": "Selenium WebDriver end-to-end checks",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 3809,
+      "durationMs": 6898,
       "metrics": [],
       "cases": [
         {
@@ -1856,7 +1852,7 @@
       "description": "MCP tool discovery & invocation checks",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 11604,
+      "durationMs": 13527,
       "metrics": [],
       "cases": [
         {
@@ -1902,7 +1898,7 @@
       "description": "Persistent shell session daemon",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 46757,
+      "durationMs": 102567,
       "metrics": [],
       "cases": [
         {
@@ -1952,7 +1948,7 @@
       "description": "A2A 1.0 agent server protocol",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 4818,
+      "durationMs": 9884,
       "metrics": [],
       "cases": [
         {
@@ -2006,7 +2002,7 @@
       "description": "Accessibility audit, Web Vitals & visual regression",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 3978,
+      "durationMs": 5880,
       "metrics": [],
       "cases": [
         {
@@ -2072,7 +2068,7 @@
       "description": "On-demand screenshot rendering across surfaces",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 3661,
+      "durationMs": 6959,
       "metrics": [],
       "cases": [
         {
@@ -2102,7 +2098,7 @@
       "description": "File upload via SDK/CDP/Selenium/FormData",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 1875,
+      "durationMs": 5008,
       "metrics": [],
       "cases": [
         {
@@ -2156,7 +2152,7 @@
       "description": "Script-free HTML+CSS failure snapshot artifacts",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 7083,
+      "durationMs": 12558,
       "metrics": [],
       "cases": [
         {
@@ -2202,7 +2198,7 @@
       "description": "document.cookie & WebSocket support",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 1528,
+      "durationMs": 3921,
       "metrics": [],
       "cases": [
         {
@@ -2260,7 +2256,7 @@
       "description": "Phase 1 MCP tests",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 1318,
+      "durationMs": 3120,
       "metrics": [],
       "cases": [
         {
@@ -2370,7 +2366,7 @@
       "description": "Phase 1 native engine tests",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 5942,
+      "durationMs": 10104,
       "metrics": [],
       "cases": [
         {
@@ -2488,7 +2484,7 @@
       "description": "Phase 1 Chrome engine tests",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 33803,
+      "durationMs": 52810,
       "metrics": [],
       "cases": [
         {
@@ -2564,9 +2560,9 @@
       "category": "phases",
       "file": "tests/test-phase1-e2e.ts",
       "description": "Phase 1 E2E tests",
-      "status": "passed",
-      "exitCode": 0,
-      "durationMs": 135674,
+      "status": "failed",
+      "exitCode": 1,
+      "durationMs": 208746,
       "metrics": [],
       "cases": [
         {
@@ -2831,7 +2827,7 @@
         },
         {
           "name": "[chrome] wait: timeouts are tool errors and return in time",
-          "passed": true
+          "passed": false
         },
         {
           "name": "[chrome] dialogs: default accept; confirm/prompt return values seen by the page",
@@ -3012,9 +3008,13 @@
         {
           "name": "[chrome] bad CLI flags exit non-zero with a message",
           "passed": true
+        },
+        {
+          "name": "wait: timeouts are tool errors and return in time",
+          "passed": false
         }
       ],
-      "errorSummary": "",
+      "errorSummary": "        data:text/html,<h1>data-url</h1> -> OK  # Page Loaded: Untitled Page (80.3ms)\n        http:// -> ERR Error executing memora_browse: page.goto: Protocol error (Page.navigate): Cannot navigate to invalid URL\n        not a url -> ERR Error executing memora_browse: page.goto: Protocol error (Page.navigate): Cannot navigate to invalid URL\n        http://127.0.0.1:52674/ünï/路径 -> OK  # Page Loaded: Unicode path (115.4ms)\n        http://127.0.0.1:52674/missing-404 -> OK  # Page Loaded: 404 (88.3ms)\n        http://127.0.0.1:1/ -> ERR Error executing memora_browse: page.goto: net::ERR_UNSAFE_PORT at http://127.0.0.1:1/\n  [chrome] file:// browse -> isError=true: Error executing memora_browse: Refusing to open file: URLs (local files and browser-internal pages). Start Orbis with --allow-file-urls to allow it.\n  [chrome] huge page browse 2446ms, reply 1613643 chars\n  [chrome] iframe: inner button in action map = true; click #inner-btn -> ok\n  [chrome] X-Test after device switch: e2e\n  [chrome] browse URL with a placeholder -> server saw query \"/headers?e=%5BPII%3AEMAIL%3A1%5D\" (URLs are not unmasked; isError=false)\n  [chrome] select with onchange=form.submit(): isError=true, POST reached server=false",
       "logFile": "logs/phase1-e2e.log"
     },
     {
@@ -3024,7 +3024,7 @@
       "description": "Phase 2 unit tests",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 906,
+      "durationMs": 1924,
       "metrics": [],
       "cases": [
         {
@@ -3062,7 +3062,7 @@
       "description": "Phase 2 MCP native tests",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 6771,
+      "durationMs": 9921,
       "metrics": [],
       "cases": [
         {
@@ -3148,7 +3148,7 @@
       "description": "Phase 2 MCP chrome tests",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 21435,
+      "durationMs": 30780,
       "metrics": [],
       "cases": [
         {
@@ -3234,7 +3234,7 @@
       "description": "Phase 2 engine fallback tests",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 3410,
+      "durationMs": 7849,
       "metrics": [],
       "cases": [
         {
@@ -3272,7 +3272,7 @@
       "description": "Phase 3 Web Bot Auth tests",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 333,
+      "durationMs": 641,
       "metrics": [],
       "cases": [
         {
@@ -3330,7 +3330,7 @@
       "description": "Phase 3 WebMCP tests",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 2877,
+      "durationMs": 5390,
       "metrics": [],
       "cases": [
         {
@@ -3400,7 +3400,7 @@
       "description": "Phase 3 login flow tests",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 6435,
+      "durationMs": 21809,
       "metrics": [],
       "cases": [
         {
@@ -3502,7 +3502,7 @@
       "description": "Phase 3 live view tests",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 35404,
+      "durationMs": 43724,
       "metrics": [],
       "cases": [
         {
@@ -3542,9 +3542,9 @@
       "category": "phases",
       "file": "tests/test-phase3-payments.ts",
       "description": "Phase 3 payments guard tests",
-      "status": "passed",
-      "exitCode": 0,
-      "durationMs": 534,
+      "status": "failed",
+      "exitCode": 1,
+      "durationMs": 1231,
       "metrics": [],
       "cases": [
         {
@@ -3585,18 +3585,10 @@
         },
         {
           "name": "intent mandate shape, checks and JWS signing",
-          "passed": true
-        },
-        {
-          "name": "open payment mandate constraints gate the pay flow",
-          "passed": true
-        },
-        {
-          "name": "classification: quote → read; pay → submit + a second submit gate naming amount and payee",
-          "passed": true
+          "passed": false
         }
       ],
-      "errorSummary": "",
+      "errorSummary": "      natural_language_description: 'Red basketball shoes under $120',\n      merchants: [ 'Example Shoes' ],\n      skus: null,\n      requires_refundability: true,\n      intent_expiry: '2026-12-19T11:00:00.000Z'\n    }\n  },\n  expected: null,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\nNode.js v22.23.2",
       "logFile": "logs/phase3-payments.log"
     },
     {
@@ -3606,7 +3598,7 @@
       "description": "Phase 3 MCP tests",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 1156,
+      "durationMs": 4641,
       "metrics": [],
       "cases": [
         {
@@ -3632,7 +3624,7 @@
       "description": "Phase 3 E2E tests",
       "status": "passed",
       "exitCode": 0,
-      "durationMs": 5310,
+      "durationMs": 11064,
       "metrics": [],
       "cases": [
         {
